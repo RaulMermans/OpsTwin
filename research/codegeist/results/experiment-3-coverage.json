@@ -1,0 +1,2921 @@
+{
+  "meta": {
+    "confirmation": {
+      "baseSeed": 20261127,
+      "itemCount": 80,
+      "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+      "runCount": 8
+    },
+    "measurementMode": "fixed_workload",
+    "note": "Finite Poisson arrivals until empty. Completions are comparable; throughput is not a period rate.",
+    "seed": 20261127,
+    "sourceRevision": "90028b31c86b55695eeffd70151d1cbf7aebd951",
+    "sweep": {
+      "baseSeed": 20261127,
+      "itemCount": 40,
+      "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+      "runCount": 5
+    }
+  },
+  "runs": [
+    {
+      "evidence": {
+        "alternatives": [
+          {
+            "id": "assisted-low",
+            "kind": "ai_assisted",
+            "message": null,
+            "pImprovement": 0.4,
+            "pairedCycle": {
+              "lower": -131.55240485979036,
+              "mean": -10.274469902641794,
+              "p50": 37.78374222988282,
+              "unit": "minutes",
+              "upper": 111.00346505450676
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 1154.5642702695095,
+                  "mean": 1232.466180154477,
+                  "p50": 1223.7841063452079,
+                  "unit": "minutes",
+                  "upper": 1310.3680900394443
+                },
+                "idleProportion": {
+                  "lower": -0.0008629395279035126,
+                  "mean": 0.017618005047849404,
+                  "p50": 0.010715937177659396,
+                  "unit": "proportion",
+                  "upper": 0.03609894962360232
+                },
+                "meanRequestWait": {
+                  "lower": 255.47931421576493,
+                  "mean": 280.2959105280291,
+                  "p50": 271.3665841964543,
+                  "unit": "minutes",
+                  "upper": 305.11250684029324
+                },
+                "requestCount": {
+                  "lower": 34.65715442003714,
+                  "mean": 35.8,
+                  "p50": 36.0,
+                  "unit": "requests",
+                  "upper": 36.94284557996286
+                },
+                "utilization": {
+                  "lower": 0.9639010503763977,
+                  "mean": 0.9823819949521506,
+                  "p50": 0.9892840628223406,
+                  "unit": "proportion",
+                  "upper": 1.0008629395279036
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 431.56307638443656,
+                  "mean": 453.5791624686605,
+                  "p50": 439.4896101331288,
+                  "unit": "minutes",
+                  "upper": 475.59524855288447
+                },
+                "idleProportion": {
+                  "lower": 0.6199422067808029,
+                  "mean": 0.6377563132524234,
+                  "p50": 0.6416776148872643,
+                  "unit": "proportion",
+                  "upper": 0.655570419724044
+                },
+                "meanRequestWait": {
+                  "lower": 9.37324004139327,
+                  "mean": 15.34637170826905,
+                  "p50": 13.822550480999357,
+                  "unit": "minutes",
+                  "upper": 21.31950337514483
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.344429580275956,
+                  "mean": 0.36224368674757657,
+                  "p50": 0.3583223851127357,
+                  "unit": "proportion",
+                  "upper": 0.38005779321919714
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 32.61622096762939,
+                  "mean": 34.42113300172906,
+                  "p50": 33.69426698675848,
+                  "unit": "minutes",
+                  "upper": 36.22604503582873
+                },
+                "averageWaitingTime": {
+                  "lower": 255.47931421576493,
+                  "mean": 280.2959105280291,
+                  "p50": 271.3665841964543,
+                  "unit": "minutes",
+                  "upper": 305.11250684029324
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 7.381803452658334,
+                  "mean": 8.00328565337436,
+                  "p50": 8.137526492088817,
+                  "unit": "items",
+                  "upper": 8.624767854090388
+                },
+                "visitCount": {
+                  "lower": 34.65715442003714,
+                  "mean": 35.8,
+                  "p50": 36.0,
+                  "unit": "visits",
+                  "upper": 36.94284557996286
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 10.789076909610914,
+                  "mean": 11.339479061716514,
+                  "p50": 10.98724025332822,
+                  "unit": "minutes",
+                  "upper": 11.889881213822113
+                },
+                "averageWaitingTime": {
+                  "lower": 9.37324004139327,
+                  "mean": 15.34637170826905,
+                  "p50": 13.822550480999357,
+                  "unit": "minutes",
+                  "upper": 21.31950337514483
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.3005409572336732,
+                  "mean": 0.49427433713099383,
+                  "p50": 0.4911448339368123,
+                  "unit": "items",
+                  "upper": 0.6880077170283145
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 279.7418568367932,
+                "mean": 308.76955697279556,
+                "p50": 305.2878522843864,
+                "unit": "minutes",
+                "upper": 337.7972571087979
+              },
+              "averageWaitingTime": {
+                "lower": 239.4377199650301,
+                "mean": 266.61842340721716,
+                "p50": 263.1412613284105,
+                "unit": "minutes",
+                "upper": 293.7991268494042
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.02993867370587304,
+                "mean": 0.0320127975422403,
+                "p50": 0.032001416030390764,
+                "unit": "items_per_minute",
+                "upper": 0.034086921378607554
+              },
+              "measurementDuration": {
+                "lower": 1174.7007680019424,
+                "mean": 1254.8958143190005,
+                "p50": 1249.9446887604356,
+                "unit": "minutes",
+                "upper": 1335.0908606360586
+              },
+              "p95CycleTime": {
+                "lower": 507.7372794249348,
+                "mean": 595.3050119446353,
+                "p50": 618.5145443352072,
+                "unit": "minutes",
+                "upper": 682.8727444643359
+              },
+              "slaAttainment": {
+                "lower": 0.28069876080153033,
+                "mean": 0.365,
+                "p50": 0.35,
+                "unit": "proportion",
+                "upper": 0.44930123919846965
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 7.831575868610536,
+                "mean": 8.497559990505355,
+                "p50": 8.530672449364404,
+                "unit": "items",
+                "upper": 9.163544112400173
+              },
+              "timeWeightedWip": {
+                "lower": 9.161066569873716,
+                "mean": 9.84218567220508,
+                "p50": 9.897006107900964,
+                "unit": "items",
+                "upper": 10.523304774536443
+              }
+            }
+          },
+          {
+            "id": "assisted-base",
+            "kind": "ai_assisted",
+            "message": null,
+            "pImprovement": 0.6,
+            "pairedCycle": {
+              "lower": -192.64419565356786,
+              "mean": -64.99890892742407,
+              "p50": -54.97003647571756,
+              "unit": "minutes",
+              "upper": 62.646377798719726
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 1086.3317351099122,
+                  "mean": 1172.7955291978394,
+                  "p50": 1132.3511075695671,
+                  "unit": "minutes",
+                  "upper": 1259.2593232857666
+                },
+                "idleProportion": {
+                  "lower": 0.007401114323261206,
+                  "mean": 0.026798802246875274,
+                  "p50": 0.028228300266851525,
+                  "unit": "proportion",
+                  "upper": 0.04619649017048934
+                },
+                "meanRequestWait": {
+                  "lower": 139.0952391731189,
+                  "mean": 222.47530249373278,
+                  "p50": 218.3363661590654,
+                  "unit": "minutes",
+                  "upper": 305.85536581434667
+                },
+                "requestCount": {
+                  "lower": 35.40061053180606,
+                  "mean": 36.4,
+                  "p50": 36.0,
+                  "unit": "requests",
+                  "upper": 37.39938946819394
+                },
+                "utilization": {
+                  "lower": 0.9538035098295107,
+                  "mean": 0.9732011977531247,
+                  "p50": 0.9717716997331485,
+                  "unit": "proportion",
+                  "upper": 0.9925988856767388
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 329.16805705447337,
+                  "mean": 390.74784472635,
+                  "p50": 350.1330424542621,
+                  "unit": "minutes",
+                  "upper": 452.3276323982267
+                },
+                "idleProportion": {
+                  "lower": 0.6074049916009847,
+                  "mean": 0.6724969635558445,
+                  "p50": 0.70543555635869,
+                  "unit": "proportion",
+                  "upper": 0.7375889355107044
+                },
+                "meanRequestWait": {
+                  "lower": 7.278483555433972,
+                  "mean": 12.523364238305135,
+                  "p50": 16.152303093375494,
+                  "unit": "minutes",
+                  "upper": 17.768244921176297
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.26241106448929563,
+                  "mean": 0.32750303644415546,
+                  "p50": 0.29456444364131,
+                  "unit": "proportion",
+                  "upper": 0.3925950083990153
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 29.502090841462607,
+                  "mean": 32.2644199952832,
+                  "p50": 32.35288878770192,
+                  "unit": "minutes",
+                  "upper": 35.02674914910379
+                },
+                "averageWaitingTime": {
+                  "lower": 139.0952391731189,
+                  "mean": 222.47530249373278,
+                  "p50": 218.3363661590654,
+                  "unit": "minutes",
+                  "upper": 305.85536581434667
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 4.4997693545300494,
+                  "mean": 6.622947004800548,
+                  "p50": 6.612654069567353,
+                  "unit": "items",
+                  "upper": 8.746124655071046
+                },
+                "visitCount": {
+                  "lower": 35.40061053180606,
+                  "mean": 36.4,
+                  "p50": 36.0,
+                  "unit": "visits",
+                  "upper": 37.39938946819394
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 8.229201426361833,
+                  "mean": 9.76869611815875,
+                  "p50": 8.753326061356553,
+                  "unit": "minutes",
+                  "upper": 11.308190809955668
+                },
+                "averageWaitingTime": {
+                  "lower": 7.278483555433972,
+                  "mean": 12.523364238305135,
+                  "p50": 16.152303093375494,
+                  "unit": "minutes",
+                  "upper": 17.768244921176297
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.23797234370377615,
+                  "mean": 0.4177533309880429,
+                  "p50": 0.48131800538573954,
+                  "unit": "items",
+                  "upper": 0.5975343182723096
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 175.15852396423185,
+                "mean": 254.04511794801337,
+                "p50": 241.84767166085038,
+                "unit": "minutes",
+                "upper": 332.9317119317949
+              },
+              "averageWaitingTime": {
+                "lower": 137.7549528833369,
+                "mean": 214.9565335999086,
+                "p50": 203.64818206487004,
+                "unit": "minutes",
+                "upper": 292.1581143164803
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.03145475221492416,
+                "mean": 0.033332354477332155,
+                "p50": 0.03365171611071685,
+                "unit": "items_per_minute",
+                "upper": 0.03520995673974015
+              },
+              "measurementDuration": {
+                "lower": 1132.263604799681,
+                "mean": 1204.2526429950194,
+                "p50": 1188.646661240003,
+                "unit": "minutes",
+                "upper": 1276.241681190358
+              },
+              "p95CycleTime": {
+                "lower": 306.932225848557,
+                "mean": 469.64078549422686,
+                "p50": 455.09300073443603,
+                "unit": "minutes",
+                "upper": 632.3493451398967
+              },
+              "slaAttainment": {
+                "lower": 0.26757686105246536,
+                "mean": 0.49999999999999994,
+                "p50": 0.35,
+                "unit": "proportion",
+                "upper": 0.7324231389475345
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 4.886868068151463,
+                "mean": 7.040700335788591,
+                "p50": 6.853110809310584,
+                "unit": "items",
+                "upper": 9.194532603425719
+              },
+              "timeWeightedWip": {
+                "lower": 6.1876082576465326,
+                "mean": 8.341404569985869,
+                "p50": 8.138589188768796,
+                "unit": "items",
+                "upper": 10.495200882325205
+              }
+            }
+          },
+          {
+            "id": "assisted-high",
+            "kind": "ai_assisted",
+            "message": null,
+            "pImprovement": 0.6,
+            "pairedCycle": {
+              "lower": -216.56828993891236,
+              "mean": -71.12093943256527,
+              "p50": -83.74611295241482,
+              "unit": "minutes",
+              "upper": 74.32641107378184
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 907.2021539724544,
+                  "mean": 1162.5224517693173,
+                  "p50": 1076.24602609428,
+                  "unit": "minutes",
+                  "upper": 1417.8427495661801
+                },
+                "idleProportion": {
+                  "lower": 0.006775936148276183,
+                  "mean": 0.02438110353873211,
+                  "p50": 0.02204771758154278,
+                  "unit": "proportion",
+                  "upper": 0.04198627092918804
+                },
+                "meanRequestWait": {
+                  "lower": 137.29681952544126,
+                  "mean": 225.64217269923,
+                  "p50": 195.51095310447303,
+                  "unit": "minutes",
+                  "upper": 313.98752587301874
+                },
+                "requestCount": {
+                  "lower": 33.3999458664767,
+                  "mean": 35.6,
+                  "p50": 35.0,
+                  "unit": "requests",
+                  "upper": 37.800054133523304
+                },
+                "utilization": {
+                  "lower": 0.958013729070812,
+                  "mean": 0.9756188964612679,
+                  "p50": 0.9779522824184572,
+                  "unit": "proportion",
+                  "upper": 0.9932240638517238
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 315.42970702569767,
+                  "mean": 332.7541544831882,
+                  "p50": 327.99530032654735,
+                  "unit": "minutes",
+                  "upper": 350.0786019406787
+                },
+                "idleProportion": {
+                  "lower": 0.654476227669586,
+                  "mean": 0.7091774978366918,
+                  "p50": 0.703430835024837,
+                  "unit": "proportion",
+                  "upper": 0.7638787680037976
+                },
+                "meanRequestWait": {
+                  "lower": 4.440506460433927,
+                  "mean": 6.208618106253131,
+                  "p50": 5.069936882714344,
+                  "unit": "minutes",
+                  "upper": 7.976729752072336
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.23612123199620225,
+                  "mean": 0.29082250216330807,
+                  "p50": 0.2965691649751629,
+                  "unit": "proportion",
+                  "upper": 0.34552377233041387
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 27.486341746547787,
+                  "mean": 32.366989881287886,
+                  "p50": 30.749886459836574,
+                  "unit": "minutes",
+                  "upper": 37.247638016027985
+                },
+                "averageWaitingTime": {
+                  "lower": 137.29681952544126,
+                  "mean": 225.64217269923,
+                  "p50": 195.51095310447303,
+                  "unit": "minutes",
+                  "upper": 313.98752587301874
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 4.741665199691021,
+                  "mean": 6.666927809210765,
+                  "p50": 6.7871673547239455,
+                  "unit": "items",
+                  "upper": 8.59219041873051
+                },
+                "visitCount": {
+                  "lower": 33.3999458664767,
+                  "mean": 35.6,
+                  "p50": 35.0,
+                  "unit": "visits",
+                  "upper": 37.800054133523304
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 7.885742675642442,
+                  "mean": 8.318853862079706,
+                  "p50": 8.199882508163684,
+                  "unit": "minutes",
+                  "upper": 8.75196504851697
+                },
+                "averageWaitingTime": {
+                  "lower": 4.440506460433927,
+                  "mean": 6.208618106253131,
+                  "p50": 5.069936882714344,
+                  "unit": "minutes",
+                  "upper": 7.976729752072336
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.13258205822929642,
+                  "mean": 0.22282068951607567,
+                  "p50": 0.1790287762551167,
+                  "unit": "items",
+                  "upper": 0.3130593208028549
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 151.0302568471067,
+                "mean": 247.92308744287212,
+                "p50": 214.43135238756525,
+                "unit": "minutes",
+                "upper": 344.8159180386375
+              },
+              "averageWaitingTime": {
+                "lower": 119.16181424826611,
+                "mean": 210.5411722865595,
+                "p50": 180.37540479911598,
+                "unit": "minutes",
+                "upper": 301.92053032485285
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.029123262190960675,
+                "mean": 0.03486377346101741,
+                "p50": 0.035383681532801095,
+                "unit": "items_per_minute",
+                "upper": 0.04060428473107415
+              },
+              "measurementDuration": {
+                "lower": 944.053008344579,
+                "mean": 1189.0120983058953,
+                "p50": 1130.4646172253026,
+                "unit": "minutes",
+                "upper": 1433.9711882672116
+              },
+              "p95CycleTime": {
+                "lower": 274.71712966816636,
+                "mean": 437.0227369454756,
+                "p50": 337.90552778417083,
+                "unit": "minutes",
+                "upper": 599.3283442227848
+              },
+              "slaAttainment": {
+                "lower": 0.31843316556533835,
+                "mean": 0.49,
+                "p50": 0.4,
+                "unit": "proportion",
+                "upper": 0.6615668344346617
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 4.985832563188177,
+                "mean": 6.88974849872684,
+                "p50": 7.156270214654239,
+                "unit": "items",
+                "upper": 8.793664434265503
+              },
+              "timeWeightedWip": {
+                "lower": 6.261750207052417,
+                "mean": 8.156189897351418,
+                "p50": 8.507416528812033,
+                "unit": "items",
+                "upper": 10.050629587650418
+              }
+            }
+          }
+        ],
+        "baseline": {
+          "resources": {
+            "resolution-team": {
+              "busyTime": {
+                "lower": 1140.1109997409133,
+                "mean": 1266.5260400465331,
+                "p50": 1297.3621646998274,
+                "unit": "minutes",
+                "upper": 1392.941080352153
+              },
+              "idleProportion": {
+                "lower": 0.005573482646244205,
+                "mean": 0.021671788601539066,
+                "p50": 0.013674504588628844,
+                "unit": "proportion",
+                "upper": 0.03777009455683393
+              },
+              "meanRequestWait": {
+                "lower": 168.38588371396386,
+                "mean": 286.6944417400084,
+                "p50": 265.60047407784924,
+                "unit": "minutes",
+                "upper": 405.002999766053
+              },
+              "requestCount": {
+                "lower": 35.07068773969539,
+                "mean": 36.4,
+                "p50": 37.0,
+                "unit": "requests",
+                "upper": 37.72931226030461
+              },
+              "utilization": {
+                "lower": 0.9622299054431661,
+                "mean": 0.978328211398461,
+                "p50": 0.9863254954113712,
+                "unit": "proportion",
+                "upper": 0.994426517353756
+              }
+            },
+            "triage-team": {
+              "busyTime": {
+                "lower": 402.88383715032353,
+                "mean": 448.9990457538022,
+                "p50": 421.78990989104193,
+                "unit": "minutes",
+                "upper": 495.11425435728086
+              },
+              "idleProportion": {
+                "lower": 0.6113540987838426,
+                "mean": 0.6507296664047767,
+                "p50": 0.648938036477571,
+                "unit": "proportion",
+                "upper": 0.6901052340257108
+              },
+              "meanRequestWait": {
+                "lower": 9.495255850420481,
+                "mean": 13.736513583265381,
+                "p50": 13.009582758778805,
+                "unit": "minutes",
+                "upper": 17.97777131611028
+              },
+              "requestCount": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "requests",
+                "upper": 40.0
+              },
+              "utilization": {
+                "lower": 0.30989476597428917,
+                "mean": 0.3492703335952233,
+                "p50": 0.3510619635224291,
+                "unit": "proportion",
+                "upper": 0.38864590121615744
+              }
+            }
+          },
+          "stages": {
+            "resolution": {
+              "averageProcessingTime": {
+                "lower": 31.99486808657605,
+                "mean": 34.737507810640246,
+                "p50": 35.06384228918453,
+                "unit": "minutes",
+                "upper": 37.48014753470444
+              },
+              "averageWaitingTime": {
+                "lower": 168.38588371396386,
+                "mean": 286.6944417400084,
+                "p50": 265.60047407784924,
+                "unit": "minutes",
+                "upper": 405.002999766053
+              },
+              "timeWeightedQueueLength": {
+                "lower": 5.0895367652270735,
+                "mean": 7.8863155983285775,
+                "p50": 7.785768222852693,
+                "unit": "items",
+                "upper": 10.683094431430082
+              },
+              "visitCount": {
+                "lower": 35.07068773969539,
+                "mean": 36.4,
+                "p50": 37.0,
+                "unit": "visits",
+                "upper": 37.72931226030461
+              }
+            },
+            "triage": {
+              "averageProcessingTime": {
+                "lower": 10.072095928758088,
+                "mean": 11.224976143845057,
+                "p50": 10.544747747276048,
+                "unit": "minutes",
+                "upper": 12.377856358932025
+              },
+              "averageWaitingTime": {
+                "lower": 9.495255850420481,
+                "mean": 13.736513583265381,
+                "p50": 13.009582758778805,
+                "unit": "minutes",
+                "upper": 17.97777131611028
+              },
+              "timeWeightedQueueLength": {
+                "lower": 0.3237975563786238,
+                "mean": 0.4160501206178624,
+                "p50": 0.3956237821261459,
+                "unit": "items",
+                "upper": 0.5083026848571011
+              },
+              "visitCount": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "visits",
+                "upper": 40.0
+              }
+            }
+          },
+          "system": {
+            "averageCycleTime": {
+              "lower": 202.60779146581024,
+              "mean": 319.0440268754374,
+              "p50": 305.0449993772233,
+              "unit": "minutes",
+              "upper": 435.48026228506455
+            },
+            "averageWaitingTime": {
+              "lower": 162.2954082711775,
+              "mean": 276.15589973042904,
+              "p50": 262.4144567247859,
+              "unit": "minutes",
+              "upper": 390.0163911896806
+            },
+            "completedItems": {
+              "lower": 40.0,
+              "mean": 40.0,
+              "p50": 40.0,
+              "unit": "items",
+              "upper": 40.0
+            },
+            "completionRate": {
+              "lower": 0.02743033752441235,
+              "mean": 0.03129942994248352,
+              "p50": 0.03041018220658774,
+              "unit": "items_per_minute",
+              "upper": 0.035168522360554684
+            },
+            "measurementDuration": {
+              "lower": 1155.190208130991,
+              "mean": 1296.0368544444752,
+              "p50": 1315.348909397025,
+              "unit": "minutes",
+              "upper": 1436.8835007579594
+            },
+            "p95CycleTime": {
+              "lower": 380.84147682628543,
+              "mean": 563.8800987378164,
+              "p50": 541.4565119634743,
+              "unit": "minutes",
+              "upper": 746.9187206493474
+            },
+            "slaAttainment": {
+              "lower": 0.25119830597513326,
+              "mean": 0.47,
+              "p50": 0.45,
+              "unit": "proportion",
+              "upper": 0.6888016940248667
+            },
+            "terminallyFailedItems": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 5.446221806008552,
+              "mean": 8.30236571894644,
+              "p50": 8.097235619851562,
+              "unit": "items",
+              "upper": 11.158509631884328
+            },
+            "timeWeightedWip": {
+              "lower": 6.804640680654592,
+              "mean": 9.629964263940128,
+              "p50": 9.41267209681725,
+              "unit": "items",
+              "upper": 12.455287847225662
+            }
+          }
+        },
+        "execution": {
+          "baseSeed": 20261127,
+          "itemCount": 40,
+          "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+          "runCount": 5
+        },
+        "experimentId": "cg8-e3-coverage-a",
+        "experimentIdentity": "d96121a584903139178948af7fe406694ca0a4de918006550b9ab95c7066efe6",
+        "exploratory": true,
+        "historicallyAdequate": false,
+        "hybridCompatible": true,
+        "integrity": "passed",
+        "inventory": {
+          "arrivalProcess": "poisson",
+          "canonicalItemCount": 1,
+          "hybridCompatible": true,
+          "processingFamily": "exponential",
+          "queuePolicy": "fifo",
+          "resolutionCapacity": 1,
+          "resolutionMean": 40.0,
+          "routingTriageToResolution": 0.9,
+          "template": "support-triage-resolution.1",
+          "triageCapacity": 1,
+          "triageMean": 12.0
+        },
+        "measurementMode": "fixed_workload",
+        "modelFingerprint": "07f6095ebf9acbd88fe73b65201e4d932f4628d77b064ea7363423301f7d451c",
+        "sourceMode": "manual",
+        "status": "complete"
+      },
+      "experimentId": "cg8-e3-coverage-a",
+      "hybridCompatible": true,
+      "interventions": [
+        {
+          "alternativeId": "assisted-low",
+          "intervention": {
+            "coverage": 0.25,
+            "kind": "ai_assisted",
+            "processingReduction": 0.4,
+            "reviewOverheadMinutes": 0.25,
+            "stageId": "triage"
+          }
+        },
+        {
+          "alternativeId": "assisted-base",
+          "intervention": {
+            "coverage": 0.5,
+            "kind": "ai_assisted",
+            "processingReduction": 0.4,
+            "reviewOverheadMinutes": 0.25,
+            "stageId": "triage"
+          }
+        },
+        {
+          "alternativeId": "assisted-high",
+          "intervention": {
+            "coverage": 0.75,
+            "kind": "ai_assisted",
+            "processingReduction": 0.4,
+            "reviewOverheadMinutes": 0.25,
+            "stageId": "triage"
+          }
+        }
+      ],
+      "runtimeSeconds": 0.103,
+      "spec": {
+        "expectedVolume": 800,
+        "observationDays": 30,
+        "operatingHoursPerDay": 8.0,
+        "randomSeed": 20261127,
+        "resolutionCapacity": 1,
+        "resolutionMeanMinutes": 40.0,
+        "slaMinutes": 240.0,
+        "sourceMode": "manual",
+        "triageCapacity": 1,
+        "triageMeanMinutes": 12.0,
+        "triageToResolutionProbability": 0.9
+      }
+    },
+    {
+      "evidence": {
+        "alternatives": [
+          {
+            "id": "assisted-full",
+            "kind": "ai_assisted",
+            "message": null,
+            "pImprovement": 0.4,
+            "pairedCycle": {
+              "lower": -191.9653964213803,
+              "mean": -17.41760870200116,
+              "p50": 7.263617589520777,
+              "unit": "minutes",
+              "upper": 157.13017901737797
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 1145.9062945436322,
+                  "mean": 1255.3965981439528,
+                  "p50": 1230.1394998964868,
+                  "unit": "minutes",
+                  "upper": 1364.8869017442735
+                },
+                "idleProportion": {
+                  "lower": 0.0036154556542059655,
+                  "mean": 0.012294808619704245,
+                  "p50": 0.008995983449850198,
+                  "unit": "proportion",
+                  "upper": 0.020974161585202523
+                },
+                "meanRequestWait": {
+                  "lower": 200.6017143865297,
+                  "mean": 292.37562436200767,
+                  "p50": 225.12558480380042,
+                  "unit": "minutes",
+                  "upper": 384.14953433748565
+                },
+                "requestCount": {
+                  "lower": 34.4240216,
+                  "mean": 35.6,
+                  "p50": 35.0,
+                  "unit": "requests",
+                  "upper": 36.7759784
+                },
+                "utilization": {
+                  "lower": 0.9790258384147974,
+                  "mean": 0.9877051913802957,
+                  "p50": 0.9910040165501498,
+                  "unit": "proportion",
+                  "upper": 0.9963845443457939
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 253.29501865625045,
+                  "mean": 279.8693906719267,
+                  "p50": 288.0760046581338,
+                  "unit": "minutes",
+                  "upper": 306.44376268760294
+                },
+                "idleProportion": {
+                  "lower": 0.7424172935633032,
+                  "mean": 0.7771114002196001,
+                  "p50": 0.7724630868802201,
+                  "unit": "proportion",
+                  "upper": 0.811805506875897
+                },
+                "meanRequestWait": {
+                  "lower": 3.1557279866652213,
+                  "mean": 3.8314305885422364,
+                  "p50": 3.91144158707377,
+                  "unit": "minutes",
+                  "upper": 4.5071331904192515
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.18819449312410297,
+                  "mean": 0.22288859978039988,
+                  "p50": 0.2275369131197799,
+                  "unit": "proportion",
+                  "upper": 0.2575827064366968
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 31.897762472181242,
+                  "mean": 35.311746571439265,
+                  "p50": 35.14684285418534,
+                  "unit": "minutes",
+                  "upper": 38.72573067069729
+                },
+                "averageWaitingTime": {
+                  "lower": 200.6017143865297,
+                  "mean": 292.37562436200767,
+                  "p50": 225.12558480380042,
+                  "unit": "minutes",
+                  "upper": 384.14953433748565
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 6.212869577216466,
+                  "mean": 8.041370563848854,
+                  "p50": 7.0440981966901,
+                  "unit": "items",
+                  "upper": 9.869871550481243
+                },
+                "visitCount": {
+                  "lower": 34.4240216,
+                  "mean": 35.6,
+                  "p50": 35.0,
+                  "unit": "visits",
+                  "upper": 36.7759784
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 6.332375466406259,
+                  "mean": 6.996734766798165,
+                  "p50": 7.201900116453345,
+                  "unit": "minutes",
+                  "upper": 7.661094067190072
+                },
+                "averageWaitingTime": {
+                  "lower": 3.1557279866652213,
+                  "mean": 3.8314305885422364,
+                  "p50": 3.91144158707377,
+                  "unit": "minutes",
+                  "upper": 4.5071331904192515
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.09407518648325128,
+                  "mean": 0.12242442880911554,
+                  "p50": 0.11382892811244368,
+                  "unit": "items",
+                  "upper": 0.1507736711349798
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 221.6242882109241,
+                "mean": 301.62641817343626,
+                "p50": 243.80028543760946,
+                "unit": "minutes",
+                "upper": 381.62854813594845
+              },
+              "averageWaitingTime": {
+                "lower": 185.36765255857006,
+                "mean": 263.2447684530392,
+                "p50": 207.19961682934976,
+                "unit": "minutes",
+                "upper": 341.1218843475084
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.02913012771574203,
+                "mean": 0.0317031207844359,
+                "p50": 0.03222411821207401,
+                "unit": "items_per_minute",
+                "upper": 0.03427611385312977
+              },
+              "measurementDuration": {
+                "lower": 1168.438262095756,
+                "mean": 1270.2945497574954,
+                "p50": 1241.3062705626637,
+                "unit": "minutes",
+                "upper": 1372.1508374192347
+              },
+              "p95CycleTime": {
+                "lower": 451.46671191160897,
+                "mean": 590.6632640011944,
+                "p50": 547.4688880952726,
+                "unit": "minutes",
+                "upper": 729.8598160907799
+              },
+              "slaAttainment": {
+                "lower": 0.4065202114825673,
+                "mean": 0.51,
+                "p50": 0.45,
+                "unit": "proportion",
+                "upper": 0.6134797885174327
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 6.35361056676493,
+                "mean": 8.163794992657971,
+                "p50": 7.2078300485145235,
+                "unit": "items",
+                "upper": 9.973979418551012
+              },
+              "timeWeightedWip": {
+                "lower": 7.58295367022073,
+                "mean": 9.374388783818663,
+                "p50": 8.460748447217505,
+                "unit": "items",
+                "upper": 11.165823897416596
+              }
+            }
+          },
+          {
+            "id": "hybrid-low",
+            "kind": "hybrid",
+            "message": null,
+            "pImprovement": 0.8,
+            "pairedCycle": {
+              "lower": -122.90473814651324,
+              "mean": -56.90609248357449,
+              "p50": -61.117454572995285,
+              "unit": "minutes",
+              "upper": 9.092553179364266
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 1178.3560018330936,
+                  "mean": 1219.552975730785,
+                  "p50": 1231.1093326255518,
+                  "unit": "minutes",
+                  "upper": 1260.7499496284763
+                },
+                "idleProportion": {
+                  "lower": 0.007619708522939098,
+                  "mean": 0.02467717560707785,
+                  "p50": 0.018462995855641928,
+                  "unit": "proportion",
+                  "upper": 0.0417346426912166
+                },
+                "meanRequestWait": {
+                  "lower": 178.1852450090986,
+                  "mean": 262.3722028027825,
+                  "p50": 283.6024269468914,
+                  "unit": "minutes",
+                  "upper": 346.5591605964664
+                },
+                "requestCount": {
+                  "lower": 29.298376067165826,
+                  "mean": 32.0,
+                  "p50": 32.0,
+                  "unit": "requests",
+                  "upper": 34.701623932834174
+                },
+                "utilization": {
+                  "lower": 0.9582653573087834,
+                  "mean": 0.9753228243929222,
+                  "p50": 0.9815370041443581,
+                  "unit": "proportion",
+                  "upper": 0.992380291477061
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 384.6545899711132,
+                  "mean": 440.7458141158157,
+                  "p50": 421.78990989104193,
+                  "unit": "minutes",
+                  "upper": 496.83703826051817
+                },
+                "idleProportion": {
+                  "lower": 0.5913763010967845,
+                  "mean": 0.6460308264618474,
+                  "p50": 0.6677904579476663,
+                  "unit": "proportion",
+                  "upper": 0.7006853518269103
+                },
+                "meanRequestWait": {
+                  "lower": 8.353048016150222,
+                  "mean": 13.24429651676156,
+                  "p50": 13.009582758778805,
+                  "unit": "minutes",
+                  "upper": 18.1355450173729
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.2993146481730897,
+                  "mean": 0.35396917353815255,
+                  "p50": 0.33220954205233366,
+                  "unit": "proportion",
+                  "upper": 0.40862369890321537
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 34.517395763737674,
+                  "mean": 38.434903110485315,
+                  "p50": 36.17472871731886,
+                  "unit": "minutes",
+                  "upper": 42.352410457232956
+                },
+                "averageWaitingTime": {
+                  "lower": 178.1852450090986,
+                  "mean": 262.3722028027825,
+                  "p50": 283.6024269468914,
+                  "unit": "minutes",
+                  "upper": 346.5591605964664
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 4.5095077094754155,
+                  "mean": 6.636387588068474,
+                  "p50": 6.203401921025039,
+                  "unit": "items",
+                  "upper": 8.763267466661532
+                },
+                "visitCount": {
+                  "lower": 29.298376067165826,
+                  "mean": 32.0,
+                  "p50": 32.0,
+                  "unit": "visits",
+                  "upper": 34.701623932834174
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 9.616364749277832,
+                  "mean": 11.018645352895394,
+                  "p50": 10.544747747276048,
+                  "unit": "minutes",
+                  "upper": 12.420925956512956
+                },
+                "averageWaitingTime": {
+                  "lower": 8.353048016150222,
+                  "mean": 13.24429651676156,
+                  "p50": 13.009582758778805,
+                  "unit": "minutes",
+                  "upper": 18.1355450173729
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.2737459068156675,
+                  "mean": 0.4218947163480362,
+                  "p50": 0.4305378994318368,
+                  "unit": "items",
+                  "upper": 0.5700435258804049
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 195.76742385477542,
+                "mean": 262.1379343918629,
+                "p50": 243.927544804228,
+                "unit": "minutes",
+                "upper": 328.50844492895044
+              },
+              "averageWaitingTime": {
+                "lower": 154.03128610287644,
+                "mean": 220.63046464569788,
+                "p50": 202.66250627904668,
+                "unit": "minutes",
+                "upper": 287.22964318851933
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.030714101902987623,
+                "mean": 0.032032485111908926,
+                "p50": 0.032214001372693035,
+                "unit": "items_per_minute",
+                "upper": 0.03335086832083023
+              },
+              "measurementDuration": {
+                "lower": 1197.38596163432,
+                "mean": 1251.029969674588,
+                "p50": 1241.6961040396227,
+                "unit": "minutes",
+                "upper": 1304.6739777148562
+              },
+              "p95CycleTime": {
+                "lower": 433.3082227904623,
+                "mean": 562.5489553543335,
+                "p50": 630.0510642231826,
+                "unit": "minutes",
+                "upper": 691.7896879182048
+              },
+              "slaAttainment": {
+                "lower": 0.3521413589075303,
+                "mean": 0.5549999999999999,
+                "p50": 0.525,
+                "unit": "proportion",
+                "upper": 0.7578586410924696
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 4.861737296795736,
+                "mean": 7.05828230441651,
+                "p50": 6.5285702554666205,
+                "unit": "items",
+                "upper": 9.254827312037284
+              },
+              "timeWeightedWip": {
+                "lower": 6.196900478558859,
+                "mean": 8.387574302347584,
+                "p50": 7.857882263161041,
+                "unit": "items",
+                "upper": 10.578248126136309
+              }
+            }
+          },
+          {
+            "id": "hybrid-base",
+            "kind": "hybrid",
+            "message": null,
+            "pImprovement": 0.6,
+            "pairedCycle": {
+              "lower": -268.61731768198035,
+              "mean": -118.45645339551562,
+              "p50": -211.34708861341485,
+              "unit": "minutes",
+              "upper": 31.70441089094909
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 877.9469269796109,
+                  "mean": 1043.522707720675,
+                  "p50": 1028.3522445684457,
+                  "unit": "minutes",
+                  "upper": 1209.0984884617392
+                },
+                "idleProportion": {
+                  "lower": 0.04664357586989136,
+                  "mean": 0.06334772234580203,
+                  "p50": 0.06558260254496662,
+                  "unit": "proportion",
+                  "upper": 0.08005186882171271
+                },
+                "meanRequestWait": {
+                  "lower": 145.51785084767133,
+                  "mean": 217.12031904331437,
+                  "p50": 245.12820146527073,
+                  "unit": "minutes",
+                  "upper": 288.7227872389574
+                },
+                "requestCount": {
+                  "lower": 24.27068773969539,
+                  "mean": 25.6,
+                  "p50": 25.0,
+                  "unit": "requests",
+                  "upper": 26.929312260304613
+                },
+                "utilization": {
+                  "lower": 0.9199481311782872,
+                  "mean": 0.9366522776541979,
+                  "p50": 0.9344173974550334,
+                  "unit": "proportion",
+                  "upper": 0.9533564241301086
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 422.6793020011001,
+                  "mean": 463.0060858005741,
+                  "p50": 447.2733189887681,
+                  "unit": "minutes",
+                  "upper": 503.3328696000481
+                },
+                "idleProportion": {
+                  "lower": 0.5076856939825892,
+                  "mean": 0.5747481922914724,
+                  "p50": 0.5981264347239891,
+                  "unit": "proportion",
+                  "upper": 0.6418106906003557
+                },
+                "meanRequestWait": {
+                  "lower": 8.121342929702324,
+                  "mean": 23.18927932465473,
+                  "p50": 16.966392477211286,
+                  "unit": "minutes",
+                  "upper": 38.25721571960714
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.35818930939964433,
+                  "mean": 0.42525180770852755,
+                  "p50": 0.4018735652760109,
+                  "unit": "proportion",
+                  "upper": 0.4923143060174108
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 34.79751818624644,
+                  "mean": 40.72064210834841,
+                  "p50": 41.319931071665934,
+                  "unit": "minutes",
+                  "upper": 46.64376603045037
+                },
+                "averageWaitingTime": {
+                  "lower": 145.51785084767133,
+                  "mean": 217.12031904331437,
+                  "p50": 245.12820146527073,
+                  "unit": "minutes",
+                  "upper": 288.7227872389574
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 3.646058258928748,
+                  "mean": 4.835763806520817,
+                  "p50": 5.170615587993355,
+                  "unit": "items",
+                  "upper": 6.025469354112887
+                },
+                "visitCount": {
+                  "lower": 24.27068773969539,
+                  "mean": 25.6,
+                  "p50": 25.0,
+                  "unit": "visits",
+                  "upper": 26.929312260304613
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 10.566982550027504,
+                  "mean": 11.575152145014354,
+                  "p50": 11.181832974719201,
+                  "unit": "minutes",
+                  "upper": 12.583321740001203
+                },
+                "averageWaitingTime": {
+                  "lower": 8.121342929702324,
+                  "mean": 23.18927932465473,
+                  "p50": 16.966392477211286,
+                  "unit": "minutes",
+                  "upper": 38.25721571960714
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.3871682680786459,
+                  "mean": 0.8012250769442455,
+                  "p50": 0.6575192700323618,
+                  "unit": "items",
+                  "upper": 1.215281885809845
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 140.06820416567598,
+                "mean": 200.58757347992176,
+                "p50": 201.0607893585838,
+                "unit": "minutes",
+                "upper": 261.10694279416754
+              },
+              "averageWaitingTime": {
+                "lower": 107.13316011408119,
+                "mean": 162.92435364189055,
+                "p50": 164.04331335637372,
+                "unit": "minutes",
+                "upper": 218.7155471696999
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.030038516726796333,
+                "mean": 0.03705396095870049,
+                "p50": 0.03634619955916632,
+                "unit": "items_per_minute",
+                "upper": 0.04406940519060465
+              },
+              "measurementDuration": {
+                "lower": 925.7792564616063,
+                "mean": 1116.6843038916004,
+                "p50": 1100.5277163816213,
+                "unit": "minutes",
+                "upper": 1307.5893513215944
+              },
+              "p95CycleTime": {
+                "lower": 361.2586461952325,
+                "mean": 523.4605794135954,
+                "p50": 489.8357359070286,
+                "unit": "minutes",
+                "upper": 685.6625126319583
+              },
+              "slaAttainment": {
+                "lower": 0.5662695492196628,
+                "mean": 0.665,
+                "p50": 0.65,
+                "unit": "proportion",
+                "upper": 0.7637304507803373
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 4.3476977662591505,
+                "mean": 5.6369888834650625,
+                "p50": 6.357370301120235,
+                "unit": "items",
+                "upper": 6.926280000670975
+              },
+              "timeWeightedWip": {
+                "lower": 5.7601706146615985,
+                "mean": 6.998892968827788,
+                "p50": 7.641192798588482,
+                "unit": "items",
+                "upper": 8.237615322993978
+              }
+            }
+          }
+        ],
+        "baseline": {
+          "resources": {
+            "resolution-team": {
+              "busyTime": {
+                "lower": 1140.1109997409133,
+                "mean": 1266.5260400465331,
+                "p50": 1297.3621646998274,
+                "unit": "minutes",
+                "upper": 1392.941080352153
+              },
+              "idleProportion": {
+                "lower": 0.005573482646244205,
+                "mean": 0.021671788601539066,
+                "p50": 0.013674504588628844,
+                "unit": "proportion",
+                "upper": 0.03777009455683393
+              },
+              "meanRequestWait": {
+                "lower": 168.38588371396386,
+                "mean": 286.6944417400084,
+                "p50": 265.60047407784924,
+                "unit": "minutes",
+                "upper": 405.002999766053
+              },
+              "requestCount": {
+                "lower": 35.07068773969539,
+                "mean": 36.4,
+                "p50": 37.0,
+                "unit": "requests",
+                "upper": 37.72931226030461
+              },
+              "utilization": {
+                "lower": 0.9622299054431661,
+                "mean": 0.978328211398461,
+                "p50": 0.9863254954113712,
+                "unit": "proportion",
+                "upper": 0.994426517353756
+              }
+            },
+            "triage-team": {
+              "busyTime": {
+                "lower": 402.88383715032353,
+                "mean": 448.9990457538022,
+                "p50": 421.78990989104193,
+                "unit": "minutes",
+                "upper": 495.11425435728086
+              },
+              "idleProportion": {
+                "lower": 0.6113540987838426,
+                "mean": 0.6507296664047767,
+                "p50": 0.648938036477571,
+                "unit": "proportion",
+                "upper": 0.6901052340257108
+              },
+              "meanRequestWait": {
+                "lower": 9.495255850420481,
+                "mean": 13.736513583265381,
+                "p50": 13.009582758778805,
+                "unit": "minutes",
+                "upper": 17.97777131611028
+              },
+              "requestCount": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "requests",
+                "upper": 40.0
+              },
+              "utilization": {
+                "lower": 0.30989476597428917,
+                "mean": 0.3492703335952233,
+                "p50": 0.3510619635224291,
+                "unit": "proportion",
+                "upper": 0.38864590121615744
+              }
+            }
+          },
+          "stages": {
+            "resolution": {
+              "averageProcessingTime": {
+                "lower": 31.99486808657605,
+                "mean": 34.737507810640246,
+                "p50": 35.06384228918453,
+                "unit": "minutes",
+                "upper": 37.48014753470444
+              },
+              "averageWaitingTime": {
+                "lower": 168.38588371396386,
+                "mean": 286.6944417400084,
+                "p50": 265.60047407784924,
+                "unit": "minutes",
+                "upper": 405.002999766053
+              },
+              "timeWeightedQueueLength": {
+                "lower": 5.0895367652270735,
+                "mean": 7.8863155983285775,
+                "p50": 7.785768222852693,
+                "unit": "items",
+                "upper": 10.683094431430082
+              },
+              "visitCount": {
+                "lower": 35.07068773969539,
+                "mean": 36.4,
+                "p50": 37.0,
+                "unit": "visits",
+                "upper": 37.72931226030461
+              }
+            },
+            "triage": {
+              "averageProcessingTime": {
+                "lower": 10.072095928758088,
+                "mean": 11.224976143845057,
+                "p50": 10.544747747276048,
+                "unit": "minutes",
+                "upper": 12.377856358932025
+              },
+              "averageWaitingTime": {
+                "lower": 9.495255850420481,
+                "mean": 13.736513583265381,
+                "p50": 13.009582758778805,
+                "unit": "minutes",
+                "upper": 17.97777131611028
+              },
+              "timeWeightedQueueLength": {
+                "lower": 0.3237975563786238,
+                "mean": 0.4160501206178624,
+                "p50": 0.3956237821261459,
+                "unit": "items",
+                "upper": 0.5083026848571011
+              },
+              "visitCount": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "visits",
+                "upper": 40.0
+              }
+            }
+          },
+          "system": {
+            "averageCycleTime": {
+              "lower": 202.60779146581024,
+              "mean": 319.0440268754374,
+              "p50": 305.0449993772233,
+              "unit": "minutes",
+              "upper": 435.48026228506455
+            },
+            "averageWaitingTime": {
+              "lower": 162.2954082711775,
+              "mean": 276.15589973042904,
+              "p50": 262.4144567247859,
+              "unit": "minutes",
+              "upper": 390.0163911896806
+            },
+            "completedItems": {
+              "lower": 40.0,
+              "mean": 40.0,
+              "p50": 40.0,
+              "unit": "items",
+              "upper": 40.0
+            },
+            "completionRate": {
+              "lower": 0.02743033752441235,
+              "mean": 0.03129942994248352,
+              "p50": 0.03041018220658774,
+              "unit": "items_per_minute",
+              "upper": 0.035168522360554684
+            },
+            "measurementDuration": {
+              "lower": 1155.190208130991,
+              "mean": 1296.0368544444752,
+              "p50": 1315.348909397025,
+              "unit": "minutes",
+              "upper": 1436.8835007579594
+            },
+            "p95CycleTime": {
+              "lower": 380.84147682628543,
+              "mean": 563.8800987378164,
+              "p50": 541.4565119634743,
+              "unit": "minutes",
+              "upper": 746.9187206493474
+            },
+            "slaAttainment": {
+              "lower": 0.25119830597513326,
+              "mean": 0.47,
+              "p50": 0.45,
+              "unit": "proportion",
+              "upper": 0.6888016940248667
+            },
+            "terminallyFailedItems": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 5.446221806008552,
+              "mean": 8.30236571894644,
+              "p50": 8.097235619851562,
+              "unit": "items",
+              "upper": 11.158509631884328
+            },
+            "timeWeightedWip": {
+              "lower": 6.804640680654592,
+              "mean": 9.629964263940128,
+              "p50": 9.41267209681725,
+              "unit": "items",
+              "upper": 12.455287847225662
+            }
+          }
+        },
+        "execution": {
+          "baseSeed": 20261127,
+          "itemCount": 40,
+          "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+          "runCount": 5
+        },
+        "experimentId": "cg8-e3-coverage-b",
+        "experimentIdentity": "f156c261938fe5cacaaf88a4b72d7f88c8bf01b8f7ece850f98cc09f2a8631bb",
+        "exploratory": true,
+        "historicallyAdequate": false,
+        "hybridCompatible": true,
+        "integrity": "passed",
+        "inventory": {
+          "arrivalProcess": "poisson",
+          "canonicalItemCount": 1,
+          "hybridCompatible": true,
+          "processingFamily": "exponential",
+          "queuePolicy": "fifo",
+          "resolutionCapacity": 1,
+          "resolutionMean": 40.0,
+          "routingTriageToResolution": 0.9,
+          "template": "support-triage-resolution.1",
+          "triageCapacity": 1,
+          "triageMean": 12.0
+        },
+        "measurementMode": "fixed_workload",
+        "modelFingerprint": "07f6095ebf9acbd88fe73b65201e4d932f4628d77b064ea7363423301f7d451c",
+        "sourceMode": "manual",
+        "status": "complete"
+      },
+      "experimentId": "cg8-e3-coverage-b",
+      "hybridCompatible": true,
+      "interventions": [
+        {
+          "alternativeId": "assisted-full",
+          "intervention": {
+            "coverage": 1.0,
+            "kind": "ai_assisted",
+            "processingReduction": 0.4,
+            "reviewOverheadMinutes": 0.25,
+            "stageId": "triage"
+          }
+        },
+        {
+          "alternativeId": "hybrid-low",
+          "intervention": {
+            "autoCompleteFraction": 0.1,
+            "coverage": 0,
+            "kind": "hybrid",
+            "processingReduction": 0,
+            "reviewOverheadMinutes": 0
+          }
+        },
+        {
+          "alternativeId": "hybrid-base",
+          "intervention": {
+            "autoCompleteFraction": 0.25,
+            "coverage": 0,
+            "kind": "hybrid",
+            "processingReduction": 0,
+            "reviewOverheadMinutes": 0
+          }
+        }
+      ],
+      "runtimeSeconds": 0.112,
+      "spec": {
+        "expectedVolume": 800,
+        "observationDays": 30,
+        "operatingHoursPerDay": 8.0,
+        "randomSeed": 20261127,
+        "resolutionCapacity": 1,
+        "resolutionMeanMinutes": 40.0,
+        "slaMinutes": 240.0,
+        "sourceMode": "manual",
+        "triageCapacity": 1,
+        "triageMeanMinutes": 12.0,
+        "triageToResolutionProbability": 0.9
+      }
+    },
+    {
+      "evidence": {
+        "alternatives": [
+          {
+            "id": "hybrid-high",
+            "kind": "hybrid",
+            "message": null,
+            "pImprovement": 1.0,
+            "pairedCycle": {
+              "lower": -320.6119435885231,
+              "mean": -216.73881796413187,
+              "p50": -241.14797342658724,
+              "unit": "minutes",
+              "upper": -112.86569233974063
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 604.2158714122023,
+                  "mean": 763.0789641809972,
+                  "p50": 738.956057445137,
+                  "unit": "minutes",
+                  "upper": 921.9420569497921
+                },
+                "idleProportion": {
+                  "lower": 0.12119401866179765,
+                  "mean": 0.23793577500645,
+                  "p50": 0.21639953282053637,
+                  "unit": "proportion",
+                  "upper": 0.35467753135110236
+                },
+                "meanRequestWait": {
+                  "lower": 13.897473860023538,
+                  "mean": 93.57066095140942,
+                  "p50": 34.718229504769525,
+                  "unit": "minutes",
+                  "upper": 173.24384804279532
+                },
+                "requestCount": {
+                  "lower": 19.4480432,
+                  "mean": 21.8,
+                  "p50": 20.0,
+                  "unit": "requests",
+                  "upper": 24.1519568
+                },
+                "utilization": {
+                  "lower": 0.6453224686488976,
+                  "mean": 0.76206422499355,
+                  "p50": 0.7836004671794636,
+                  "unit": "proportion",
+                  "upper": 0.8788059813382023
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 412.1206951049342,
+                  "mean": 470.29339356830013,
+                  "p50": 452.5572794594919,
+                  "unit": "minutes",
+                  "upper": 528.4660920316661
+                },
+                "idleProportion": {
+                  "lower": 0.41496525837131537,
+                  "mean": 0.5190038968495618,
+                  "p50": 0.5325736835694767,
+                  "unit": "proportion",
+                  "upper": 0.6230425353278083
+                },
+                "meanRequestWait": {
+                  "lower": 9.264231243677113,
+                  "mean": 20.54404538448147,
+                  "p50": 16.280844794071708,
+                  "unit": "minutes",
+                  "upper": 31.82385952528583
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.37695746467219177,
+                  "mean": 0.48099610315043817,
+                  "p50": 0.46742631643052335,
+                  "unit": "proportion",
+                  "upper": 0.5850347416286846
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 27.51808868529616,
+                  "mean": 35.22511865296578,
+                  "p50": 29.664699710378073,
+                  "unit": "minutes",
+                  "upper": 42.9321486206354
+                },
+                "averageWaitingTime": {
+                  "lower": 13.897473860023538,
+                  "mean": 93.57066095140942,
+                  "p50": 34.718229504769525,
+                  "unit": "minutes",
+                  "upper": 173.24384804279532
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.37978504237257216,
+                  "mean": 1.9308847579854196,
+                  "p50": 0.9572094784562039,
+                  "unit": "items",
+                  "upper": 3.481984473598267
+                },
+                "visitCount": {
+                  "lower": 19.4480432,
+                  "mean": 21.8,
+                  "p50": 20.0,
+                  "unit": "visits",
+                  "upper": 24.1519568
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 10.303017377623354,
+                  "mean": 11.757334839207502,
+                  "p50": 11.313931986487296,
+                  "unit": "minutes",
+                  "upper": 13.21165230079165
+                },
+                "averageWaitingTime": {
+                  "lower": 9.264231243677113,
+                  "mean": 20.54404538448147,
+                  "p50": 16.280844794071708,
+                  "unit": "minutes",
+                  "upper": 31.82385952528583
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.35443432008010745,
+                  "mean": 0.8490401305585116,
+                  "p50": 0.5977601882290926,
+                  "unit": "items",
+                  "upper": 1.3436459410369157
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 48.04031567364646,
+                "mean": 102.30520891130554,
+                "p50": 73.05737686007691,
+                "unit": "minutes",
+                "upper": 156.57010214896462
+              },
+              "averageWaitingTime": {
+                "lower": 20.94818345976509,
+                "mean": 71.47089996757309,
+                "p50": 44.73170690105432,
+                "unit": "minutes",
+                "upper": 121.99361647538109
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.0356482587148845,
+                "mean": 0.0406047469921535,
+                "p50": 0.03749838264016222,
+                "unit": "items_per_minute",
+                "upper": 0.045561235269422504
+              },
+              "measurementDuration": {
+                "lower": 889.2548559319093,
+                "mean": 999.0184588024783,
+                "p50": 1066.7126735529775,
+                "unit": "minutes",
+                "upper": 1108.7820616730473
+              },
+              "p95CycleTime": {
+                "lower": 113.45925658886551,
+                "mean": 273.09939156480857,
+                "p50": 143.2754003045979,
+                "unit": "minutes",
+                "upper": 432.7395265407516
+              },
+              "slaAttainment": {
+                "lower": 0.7578025199999999,
+                "mean": 0.8949999999999999,
+                "p50": 1.0,
+                "unit": "proportion",
+                "upper": 1.0321974799999998
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 1.00778803169053,
+                "mean": 2.779924888543931,
+                "p50": 2.2262807251359655,
+                "unit": "items",
+                "upper": 4.552061745397332
+              },
+              "timeWeightedWip": {
+                "lower": 2.1628355679728823,
+                "mean": 4.022985216687919,
+                "p50": 3.636038979964568,
+                "unit": "items",
+                "upper": 5.8831348654029565
+              }
+            }
+          },
+          {
+            "id": "human-expansion",
+            "kind": "capacity",
+            "message": null,
+            "pImprovement": 1.0,
+            "pairedCycle": {
+              "lower": -325.18424264597513,
+              "mean": -196.7549639234266,
+              "p50": -143.82793755297712,
+              "unit": "minutes",
+              "upper": -68.32568520087807
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 1363.5687368860572,
+                  "mean": 1446.6905088945591,
+                  "p50": 1471.964920181409,
+                  "unit": "minutes",
+                  "upper": 1529.812280903061
+                },
+                "idleProportion": {
+                  "lower": 0.07675530261961769,
+                  "mean": 0.09978976586998593,
+                  "p50": 0.08217340828393471,
+                  "unit": "proportion",
+                  "upper": 0.12282422912035418
+                },
+                "meanRequestWait": {
+                  "lower": 52.61662926372135,
+                  "mean": 76.27163999699171,
+                  "p50": 78.69815286048157,
+                  "unit": "minutes",
+                  "upper": 99.92665073026207
+                },
+                "requestCount": {
+                  "lower": 35.003663322122314,
+                  "mean": 36.8,
+                  "p50": 36.0,
+                  "unit": "requests",
+                  "upper": 38.59633667787768
+                },
+                "utilization": {
+                  "lower": 0.8771757708796457,
+                  "mean": 0.900210234130014,
+                  "p50": 0.9178265917160653,
+                  "unit": "proportion",
+                  "upper": 0.9232446973803823
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 437.6144902328438,
+                  "mean": 508.97726792006966,
+                  "p50": 538.5274397202693,
+                  "unit": "minutes",
+                  "upper": 580.3400456072956
+                },
+                "idleProportion": {
+                  "lower": 0.6231427763411407,
+                  "mean": 0.6805225807303663,
+                  "p50": 0.6698349689192569,
+                  "unit": "proportion",
+                  "upper": 0.7379023851195919
+                },
+                "meanRequestWait": {
+                  "lower": 1.042386504979099,
+                  "mean": 2.3639396321830937,
+                  "p50": 2.727825065192346,
+                  "unit": "minutes",
+                  "upper": 3.6854927593870883
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.2620976148804081,
+                  "mean": 0.31947741926963374,
+                  "p50": 0.33016503108074313,
+                  "unit": "proportion",
+                  "upper": 0.3768572236588594
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 36.26448094673315,
+                  "mean": 39.41937741880118,
+                  "p50": 37.742690261061774,
+                  "unit": "minutes",
+                  "upper": 42.574273890869215
+                },
+                "averageWaitingTime": {
+                  "lower": 52.61662926372135,
+                  "mean": 76.27163999699171,
+                  "p50": 78.69815286048157,
+                  "unit": "minutes",
+                  "upper": 99.92665073026207
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 2.2966928315477952,
+                  "mean": 3.578195670522844,
+                  "p50": 3.8085485351407695,
+                  "unit": "items",
+                  "upper": 4.859698509497893
+                },
+                "visitCount": {
+                  "lower": 35.003663322122314,
+                  "mean": 36.8,
+                  "p50": 36.0,
+                  "unit": "visits",
+                  "upper": 38.59633667787768
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 10.940362255821094,
+                  "mean": 12.724431698001743,
+                  "p50": 13.463185993006732,
+                  "unit": "minutes",
+                  "upper": 14.508501140182391
+                },
+                "averageWaitingTime": {
+                  "lower": 1.042386504979099,
+                  "mean": 2.3639396321830937,
+                  "p50": 2.727825065192346,
+                  "unit": "minutes",
+                  "upper": 3.6854927593870883
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.05062745473811918,
+                  "mean": 0.121217680810589,
+                  "p50": 0.13607228531367907,
+                  "unit": "items",
+                  "upper": 0.19180790688305882
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 96.77077806002029,
+                "mean": 122.2890629520108,
+                "p50": 121.45577288824386,
+                "unit": "minutes",
+                "upper": 147.8073478440013
+              },
+              "averageWaitingTime": {
+                "lower": 47.87441414449357,
+                "mean": 73.39736853164507,
+                "p50": 74.77873389810904,
+                "unit": "minutes",
+                "upper": 98.92032291879657
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.04745146855671407,
+                "mean": 0.04991661797896447,
+                "p50": 0.04988306876785894,
+                "unit": "items_per_minute",
+                "upper": 0.05238176740121487
+              },
+              "measurementDuration": {
+                "lower": 763.4825493404667,
+                "mean": 803.3850013308672,
+                "p50": 801.8752853026781,
+                "unit": "minutes",
+                "upper": 843.2874533212678
+              },
+              "p95CycleTime": {
+                "lower": 171.0526642499602,
+                "mean": 212.7566907498665,
+                "p50": 213.71101265761718,
+                "unit": "minutes",
+                "upper": 254.46071724977278
+              },
+              "slaAttainment": {
+                "lower": 0.8653657479859991,
+                "mean": 0.93,
+                "p50": 0.95,
+                "unit": "proportion",
+                "upper": 0.994634252014001
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 2.367594075628661,
+                "mean": 3.6994133513334333,
+                "p50": 4.020967415026935,
+                "unit": "items",
+                "upper": 5.0312326270382055
+              },
+              "timeWeightedWip": {
+                "lower": 4.735556484032578,
+                "mean": 6.13878865813273,
+                "p50": 6.530863518175851,
+                "unit": "items",
+                "upper": 7.542020832232881
+              }
+            }
+          },
+          {
+            "id": "ai-assisted",
+            "kind": "ai_assisted",
+            "message": null,
+            "pImprovement": 0.6,
+            "pairedCycle": {
+              "lower": -192.64419565356786,
+              "mean": -64.99890892742407,
+              "p50": -54.97003647571756,
+              "unit": "minutes",
+              "upper": 62.646377798719726
+            },
+            "resources": {
+              "resolution-team": {
+                "busyTime": {
+                  "lower": 1086.3317351099122,
+                  "mean": 1172.7955291978394,
+                  "p50": 1132.3511075695671,
+                  "unit": "minutes",
+                  "upper": 1259.2593232857666
+                },
+                "idleProportion": {
+                  "lower": 0.007401114323261206,
+                  "mean": 0.026798802246875274,
+                  "p50": 0.028228300266851525,
+                  "unit": "proportion",
+                  "upper": 0.04619649017048934
+                },
+                "meanRequestWait": {
+                  "lower": 139.0952391731189,
+                  "mean": 222.47530249373278,
+                  "p50": 218.3363661590654,
+                  "unit": "minutes",
+                  "upper": 305.85536581434667
+                },
+                "requestCount": {
+                  "lower": 35.40061053180606,
+                  "mean": 36.4,
+                  "p50": 36.0,
+                  "unit": "requests",
+                  "upper": 37.39938946819394
+                },
+                "utilization": {
+                  "lower": 0.9538035098295107,
+                  "mean": 0.9732011977531247,
+                  "p50": 0.9717716997331485,
+                  "unit": "proportion",
+                  "upper": 0.9925988856767388
+                }
+              },
+              "triage-team": {
+                "busyTime": {
+                  "lower": 329.16805705447337,
+                  "mean": 390.74784472635,
+                  "p50": 350.1330424542621,
+                  "unit": "minutes",
+                  "upper": 452.3276323982267
+                },
+                "idleProportion": {
+                  "lower": 0.6074049916009847,
+                  "mean": 0.6724969635558445,
+                  "p50": 0.70543555635869,
+                  "unit": "proportion",
+                  "upper": 0.7375889355107044
+                },
+                "meanRequestWait": {
+                  "lower": 7.278483555433972,
+                  "mean": 12.523364238305135,
+                  "p50": 16.152303093375494,
+                  "unit": "minutes",
+                  "upper": 17.768244921176297
+                },
+                "requestCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "requests",
+                  "upper": 40.0
+                },
+                "utilization": {
+                  "lower": 0.26241106448929563,
+                  "mean": 0.32750303644415546,
+                  "p50": 0.29456444364131,
+                  "unit": "proportion",
+                  "upper": 0.3925950083990153
+                }
+              }
+            },
+            "stages": {
+              "resolution": {
+                "averageProcessingTime": {
+                  "lower": 29.502090841462607,
+                  "mean": 32.2644199952832,
+                  "p50": 32.35288878770192,
+                  "unit": "minutes",
+                  "upper": 35.02674914910379
+                },
+                "averageWaitingTime": {
+                  "lower": 139.0952391731189,
+                  "mean": 222.47530249373278,
+                  "p50": 218.3363661590654,
+                  "unit": "minutes",
+                  "upper": 305.85536581434667
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 4.4997693545300494,
+                  "mean": 6.622947004800548,
+                  "p50": 6.612654069567353,
+                  "unit": "items",
+                  "upper": 8.746124655071046
+                },
+                "visitCount": {
+                  "lower": 35.40061053180606,
+                  "mean": 36.4,
+                  "p50": 36.0,
+                  "unit": "visits",
+                  "upper": 37.39938946819394
+                }
+              },
+              "triage": {
+                "averageProcessingTime": {
+                  "lower": 8.229201426361833,
+                  "mean": 9.76869611815875,
+                  "p50": 8.753326061356553,
+                  "unit": "minutes",
+                  "upper": 11.308190809955668
+                },
+                "averageWaitingTime": {
+                  "lower": 7.278483555433972,
+                  "mean": 12.523364238305135,
+                  "p50": 16.152303093375494,
+                  "unit": "minutes",
+                  "upper": 17.768244921176297
+                },
+                "timeWeightedQueueLength": {
+                  "lower": 0.23797234370377615,
+                  "mean": 0.4177533309880429,
+                  "p50": 0.48131800538573954,
+                  "unit": "items",
+                  "upper": 0.5975343182723096
+                },
+                "visitCount": {
+                  "lower": 40.0,
+                  "mean": 40.0,
+                  "p50": 40.0,
+                  "unit": "visits",
+                  "upper": 40.0
+                }
+              }
+            },
+            "status": "valid",
+            "system": {
+              "averageCycleTime": {
+                "lower": 175.15852396423185,
+                "mean": 254.04511794801337,
+                "p50": 241.84767166085038,
+                "unit": "minutes",
+                "upper": 332.9317119317949
+              },
+              "averageWaitingTime": {
+                "lower": 137.7549528833369,
+                "mean": 214.9565335999086,
+                "p50": 203.64818206487004,
+                "unit": "minutes",
+                "upper": 292.1581143164803
+              },
+              "completedItems": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "items",
+                "upper": 40.0
+              },
+              "completionRate": {
+                "lower": 0.03145475221492416,
+                "mean": 0.033332354477332155,
+                "p50": 0.03365171611071685,
+                "unit": "items_per_minute",
+                "upper": 0.03520995673974015
+              },
+              "measurementDuration": {
+                "lower": 1132.263604799681,
+                "mean": 1204.2526429950194,
+                "p50": 1188.646661240003,
+                "unit": "minutes",
+                "upper": 1276.241681190358
+              },
+              "p95CycleTime": {
+                "lower": 306.932225848557,
+                "mean": 469.64078549422686,
+                "p50": 455.09300073443603,
+                "unit": "minutes",
+                "upper": 632.3493451398967
+              },
+              "slaAttainment": {
+                "lower": 0.26757686105246536,
+                "mean": 0.49999999999999994,
+                "p50": 0.35,
+                "unit": "proportion",
+                "upper": 0.7324231389475345
+              },
+              "terminallyFailedItems": {
+                "lower": 0.0,
+                "mean": 0.0,
+                "p50": 0.0,
+                "unit": "items",
+                "upper": 0.0
+              },
+              "timeWeightedQueueLength": {
+                "lower": 4.886868068151463,
+                "mean": 7.040700335788591,
+                "p50": 6.853110809310584,
+                "unit": "items",
+                "upper": 9.194532603425719
+              },
+              "timeWeightedWip": {
+                "lower": 6.1876082576465326,
+                "mean": 8.341404569985869,
+                "p50": 8.138589188768796,
+                "unit": "items",
+                "upper": 10.495200882325205
+              }
+            }
+          }
+        ],
+        "baseline": {
+          "resources": {
+            "resolution-team": {
+              "busyTime": {
+                "lower": 1140.1109997409133,
+                "mean": 1266.5260400465331,
+                "p50": 1297.3621646998274,
+                "unit": "minutes",
+                "upper": 1392.941080352153
+              },
+              "idleProportion": {
+                "lower": 0.005573482646244205,
+                "mean": 0.021671788601539066,
+                "p50": 0.013674504588628844,
+                "unit": "proportion",
+                "upper": 0.03777009455683393
+              },
+              "meanRequestWait": {
+                "lower": 168.38588371396386,
+                "mean": 286.6944417400084,
+                "p50": 265.60047407784924,
+                "unit": "minutes",
+                "upper": 405.002999766053
+              },
+              "requestCount": {
+                "lower": 35.07068773969539,
+                "mean": 36.4,
+                "p50": 37.0,
+                "unit": "requests",
+                "upper": 37.72931226030461
+              },
+              "utilization": {
+                "lower": 0.9622299054431661,
+                "mean": 0.978328211398461,
+                "p50": 0.9863254954113712,
+                "unit": "proportion",
+                "upper": 0.994426517353756
+              }
+            },
+            "triage-team": {
+              "busyTime": {
+                "lower": 402.88383715032353,
+                "mean": 448.9990457538022,
+                "p50": 421.78990989104193,
+                "unit": "minutes",
+                "upper": 495.11425435728086
+              },
+              "idleProportion": {
+                "lower": 0.6113540987838426,
+                "mean": 0.6507296664047767,
+                "p50": 0.648938036477571,
+                "unit": "proportion",
+                "upper": 0.6901052340257108
+              },
+              "meanRequestWait": {
+                "lower": 9.495255850420481,
+                "mean": 13.736513583265381,
+                "p50": 13.009582758778805,
+                "unit": "minutes",
+                "upper": 17.97777131611028
+              },
+              "requestCount": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "requests",
+                "upper": 40.0
+              },
+              "utilization": {
+                "lower": 0.30989476597428917,
+                "mean": 0.3492703335952233,
+                "p50": 0.3510619635224291,
+                "unit": "proportion",
+                "upper": 0.38864590121615744
+              }
+            }
+          },
+          "stages": {
+            "resolution": {
+              "averageProcessingTime": {
+                "lower": 31.99486808657605,
+                "mean": 34.737507810640246,
+                "p50": 35.06384228918453,
+                "unit": "minutes",
+                "upper": 37.48014753470444
+              },
+              "averageWaitingTime": {
+                "lower": 168.38588371396386,
+                "mean": 286.6944417400084,
+                "p50": 265.60047407784924,
+                "unit": "minutes",
+                "upper": 405.002999766053
+              },
+              "timeWeightedQueueLength": {
+                "lower": 5.0895367652270735,
+                "mean": 7.8863155983285775,
+                "p50": 7.785768222852693,
+                "unit": "items",
+                "upper": 10.683094431430082
+              },
+              "visitCount": {
+                "lower": 35.07068773969539,
+                "mean": 36.4,
+                "p50": 37.0,
+                "unit": "visits",
+                "upper": 37.72931226030461
+              }
+            },
+            "triage": {
+              "averageProcessingTime": {
+                "lower": 10.072095928758088,
+                "mean": 11.224976143845057,
+                "p50": 10.544747747276048,
+                "unit": "minutes",
+                "upper": 12.377856358932025
+              },
+              "averageWaitingTime": {
+                "lower": 9.495255850420481,
+                "mean": 13.736513583265381,
+                "p50": 13.009582758778805,
+                "unit": "minutes",
+                "upper": 17.97777131611028
+              },
+              "timeWeightedQueueLength": {
+                "lower": 0.3237975563786238,
+                "mean": 0.4160501206178624,
+                "p50": 0.3956237821261459,
+                "unit": "items",
+                "upper": 0.5083026848571011
+              },
+              "visitCount": {
+                "lower": 40.0,
+                "mean": 40.0,
+                "p50": 40.0,
+                "unit": "visits",
+                "upper": 40.0
+              }
+            }
+          },
+          "system": {
+            "averageCycleTime": {
+              "lower": 202.60779146581024,
+              "mean": 319.0440268754374,
+              "p50": 305.0449993772233,
+              "unit": "minutes",
+              "upper": 435.48026228506455
+            },
+            "averageWaitingTime": {
+              "lower": 162.2954082711775,
+              "mean": 276.15589973042904,
+              "p50": 262.4144567247859,
+              "unit": "minutes",
+              "upper": 390.0163911896806
+            },
+            "completedItems": {
+              "lower": 40.0,
+              "mean": 40.0,
+              "p50": 40.0,
+              "unit": "items",
+              "upper": 40.0
+            },
+            "completionRate": {
+              "lower": 0.02743033752441235,
+              "mean": 0.03129942994248352,
+              "p50": 0.03041018220658774,
+              "unit": "items_per_minute",
+              "upper": 0.035168522360554684
+            },
+            "measurementDuration": {
+              "lower": 1155.190208130991,
+              "mean": 1296.0368544444752,
+              "p50": 1315.348909397025,
+              "unit": "minutes",
+              "upper": 1436.8835007579594
+            },
+            "p95CycleTime": {
+              "lower": 380.84147682628543,
+              "mean": 563.8800987378164,
+              "p50": 541.4565119634743,
+              "unit": "minutes",
+              "upper": 746.9187206493474
+            },
+            "slaAttainment": {
+              "lower": 0.25119830597513326,
+              "mean": 0.47,
+              "p50": 0.45,
+              "unit": "proportion",
+              "upper": 0.6888016940248667
+            },
+            "terminallyFailedItems": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 5.446221806008552,
+              "mean": 8.30236571894644,
+              "p50": 8.097235619851562,
+              "unit": "items",
+              "upper": 11.158509631884328
+            },
+            "timeWeightedWip": {
+              "lower": 6.804640680654592,
+              "mean": 9.629964263940128,
+              "p50": 9.41267209681725,
+              "unit": "items",
+              "upper": 12.455287847225662
+            }
+          }
+        },
+        "execution": {
+          "baseSeed": 20261127,
+          "itemCount": 40,
+          "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+          "runCount": 5
+        },
+        "experimentId": "cg8-e3-coverage-c",
+        "experimentIdentity": "3075324f9f453e8cda08c1dd9867640ff28492b88624c9181986b7a134d905e2",
+        "exploratory": true,
+        "historicallyAdequate": false,
+        "hybridCompatible": true,
+        "integrity": "passed",
+        "inventory": {
+          "arrivalProcess": "poisson",
+          "canonicalItemCount": 1,
+          "hybridCompatible": true,
+          "processingFamily": "exponential",
+          "queuePolicy": "fifo",
+          "resolutionCapacity": 1,
+          "resolutionMean": 40.0,
+          "routingTriageToResolution": 0.9,
+          "template": "support-triage-resolution.1",
+          "triageCapacity": 1,
+          "triageMean": 12.0
+        },
+        "measurementMode": "fixed_workload",
+        "modelFingerprint": "07f6095ebf9acbd88fe73b65201e4d932f4628d77b064ea7363423301f7d451c",
+        "sourceMode": "manual",
+        "status": "complete"
+      },
+      "experimentId": "cg8-e3-coverage-c",
+      "hybridCompatible": true,
+      "interventions": [
+        {
+          "alternativeId": "hybrid-high",
+          "intervention": {
+            "autoCompleteFraction": 0.4,
+            "coverage": 0,
+            "kind": "hybrid",
+            "processingReduction": 0,
+            "reviewOverheadMinutes": 0
+          }
+        },
+        {
+          "alternativeId": "human-expansion",
+          "intervention": {
+            "extraResolutionCapacity": 1,
+            "extraTriageCapacity": 1,
+            "kind": "capacity"
+          }
+        },
+        {
+          "alternativeId": "ai-assisted",
+          "intervention": {
+            "coverage": 0.5,
+            "kind": "ai_assisted",
+            "processingReduction": 0.4,
+            "reviewOverheadMinutes": 0.25,
+            "stageId": "triage"
+          }
+        }
+      ],
+      "runtimeSeconds": 0.127,
+      "spec": {
+        "expectedVolume": 800,
+        "observationDays": 30,
+        "operatingHoursPerDay": 8.0,
+        "randomSeed": 20261127,
+        "resolutionCapacity": 1,
+        "resolutionMeanMinutes": 40.0,
+        "slaMinutes": 240.0,
+        "sourceMode": "manual",
+        "triageCapacity": 1,
+        "triageMeanMinutes": 12.0,
+        "triageToResolutionProbability": 0.9
+      }
+    }
+  ]
+}

@@ -35,3 +35,12 @@
 | CG-7.1 live Jira journeys | Partial | OPS-1–OPS-5 imported (5 cases); source-linked exploratory construct `2a5324ff…`; Jira transform invoke failed with Forge unexpected error; economics identity mismatch for non-synthetic fixture IDs fixed in source pending Forge upgrade |
 | CG-7.1 second-site isolation | Not claimed | No second installation |
 | CG-7 historical organizational calibration | Not claimed | Exploratory models only unless holdout passes |
+| CG-8 source-switch invalidation | Verified locally | `afterSourceModeChange` + Custom UI epoch; Forge lab-state tests; live same-session Jira→CSV not re-clicked |
+| CG-8 80×8 congested comparison | Demonstrated under exploratory assumptions | `research/codegeist/results/experiment-1-confirm-80x8.json` cycle 733.929 / 138.353 / 640.909 / 302.317 seed 20261127 |
+| CG-8 constraint-targeting result | Demonstrated under exploratory assumptions | Extra resolution staff no-op on triage-constrained model; extra triage can worsen resolution-constrained model |
+| CG-8 proven real-world ROI | Explicitly unsupported | ROI withheld without valid period basis; illustrative costs only |
+| CG-8 historical forecasting accuracy | Explicitly unsupported | Holdout failed / not applicable on exploratory models |
+| CG-8 enterprise multi-tenant readiness | Unverified | Second site not installed |
+| CG-8 Codegeist submission | Unverified | Package drafted; Devpost not submitted |
+| CG-8 demo video | Unverified | Script only |
+| CG-8 Forge production / sharing link | Unverified | Owner-gated |

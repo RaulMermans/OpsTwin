@@ -1,0 +1,46 @@
+{
+  "reference": {
+    "expectedVolume": 800,
+    "observationDays": 30,
+    "operatingHoursPerDay": 8.0,
+    "randomSeed": 20261127,
+    "resolutionCapacity": 1,
+    "resolutionMeanMinutes": 40.0,
+    "slaMinutes": 240.0,
+    "sourceMode": "manual",
+    "triageCapacity": 1,
+    "triageMeanMinutes": 12.0,
+    "triageToResolutionProbability": 0.9
+  },
+  "revision": "90028b31c86b55695eeffd70151d1cbf7aebd951",
+  "standardInterventions": [
+    {
+      "alternativeId": "human-expansion",
+      "intervention": {
+        "extraResolutionCapacity": 1,
+        "extraTriageCapacity": 1,
+        "kind": "capacity"
+      }
+    },
+    {
+      "alternativeId": "ai-assisted",
+      "intervention": {
+        "coverage": 0.5,
+        "kind": "ai_assisted",
+        "processingReduction": 0.4,
+        "reviewOverheadMinutes": 0.25,
+        "stageId": "triage"
+      }
+    },
+    {
+      "alternativeId": "hybrid",
+      "intervention": {
+        "autoCompleteFraction": 0.25,
+        "coverage": 0,
+        "kind": "hybrid",
+        "processingReduction": 0,
+        "reviewOverheadMinutes": 0
+      }
+    }
+  ]
+}

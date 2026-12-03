@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, calibrationPayload, comparisonPayload, defaultConfig, defaultTransform, economicsPayload, hybridSupported, proposedArrivalMeanMinutes, selectedAlternatives, sourceLinkedCalibrationPayload, transformPayload } from "../../static/transformation-lab/src/labState.js";
+import { afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceModeChange, activeSnapshot, calibrationPayload, comparisonPayload, defaultConfig, defaultTransform, economicsPayload, formatMetric, hybridSupported, originForSource, proposedArrivalMeanMinutes, selectedAlternatives, sourceLinkedCalibrationPayload, transformPayload } from "../../static/transformation-lab/src/labState.js";
 
 test("configuration changes invalidate displayed evidence", () => {
   const stale = afterConfigChange({
@@ -155,6 +155,54 @@ test("custom UI exposes product-max execution volume", () => {
   const app = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../static/transformation-lab/src/App.jsx"), "utf8");
   assert.match(app, /\[20, 40, 80\]/);
   assert.match(app, /\[2, 5, 8\]/);
+  assert.match(app, /afterSourceModeChange/);
+  assert.match(app, /sourceEpoch/);
+});
+
+test("source changes discard incompatible operational evidence and keep financial preferences", () => {
+  const next = afterSourceModeChange("csv", {
+    implementationCost: 18000,
+    aiSubscriptionMonthly: 900,
+    origin: "source_linked_exploratory",
+    expectedDemandPerMonth: 800,
+  });
+  assert.equal(next.calibration.evidence, null);
+  assert.equal(next.calibration.sourceMode, "csv");
+  assert.equal(next.importState.snapshot, null);
+  assert.equal(next.experiment.evidence, null);
+  assert.equal(next.economics.evidence, null);
+  assert.equal(next.mappingReviewed, false);
+  assert.equal(next.assumptionsApproved, false);
+  assert.equal(next.assumptions.origin, originForSource("csv"));
+  assert.equal(next.assumptions.implementationCost, 18000);
+  assert.equal(next.assumptions.aiSubscriptionMonthly, 900);
+  assert.notEqual(next.assumptions.expectedDemandPerMonth, 800);
+});
+
+test("active snapshot is source-exclusive", () => {
+  const jiraImport = { snapshot: { cases: [{ id: "jira" }] }, mode: "live" };
+  const csvCalibration = { sourceMode: "csv", evidence: { snapshot: { cases: [{ id: "csv" }] } } };
+  assert.equal(activeSnapshot("csv", jiraImport, csvCalibration).cases[0].id, "csv");
+  assert.equal(activeSnapshot("jira", jiraImport, csvCalibration).cases[0].id, "jira");
+  assert.equal(activeSnapshot("manual", jiraImport, csvCalibration), null);
+});
+
+test("tiny non-zero metrics are not formatted as zero", () => {
+  assert.equal(formatMetric(0), "0.000");
+  assert.match(formatMetric(0.00004), /e-/i);
+});
+
+test("CSV construct payload does not inherit a Jira fingerprint default", () => {
+  const csvSnapshot = { contentFingerprint: "c".repeat(64), cases: [{}], observationWindow: { start: "2026-01-01T00:00:00.000Z", end: "2026-01-31T00:00:00.000Z" } };
+  const payload = sourceLinkedCalibrationPayload(
+    { snapshotFingerprint: "j".repeat(64), snapshot: { contentFingerprint: "j".repeat(64) } },
+    { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20 },
+    true,
+    [],
+    csvSnapshot,
+    true,
+  );
+  assert.equal(payload.snapshotFingerprint, "c".repeat(64));
 });
 
 test("hybrid is omitted when the baseline has no completion route", () => {

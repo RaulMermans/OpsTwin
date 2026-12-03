@@ -1,0 +1,22 @@
+{
+  "budget": "Sweep 40\u00d75; one 80\u00d78 confirmation at 800 demand. No production limit changes.",
+  "meta": {
+    "confirmation": {
+      "baseSeed": 20261127,
+      "itemCount": 80,
+      "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+      "runCount": 8
+    },
+    "measurementMode": "fixed_workload",
+    "note": "Finite Poisson arrivals until empty. Completions are comparable; throughput is not a period rate.",
+    "seed": 20261127,
+    "sourceRevision": "90028b31c86b55695eeffd70151d1cbf7aebd951",
+    "sweep": {
+      "baseSeed": 20261127,
+      "itemCount": 40,
+      "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+      "runCount": 5
+    }
+  },
+  "runtimeSeconds": 2.159
+}

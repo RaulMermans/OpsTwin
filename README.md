@@ -2,9 +2,11 @@
 
 # OPSTWIN
 
-### Test the change before the queue feels it.
+### Simulate before you automate.
 
 **An operational decision lab for comparing service-workflow changes with simulation, uncertainty, and evidence.**
+
+Atlassian integration: **OpsTwin for Jira** (Forge) — [Codegeist 2026 track](docs/codegeist/sprints/CG-08.md) · [research findings](research/codegeist/findings.md)
 
 [![CI](https://github.com/RaulMermans/OpsTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/RaulMermans/OpsTwin/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-V1%20deployed-2f6f4f)
@@ -427,9 +429,11 @@ Full request/response schemas live in `contracts/`; worked examples live in
 ```text
 apps/web              Next.js interface (Guided + Advanced Scenario Lab)
 apps/simulation-api    FastAPI service, Pydantic models, SimPy engine, CLI
+apps/atlassian-forge   Isolated Forge app (OpsTwin for Jira)
 contracts              Versioned JSON Schema boundaries
 examples               Deterministic and stochastic worked examples
 docs                    Specs, ADRs, sprint records, validation plan
+research/codegeist     Offline transformation research for CG-8
 scripts                 Bootstrap, dev, build, and verification tooling
 ```
 
@@ -446,6 +450,7 @@ scripts                 Bootstrap, dev, build, and verification tooling
   single-deployment.
 - Representative playback shows one sampled run, not aggregate truth.
 - A five-participant human usability study has not yet been run.
+- OpsTwin for Jira is a Forge Remote decision lab, not a live automation agent. Jira laboratory tickets are synthetic. Historical holdout can fail. Live multi-tenant isolation is not established. Excel ingest is out of scope.
 
 ## What I learned
 
