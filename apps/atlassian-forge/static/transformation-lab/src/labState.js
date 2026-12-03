@@ -396,7 +396,10 @@ function arrivalMeanMinutes(preview) {
 export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewed, statusMapping) {
   const mapping = {
     mappingVersion: "status-role.1",
-    statuses: statusMapping ?? preview?.suggestedMapping?.statuses ?? [],
+    statuses:
+      statusMapping && statusMapping.length
+        ? statusMapping
+        : preview?.suggestedMapping?.statuses ?? [],
     requestTypeClasses: preview?.suggestedMapping?.requestTypeClasses ?? {},
   };
   return {

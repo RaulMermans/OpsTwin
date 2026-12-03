@@ -180,11 +180,11 @@ def calibrate(snapshot: dict[str, Any], request: CalibrationRequest) -> Calibrat
             diagnostics,
             timings,
         )
-    csv_exploratory = (
-        snapshot.get("sourceSystem") == "csv-upload"
+    assumption_exploratory = (
+        snapshot.get("sourceSystem") in {"csv-upload", "jira-jsm"}
         and request.estimation_configuration.allow_assumption_based_model
     )
-    if snapshot.get("completenessStatus") != "complete" and not csv_exploratory:
+    if snapshot.get("completenessStatus") != "complete" and not assumption_exploratory:
         return _blocked(
             request,
             snapshot,

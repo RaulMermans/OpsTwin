@@ -75,6 +75,17 @@ test("financial assumption changes keep operational evidence stale-only", () => 
   assert.equal(stale.status, "stale");
 });
 
+test("empty mapping state still sends suggested statuses", () => {
+  const payload = sourceLinkedCalibrationPayload(
+    { snapshotFingerprint: "abc", suggestedMapping: { statuses: [{ statusId: "s-open", role: "queue", stageId: null }] } },
+    { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20 },
+    true,
+    [],
+  );
+  assert.equal(payload.operationalMapping.statuses[0].statusId, "s-open");
+  assert.equal(payload.operationalMapping.reviewed, true);
+});
+
 test("reviewed mapping edits are sent instead of untouched suggestions", () => {
   const payload = sourceLinkedCalibrationPayload(
     { snapshotFingerprint: "abc", suggestedMapping: { statuses: [{ statusId: "s-res", role: "completed", stageId: null }] } },
