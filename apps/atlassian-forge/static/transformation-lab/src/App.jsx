@@ -10,6 +10,8 @@ import {
   afterConfigChange,
   afterFailedImport,
   afterFinancialChange,
+  afterSourceModeChange,
+  activeSnapshot,
   baselineStatusLabel,
   CSV_TEMPLATE,
   calibrationPayload,
@@ -27,14 +29,14 @@ import {
   economicsPayload,
   hybridSupported,
   metricById,
+  formatMetric,
   selectedAlternatives,
   sensitivityPayload,
   transformPayload,
 } from "./labState.js";
 
 function metric(value) {
-  if (value === null || value === undefined || Number.isNaN(value)) return "unavailable";
-  return Number(value).toFixed(3);
+  return formatMetric(value);
 }
 
 function qualityLine(item) {
@@ -87,6 +89,7 @@ export function App() {
   const [statusMapping, setStatusMapping] = useState([]);
   const calibrating = useRef(false);
   const experimenting = useRef(false);
+  const sourceEpoch = useRef(0);
   const [importState, setImportState] = useState({
     status: "none",
     snapshot: null,
@@ -185,11 +188,14 @@ export function App() {
 
   async function runImport() {
     if (importing.current || phase !== "ready") return;
+    if (sourceMode !== "jira") return;
     importing.current = true;
+    const epoch = sourceEpoch.current;
     const previous = importState.snapshot;
     setImportState({ status: "running", snapshot: null, message: null, stale: false, mode: "live", stage: "starting" });
     try {
       const result = await invoke("importOperationalSnapshot", { windowDays: importConfig.windowDays });
+      if (epoch !== sourceEpoch.current) return;
       if (result?.kind === "untrusted_project" || result?.kind === "missing_context") {
         setPhase("project-denied");
         setImportState({ status: "failed", ...afterFailedImport(previous), message: result.message, mode: "live" });
@@ -218,6 +224,7 @@ export function App() {
         });
       }
     } catch (caught) {
+      if (epoch !== sourceEpoch.current) return;
       setImportState({
         status: "failed",
         ...afterFailedImport(previous),
@@ -231,10 +238,13 @@ export function App() {
 
   async function runSyntheticDemo() {
     if (importing.current || phase !== "ready") return;
+    if (sourceMode !== "synthetic") return;
     importing.current = true;
+    const epoch = sourceEpoch.current;
     setImportState({ status: "running", snapshot: null, message: null, stale: false, mode: "synthetic-demo" });
     try {
       const result = await invoke("loadSyntheticOperationalDemo", { profile: "golden" });
+      if (epoch !== sourceEpoch.current) return;
       if (result?.status === "completed" && result.snapshot) {
         setImportState({
           status: "completed",
@@ -247,6 +257,7 @@ export function App() {
         setImportState({ status: "failed", snapshot: null, stale: false, message: result?.message ?? "Synthetic demo failed.", mode: "synthetic-demo" });
       }
     } catch (caught) {
+      if (epoch !== sourceEpoch.current) return;
       setImportState({
         status: "failed",
         snapshot: null,
@@ -259,7 +270,29 @@ export function App() {
     }
   }
 
-  function applyBaselineResult(result, mode) {
+  function selectSource(id) {
+    if (id === sourceMode) {
+      setSection(id === "manual" || id === "synthetic" ? "baseline" : "data");
+      return;
+    }
+    sourceEpoch.current += 1;
+    const next = afterSourceModeChange(id, assumptions);
+    setSourceMode(id);
+    setCalibration(next.calibration);
+    setImportState(next.importState);
+    setExperiment(next.experiment);
+    setEconomics(next.economics);
+    setSensitivity(next.sensitivity);
+    setMappingReviewed(next.mappingReviewed);
+    setAssumptionsApproved(next.assumptionsApproved);
+    setStatusMapping(next.statusMapping);
+    setAssumptions(next.assumptions);
+    setJiraStaffing(next.jiraStaffing);
+    setSection(id === "manual" || id === "synthetic" ? "baseline" : "data");
+  }
+
+  function applyBaselineResult(result, mode, epoch) {
+    if (epoch !== sourceEpoch.current) return;
     if (result?.status === "review_required" || result?.kind === "missing_principal") {
       setCalibration((current) => ({
         ...current,
@@ -303,6 +336,7 @@ export function App() {
 
   async function runCalibration() {
     if (calibrating.current || phase !== "ready") return;
+    const epoch = sourceEpoch.current;
     calibrating.current = true;
     setCalibration((current) => ({ ...current, status: "running", message: null, sourceMode: "synthetic" }));
     try {
@@ -310,8 +344,9 @@ export function App() {
         ...calibrationPayload(calibration.fixtureId, calibration.approveLabAssumptions),
         sourceMode: "synthetic",
       });
-      applyBaselineResult(result, "synthetic");
+      applyBaselineResult(result, "synthetic", epoch);
     } catch (caught) {
+      if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
         status: "failed",
@@ -325,12 +360,14 @@ export function App() {
 
   async function runManualBaseline() {
     if (calibrating.current || phase !== "ready") return;
+    const epoch = sourceEpoch.current;
     calibrating.current = true;
     setCalibration((current) => ({ ...current, status: "running", message: null, sourceMode: "manual" }));
     try {
       const result = await invoke("constructBaseline", { sourceMode: "manual", manual: manualSpec });
-      applyBaselineResult(result, "manual");
+      applyBaselineResult(result, "manual", epoch);
     } catch (caught) {
+      if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
         status: "failed",
@@ -344,6 +381,14 @@ export function App() {
 
   async function runJiraBaseline(construct) {
     if (calibrating.current || phase !== "ready") return;
+    if (sourceMode !== "jira") {
+      setCalibration((current) => ({
+        ...current,
+        status: "failed",
+        message: "Switch to the Jira source before inspecting or constructing a Jira baseline.",
+      }));
+      return;
+    }
     if (!importState.snapshot || importState.mode === "synthetic-demo") {
       setCalibration((current) => ({
         ...current,
@@ -352,6 +397,7 @@ export function App() {
       }));
       return;
     }
+    const epoch = sourceEpoch.current;
     calibrating.current = true;
     setCalibration((current) => ({ ...current, status: "running", message: null, sourceMode: "jira" }));
     try {
@@ -364,7 +410,7 @@ export function App() {
         },
         calibration: construct
           ? sourceLinkedCalibrationPayload(
-              calibration.evidence,
+              calibration.sourceMode === "jira" ? calibration.evidence : null,
               jiraStaffing,
               mappingReviewed,
               statusMapping,
@@ -373,8 +419,9 @@ export function App() {
             )
           : undefined,
       });
-      applyBaselineResult(result, "jira");
+      applyBaselineResult(result, "jira", epoch);
     } catch (caught) {
+      if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
         status: "failed",
@@ -387,25 +434,36 @@ export function App() {
 
   async function runCsvBaseline(construct) {
     if (calibrating.current || phase !== "ready") return;
+    if (sourceMode !== "csv") {
+      setCalibration((current) => ({
+        ...current,
+        status: "failed",
+        message: "Switch to the CSV source before validating or constructing a CSV baseline.",
+      }));
+      return;
+    }
+    const epoch = sourceEpoch.current;
     calibrating.current = true;
     setCalibration((current) => ({ ...current, status: "running", message: null, sourceMode: "csv" }));
+    const csvPreview = calibration.sourceMode === "csv" ? calibration.evidence : null;
     try {
       const result = await invoke("constructBaseline", {
         sourceMode: "csv",
         csvText,
         calibration: construct
           ? sourceLinkedCalibrationPayload(
-              calibration.evidence,
+              csvPreview,
               jiraStaffing,
               mappingReviewed,
               statusMapping,
-              calibration.evidence?.snapshot,
+              csvPreview?.snapshot,
               assumptionsApproved,
             )
           : undefined,
       });
-      applyBaselineResult(result, "csv");
+      applyBaselineResult(result, "csv", epoch);
     } catch (caught) {
+      if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
         status: "failed",
@@ -603,7 +661,7 @@ export function App() {
   const jiraStatus = projectOk ? "connected" : phase === "loading-project" ? "checking" : "blocked";
   const parameterValue =
     config.intervention === "add-capacity" ? config.extraCapacity : config.triageReductionPercent;
-  const snapshot = importState.snapshot;
+  const snapshot = activeSnapshot(sourceMode, importState, calibration);
   const cases = metricById(snapshot, "observed_case_count");
   const cycle = metricById(snapshot, "cycle_time_minutes");
   const liveEmpty = importState.status === "completed" && snapshot?.completenessStatus === "empty";
@@ -621,7 +679,7 @@ export function App() {
 
   return (
     <main className="lab">
-      <p className="eyebrow">Development integration — CG-7</p>
+      <p className="eyebrow">Development integration — Codegeist 2026</p>
       <h1>OpsTwin for Jira</h1>
       <h2>AI Transformation Lab — Simulate before you automate</h2>
       <p>
@@ -660,7 +718,7 @@ export function App() {
             </div>
             <div className="card">
               <strong>Source</strong>
-              {calibration.sourceMode ?? sourceMode}
+              {sourceMode}
             </div>
             <div className="card">
               <strong>Baseline</strong>
@@ -709,10 +767,7 @@ export function App() {
                 key={id}
                 type="button"
                 className="card"
-                onClick={() => {
-                  setSourceMode(id);
-                  setSection(id === "manual" || id === "synthetic" ? "baseline" : "data");
-                }}
+                onClick={() => selectSource(id)}
               >
                 <strong>{title}</strong>
                 {detail}
@@ -730,12 +785,14 @@ export function App() {
 
       {section === "data" && phase === "ready" ? (
         <section>
-          <h3>Source</h3>
+          <h3>Source: {sourceMode}</h3>
           <p>
             Connected project {project?.name} ({project?.projectKey}). Service desk{" "}
             {requestTypes?.serviceDeskId ?? "not visible"}. Authorization follows the signed-in Jira user.
           </p>
           <p>Read-only import of issue metadata, changelogs, worklogs, and SLA cycles. Descriptions, comments, and attachments are not retrieved. Missing values are not shown as zero. Status residence is not processing time. Assignee counts are not staffing capacity.</p>
+          {sourceMode === "jira" ? (
+            <>
           <label className="stack">
             Observation window
             <select
@@ -753,9 +810,13 @@ export function App() {
           <button className="primary" type="button" onClick={runImport} disabled={importState.status === "running"}>
             {importState.status === "running" ? "Importing…" : "Import operational records"}
           </button>
+            </>
+          ) : null}
           <p className="banner">
             CSV and Jira imports stay minimized: no descriptions, comments, attachments, or personal names are sent to the simulation remote.
           </p>
+          {sourceMode === "csv" ? (
+            <>
           <label className="stack">
             CSV event log
             <textarea rows="6" value={csvText} onChange={(event) => setCsvText(event.target.value)} placeholder="Paste the supported CSV template" />
@@ -781,9 +842,16 @@ export function App() {
           <button className="secondary" type="button" onClick={() => runCsvBaseline(false)} disabled={calibration.status === "running"}>
             Validate CSV
           </button>
+            </>
+          ) : null}
+          {sourceMode === "synthetic" ? (
           <button className="secondary" type="button" onClick={runSyntheticDemo} disabled={importState.status === "running"}>
             Load synthetic demonstration data
           </button>
+          ) : null}
+          {sourceMode === "manual" ? (
+            <p>Configure demand and staffing in Baseline Model. This page does not reuse Jira or CSV evidence.</p>
+          ) : null}
           {importState.status === "running" ? <p>Import in progress{importState.stage ? `: ${importState.stage}` : ""}.</p> : null}
           {importState.status === "failed" || importState.status === "rate_limited" || importState.status === "timeout" ? (
             <p className="alert" role="alert">
@@ -834,9 +902,11 @@ export function App() {
               <p className="banner">
                 Live Jira records are minimized before remote calibration. Status residence is not processing time. A successful import is not historical validation.
               </p>
+              {sourceMode === "jira" ? (
               <button className="primary" type="button" onClick={() => runJiraBaseline(false)} disabled={calibration.status === "running"}>
                 Inspect source-linked mapping
               </button>
+              ) : null}
             </>
           ) : (
             <p>No data imported.</p>
@@ -878,12 +948,12 @@ export function App() {
           <button className="primary" type="button" onClick={runManualBaseline} disabled={calibration.status === "running"}>
             Construct user-defined baseline
           </button>
-          {calibration.sourceMode === "jira" || calibration.sourceMode === "csv" || calibration.evidence?.suggestedMapping ? (
+          {(sourceMode === "jira" || sourceMode === "csv") && calibration.sourceMode === sourceMode && (calibration.evidence?.suggestedMapping || (sourceMode === "jira" && importState.snapshot)) ? (
             <>
               <h3>Source-linked assumptions</h3>
               <p>Capacity, processing times, arrival, and routing are not inferred from assignees or status residence. Mapping review does not approve these values.</p>
               {(() => {
-                const reviewed = importState.snapshot || calibration.evidence?.snapshot;
+                const reviewed = sourceMode === "jira" ? importState.snapshot : calibration.evidence?.snapshot;
                 const proposed = proposedArrivalMeanMinutes(reviewed);
                 const demand = expectedDemandForWindow(jiraStaffing.arrivalMeanMinutes, reviewed);
                 const proposedDemand = expectedDemandForWindow(proposed, reviewed);
@@ -1028,7 +1098,7 @@ export function App() {
                 <input type="checkbox" checked={mappingReviewed} onChange={(event) => setMappingReviewed(event.target.checked)} />
                 I reviewed the operational mapping. Status residence is not processing time.
               </label>
-              <button className="primary" type="button" onClick={() => (calibration.sourceMode === "csv" ? runCsvBaseline(true) : runJiraBaseline(true))} disabled={calibration.status === "running" || !mappingReviewed || !assumptionsApproved}>
+              <button className="primary" type="button" onClick={() => (sourceMode === "csv" ? runCsvBaseline(true) : runJiraBaseline(true))} disabled={calibration.status === "running" || !mappingReviewed || !assumptionsApproved}>
                 Construct source-linked baseline
               </button>
             </>

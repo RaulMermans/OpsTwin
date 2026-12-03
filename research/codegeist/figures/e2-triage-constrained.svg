@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="280" viewBox="0 0 720 280">
+<rect width='100%' height='100%' fill='#f7f8f9'/>
+<text x='24' y='28' font-family='sans-serif' font-size='16'>triage-constrained cycle time</text>
+<text x='24' y='48' font-family='sans-serif' font-size='11' fill='#626f86'>Fixed-workload mean cycle time (minutes). Not a monthly forecast.</text>
+<rect x='80' y='79.62886507757173' width='80' height='150.37113492242827' fill='#44546F'/>
+<text x='120.0' y='71.62886507757173' text-anchor='middle' font-size='11' font-family='sans-serif'>379.1</text>
+<text x='120.0' y='248' text-anchor='middle' font-size='11' font-family='sans-serif'>baseline</text>
+<rect x='200' y='175.09108028841555' width='80' height='54.908919711584446' fill='#0C66E4'/>
+<text x='240.0' y='167.09108028841555' text-anchor='middle' font-size='11' font-family='sans-serif'>138.4</text>
+<text x='240.0' y='248' text-anchor='middle' font-size='11' font-family='sans-serif'>human-triage</text>
+<rect x='320' y='79.62886507757173' width='80' height='150.37113492242827' fill='#5E4DB2'/>
+<text x='360.0' y='71.62886507757173' text-anchor='middle' font-size='11' font-family='sans-serif'>379.1</text>
+<text x='360.0' y='248' text-anchor='middle' font-size='11' font-family='sans-serif'>human-resolution</text>
+<rect x='440' y='84.08323173984274' width='80' height='145.91676826015726' fill='#E56910'/>
+<text x='480.0' y='76.08323173984274' text-anchor='middle' font-size='11' font-family='sans-serif'>367.9</text>
+<text x='480.0' y='248' text-anchor='middle' font-size='11' font-family='sans-serif'>ai-triage</text>
+<rect x='560' y='80.34040513267203' width='80' height='149.65959486732797' fill='#6B778C'/>
+<text x='600.0' y='72.34040513267203' text-anchor='middle' font-size='11' font-family='sans-serif'>377.3</text>
+<text x='600.0' y='248' text-anchor='middle' font-size='11' font-family='sans-serif'>ai-resolution</text>
+<rect x='680' y='70.0' width='80' height='160.0' fill='#44546F'/>
+<text x='720.0' y='62.0' text-anchor='middle' font-size='11' font-family='sans-serif'>403.4</text>
+<text x='720.0' y='248' text-anchor='middle' font-size='11' font-family='sans-serif'>hybrid</text>
+<rect x='800' y='175.1501582954656' width='80' height='54.8498417045344' fill='#0C66E4'/>
+<text x='840.0' y='167.1501582954656' text-anchor='middle' font-size='11' font-family='sans-serif'>138.3</text>
+<text x='840.0' y='248' text-anchor='middle' font-size='11' font-family='sans-serif'>human-expansion</text>
+</svg>

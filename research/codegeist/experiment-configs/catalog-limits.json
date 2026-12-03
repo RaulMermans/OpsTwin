@@ -1,0 +1,17 @@
+{
+  "aiCoverageCatalog": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "hybridAutoCompleteCatalog": [
+    0.1,
+    0.25,
+    0.4
+  ],
+  "unsupported": [
+    "0% AI coverage as an assisted intervention",
+    "100% hybrid auto-complete"
+  ]
+}

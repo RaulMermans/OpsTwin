@@ -1,5 +1,15 @@
 # OpsTwin Scratchpad
 
+## Codegeist CG-8 — 2026-12-03
+
+- Feature freeze. Source-switch UI: `afterSourceModeChange` discards snapshot, mapping, approvals, experiment, economics; in-flight import/construct ignored via `sourceEpoch`. Tiny metrics use scientific notation. Not Forge-deployed.
+- Official rules: https://codegeist2026.devpost.com/rules — deadline **22 Dec 2026 12:00 PT**; video <5 min; category Apps for Business Teams; install link required; existing projects OK if Forge-updated in period. Not Runs on Atlassian. Not submitted.
+- Research: `.venv/bin/python research/codegeist/run.py` on SHA `90028b3`. 80×8 @ 800 demand reproduces 733.929 / 138.353 / 640.909 / 302.317. Constraint targeting and coverage diminishing returns in `research/codegeist/findings.md`.
+- Owner-gated: Forge production, Sharing link, second site, YouTube, Devpost.
+- Local: lab-state tests 16 passed. Full `pnpm verify` / live Jira source-switch still pending this session.
+
+
+
 ## Codegeist CG-7.1 Jira BYOD closure — 2026-12-03 (live PASS)
 
 - Feature freeze. No CG-8. GitHub `origin/master` `b6e7949` (PR #16). Local `feat/codegeist-cg7.1-release-blockers` `5bd30fb`. Production alias `dpl_Dj9mmT6tyyDB1khSv9knABAjKnGQ` SHA `b6e7949` → https://ops-twin.vercel.app (health 200). Forge development **3.13.0**, install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815`. HMAC unchanged.

@@ -369,7 +369,81 @@ export function sensitivityPayload(calibration, transform, requestId) {
 
 export function formatMetric(value, digits = 3) {
   if (value === null || value === undefined || Number.isNaN(value)) return "unavailable";
-  return Number(value).toFixed(digits);
+  const number = Number(value);
+  if (number !== 0 && Math.abs(number) < 10 ** -digits) return number.toExponential(2);
+  return number.toFixed(digits);
+}
+
+const FINANCIAL_PREFERENCE_KEYS = [
+  "currency",
+  "evaluationMonths",
+  "monthlyStaffCostPerFte",
+  "paidHoursPerMonth",
+  "aiSubscriptionMonthly",
+  "aiCostPerAutomatedCase",
+  "implementationCost",
+  "realizationMechanism",
+  "realizationRate",
+  "valueReleasedCapacity",
+];
+
+export function financialPreferences(assumptions) {
+  if (!assumptions) return {};
+  return Object.fromEntries(
+    FINANCIAL_PREFERENCE_KEYS.filter((key) => assumptions[key] !== undefined).map((key) => [key, assumptions[key]]),
+  );
+}
+
+export function afterSourceModeChange(nextMode, assumptions) {
+  return {
+    calibration: {
+      status: "ready",
+      evidence: null,
+      message: `Source changed to ${nextMode}. Previous operational evidence was discarded.`,
+      fixtureId: "cg5-hybrid-support",
+      approveLabAssumptions: false,
+      sourceMode: nextMode,
+    },
+    importState: { status: "none", snapshot: null, message: null, stale: true, mode: null },
+    experiment: {
+      status: "ready",
+      evidence: null,
+      message: "Source changed. Previous experiment results were discarded.",
+      requestId: null,
+    },
+    economics: { status: "ready", evidence: null, message: null, requestId: null },
+    sensitivity: { status: "ready", evidence: null, message: null, requestId: null },
+    mappingReviewed: false,
+    assumptionsApproved: false,
+    statusMapping: [],
+    assumptions: {
+      ...defaultAssumptions(),
+      ...financialPreferences(assumptions),
+      origin: originForSource(nextMode),
+    },
+    jiraStaffing: {
+      triageCapacity: 2,
+      resolutionCapacity: 3,
+      triageMeanMinutes: 8,
+      resolutionMeanMinutes: 20,
+      arrivalMeanMinutes: null,
+      routingProbability: 1,
+    },
+  };
+}
+
+export function activeSnapshot(sourceMode, importState, calibration) {
+  if (sourceMode === "jira") {
+    if (importState?.mode === "synthetic-demo") return null;
+    return importState?.snapshot ?? null;
+  }
+  if (sourceMode === "csv" && calibration?.sourceMode === "csv") {
+    return calibration.evidence?.snapshot ?? null;
+  }
+  if (sourceMode === "synthetic" && importState?.mode === "synthetic-demo") {
+    return importState.snapshot ?? null;
+  }
+  return null;
 }
 
 export function formatInterval(metric) {
@@ -411,6 +485,7 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
     requestTypeClasses: preview?.suggestedMapping?.requestTypeClasses ?? {},
   };
   const reviewedSnapshot = snapshot ?? preview?.snapshot ?? null;
+  const fingerprint = reviewedSnapshot?.contentFingerprint ?? preview?.snapshotFingerprint ?? null;
   const proposedArrival = proposedArrivalMeanMinutes(reviewedSnapshot);
   const arrivalValue = Number.isFinite(staffing?.arrivalMeanMinutes) ? staffing.arrivalMeanMinutes : proposedArrival;
   const routingValue = Number.isFinite(staffing?.routingProbability) ? staffing.routingProbability : null;
@@ -428,8 +503,8 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
     rows.push(["routing.triage_to_resolution", routingValue, "probability"]);
   }
   return {
-    snapshotReference: preview?.snapshotFingerprint ?? "jira",
-    snapshotFingerprint: preview?.snapshotFingerprint,
+    snapshotReference: fingerprint ?? "unreviewed",
+    snapshotFingerprint: fingerprint,
     operationalMapping: {
       mappingVersion: "status-role.1",
       reviewed: mappingReviewed === true,
