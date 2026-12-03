@@ -200,6 +200,45 @@ test("live-shaped issue search normalizes a snapshot with provenance", async () 
   assert.ok(result.telemetry.some((item) => item.event === "import.completed"));
 });
 
+test("vp-origin fields classify request type without an English Request Type name", async () => {
+  const fields = {
+    status: 200,
+    body: [{ id: "customfield_1", name: "Customer Request Type", schema: { custom: "com.atlassian.servicedesk:vp-origin" } }],
+  };
+  const result = await ingestOperationalData({
+    projectKey: "OPS",
+    installationRef: "install-1",
+    payload: { windowDays: 30 },
+    now: new Date("2026-10-15T00:00:00.000Z"),
+    requestJson: router([
+      ["/rest/api/3/field", fields],
+      ...baseHandlers({
+        status: 200,
+        body: {
+          issues: [
+            {
+              id: "100",
+              key: "OPS-1",
+              changelog: { histories: [] },
+              fields: {
+                created: "2026-10-01T00:00:00.000Z",
+                updated: "2026-10-01T00:00:00.000Z",
+                project: { key: "OPS" },
+                status: { id: "1", name: "Waiting for support", statusCategory: { key: "new" } },
+                customfield_1: { requestType: { id: "10" } },
+                labels: ["opstwin-synthetic"],
+              },
+            },
+          ],
+          isLast: true,
+        },
+      }),
+    ]),
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(result.snapshot.cases[0].requestTypeReference, "10");
+});
+
 test("unsupported window is rejected", async () => {
   const result = await ingestOperationalData({
     projectKey: "OPS",

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, calibrationPayload, comparisonPayload, defaultConfig, defaultTransform, economicsPayload, hybridSupported, selectedAlternatives, sourceLinkedCalibrationPayload, transformPayload } from "../../static/transformation-lab/src/labState.js";
+import { afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, calibrationPayload, comparisonPayload, defaultConfig, defaultTransform, economicsPayload, hybridSupported, proposedArrivalMeanMinutes, selectedAlternatives, sourceLinkedCalibrationPayload, transformPayload } from "../../static/transformation-lab/src/labState.js";
 
 test("configuration changes invalidate displayed evidence", () => {
   const stale = afterConfigChange({
@@ -78,20 +78,44 @@ test("financial assumption changes keep operational evidence stale-only", () => 
 test("empty mapping state still sends suggested statuses", () => {
   const payload = sourceLinkedCalibrationPayload(
     { snapshotFingerprint: "abc", suggestedMapping: { statuses: [{ statusId: "s-open", role: "queue", stageId: null }] } },
-    { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20 },
+    { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20, arrivalMeanMinutes: 8640 },
     true,
     [],
+    null,
+    true,
   );
   assert.equal(payload.operationalMapping.statuses[0].statusId, "s-open");
   assert.equal(payload.operationalMapping.reviewed, true);
+  assert.equal(payload.assumptionSet.every((item) => item.approvalStatus === "approved"), true);
+});
+
+test("missing snapshot context does not invent a 60-minute arrival", () => {
+  const fiveCases = {
+    cases: [{}, {}, {}, {}, {}],
+    observationWindow: { start: "2026-11-03T08:00:00.000Z", end: "2026-12-03T08:00:00.000Z" },
+  };
+  assert.equal(Math.round(proposedArrivalMeanMinutes(fiveCases)), 8640);
+  assert.equal(proposedArrivalMeanMinutes(null), null);
+  const payload = sourceLinkedCalibrationPayload(
+    { snapshotFingerprint: "abc", suggestedMapping: { statuses: [{ statusId: "s-open", role: "queue", stageId: null }] } },
+    { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20 },
+    true,
+    [],
+    null,
+    false,
+  );
+  assert.equal(payload.assumptionSet.some((item) => item.assumptionId === "arrival.mean_interarrival_time"), false);
+  assert.equal(payload.assumptionSet.every((item) => item.approvalStatus === "proposed"), true);
 });
 
 test("reviewed mapping edits are sent instead of untouched suggestions", () => {
   const payload = sourceLinkedCalibrationPayload(
     { snapshotFingerprint: "abc", suggestedMapping: { statuses: [{ statusId: "s-res", role: "completed", stageId: null }] } },
-    { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20 },
+    { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20, arrivalMeanMinutes: 60 },
     true,
     [{ statusId: "s-res", role: "processing", stageId: "resolution" }],
+    null,
+    true,
   );
   assert.equal(payload.operationalMapping.statuses[0].role, "processing");
   assert.equal(payload.operationalMapping.statuses[0].stageId, "resolution");

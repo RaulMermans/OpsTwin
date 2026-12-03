@@ -56,9 +56,6 @@ def suggest_status_mapping(snapshot: dict[str, Any]) -> dict[str, Any]:
 
 def relevant_status_ids(snapshot: dict[str, Any]) -> set[str]:
     ids: set[str] = set()
-    for status in snapshot.get("statuses") or []:
-        if status.get("statusId"):
-            ids.add(str(status["statusId"]))
     for case in snapshot.get("cases") or []:
         ref = case.get("currentStatusReference")
         if ref:
@@ -112,8 +109,10 @@ def validate_mapping(snapshot: dict[str, Any], mapping: OperationalMapping) -> d
         for status_id, item in seen.items()
         if status_id in relevant and item.role == "unknown"
     )
-    roles = {item.role for item in seen.values() if item.status_id in relevant or not relevant}
-    missing_roles = [role for role in REQUIRED_ROLES if role not in roles]
+    declared_roles = {
+        item.role for item in seen.values() if item.role not in {"unknown", "excluded"}
+    }
+    missing_roles = [role for role in REQUIRED_ROLES if role not in declared_roles]
     processing = [item for item in mapping.statuses if item.role == "processing"]
     if unmapped or unknown:
         raise MappingError(
