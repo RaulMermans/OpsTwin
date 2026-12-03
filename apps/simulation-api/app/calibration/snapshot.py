@@ -113,6 +113,10 @@ def _semantic_error(snapshot: dict[str, Any]) -> str | None:
         if begin is not None and finish is not None:
             if finish < begin:
                 return f"intervals[{index}]: endAt precedes startAt"
+            # recorded_work / sla_elapsed duration is measured work or SLA elapsed, not the
+            # observation instant span (Forge stores startAt == endAt for those types).
+            if item.get("intervalType") in {"recorded_work", "sla_elapsed"}:
+                continue
             expected = minutes_between(begin, finish)
             if isinstance(duration, int | float) and abs(float(duration) - expected) > 1 / 60:
                 return f"intervals[{index}].durationMinutes: inconsistent with timestamps"

@@ -1,5 +1,18 @@
 # OpsTwin Scratchpad
 
+## Codegeist CG-7.1 live acceptance — 2026-12-03
+
+- Feature freeze. Live Playwright on OPS as raulmermans@gmail.com. CG-8 not started.
+- Fixes: SLA/worklog point-interval duration check, Jira assumption-exploratory completeness, empty-mapping payload. GitHub `origin/master` remains `6ed94d1` until this branch is merged.
+- Production alias `dpl_9EmPTgBV1rPJBQvvq6auhCsrpTBP` → `https://ops-twin.vercel.app` (health 200, unauth transform 401 `FIT_INVALID`). Earlier reported `dpl_4PYB627…` is READY but not the live alias. HMAC not dumped; FIT still rejects unsigned calls.
+- Forge development **3.12.0** (deploy log); CLI lists major **3**, install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815` Up-to-date.
+- Jira 30d import: 5 cases, 15 events, window `2026-11-03T08:02:21.822Z → 2026-12-03T08:02:21.822Z`, unclassified types, lifecycle_coverage fail, authorization_coverage pass, synthetic origin preserved. Mapping inspect first failed (`intervals[1].durationMinutes` vs SLA point intervals); fixed and remapped. Source-linked construct returned insufficient evidence (no fingerprint). Transform not run. Do not claim a Jira experiment.
+- CSV template: fingerprint `e9f56ad46b00292041fb18216f8d105b25a030c5101d708fe837ac0148f91116`, validation failed (`empty_system_generative`). 20×5 cycle 28.346 / 28.058 / 29.412, hybrid omitted, integrity passed. Economics completed (no fixture-identity error). ROI withheld (fixed workload).
+- Synthetic `cg5-hybrid-support`: fingerprint `5fd67b9a486b82cb75c608a98526d86e9356d1c5ae34616ada1e170c8e9eb243`. 20×5 cycle 17.610 / 17.610 / 16.707 / 14.139, integrity passed. Economics then implementation 15000 recalc. Break-even AI-assisted: no break-even in range, ops reused.
+- Manual 800/30d/1+1/12+40/p=0.9: fingerprint `07f6095ebf9acbd88fe73b65201e4d932f4628d77b064ea7363423301f7d451c`. 80×8 cycle 733.929 / 138.353 / 640.909 / 302.317, integrity passed. Economics 12000→18000 recalc. Break-even AI-assisted: no break-even in range. No fixture-identity error.
+- Recovery: invalid CSV `Row 2 has an invalid UTC timestamp.`; retry with template succeeded earlier. Expired evidence not reproduced. Second site not installed.
+- `pnpm verify` 354 pytest, exit 0. `pnpm verify:forge` 99 tests + UI build.
+
 ## Codegeist CG-7.1 — reconstruct fix 2026-11-28
 
 - Jira/CSV transform failed after FIT accept: compact reconstruction dumps `exclude_none`, diagnostic `ParameterEstimate.value` is null, reconstruct raised uncaught `ValidationError`. Same fingerprint as live Jira exploratory model (`2a5324ff72a5a001…`). Manual path reconstructs from spec, so it worked.

@@ -25,6 +25,23 @@ def test_generated_golden_snapshot_matches_os_schema(repository_root: Path) -> N
     assert snapshot["contentFingerprint"] == content_fingerprint(snapshot)
 
 
+def test_sla_and_worklog_point_intervals_are_not_span_durations(repository_root: Path) -> None:
+    example = repository_root / "contracts" / "examples" / "operational-snapshot-golden.json"
+    snapshot = json.loads(example.read_text())
+    assert validate_snapshot_structure(snapshot) is None
+    idx = next(
+        i
+        for i, item in enumerate(snapshot["intervals"])
+        if item["intervalType"] == "status_residence"
+    )
+    duration = float(snapshot["intervals"][idx]["durationMinutes"]) + 2
+    snapshot["intervals"][idx]["durationMinutes"] = duration
+    assert (
+        validate_snapshot_structure(snapshot)
+        == f"intervals[{idx}].durationMinutes: inconsistent with timestamps"
+    )
+
+
 def test_fingerprint_mismatch_is_rejected() -> None:
     snapshot = generate_history("golden", 1)
     request = request_for_fixture("cg3-golden-analytical", snapshot, approve=True)
