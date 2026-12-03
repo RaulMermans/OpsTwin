@@ -1,5 +1,17 @@
 # OpsTwin Scratchpad
 
+## Codegeist CG-7.1 Jira BYOD closure — 2026-12-03 (live PASS)
+
+- Feature freeze. No CG-8. GitHub `origin/master` `b6e7949` (PR #16). Local `feat/codegeist-cg7.1-release-blockers` `5bd30fb`. Production alias `dpl_Dj9mmT6tyyDB1khSv9knABAjKnGQ` SHA `b6e7949` → https://ops-twin.vercel.app (health 200). Forge development **3.13.0**, install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815`. HMAC unchanged.
+- OPS-1–OPS-5 native JSM transitions (labels kept): Closed / In Progress / Waiting for customer / In Progress after Resolved / Escalated. No new issues, no backdating.
+- Jira 30d import: 5 cases, 25 events, window `2026-11-03T17:11:58.622Z → 2026-12-03T17:11:58.622Z`, lifecycle_coverage warning, authorization_coverage pass, synthetic origin, request types unclassified.
+- Source-linked exploratory model fingerprint `9945ad61394e6a04e57b284cd538ce6c8466b96737ed5bb93ccc01bb072474c8`. Holdout `failed (empty_system_generative)`. Hybrid incompatible (`routing=1`). Assumptions 8640/8/20/2/3/routing=1 approved. Unused catalog `unknown` no longer blocks mapping.
+- Jira 20×5 human+AI (hybrid omitted): cycle 27.553 / 27.553 / 25.978, integrity passed. Economics fixed-workload, realization none: AI opex 352 EUR, implementation 12000, net −12000, ROI/payback withheld. Break-even AI subscription: `no_break_even_in_range`, ops reused. Decision brief: bounded pilot; exploratory, not historical.
+- Manual 400/30d/2+3/8+20/p=0.7 fingerprint `b73a57fd0184ef03967781a0271d37c0971b8e265738136db0bd3111ce7dd41b`. 20×5 cycle 24.181 / 23.631 / 21.637 / 15.734, integrity passed.
+- Synthetic `cg5-hybrid-support` fingerprint `5fd67b9a486b82cb75c608a98526d86e9356d1c5ae34616ada1e170c8e9eb243`. 20×5 cycle 17.610 / 17.610 / 16.707 / 14.139, integrity passed.
+- CSV re-validate in this session did not replace the Jira snapshot (construct returned the Jira fingerprint again). Prior live CSV on this RC: `e9f56ad4…`, 20×5 28.346 / 28.058 / 29.412.
+- Do not claim historical validity or multi-tenant readiness. Last 80×8 manual demonstration remains 733.929 / 138.353 / 640.909 / 302.317.
+
 ## Codegeist CG-7.1 Jira BYOD closure — 2026-12-03 (blocked on owner auth)
 
 - Feature freeze. No CG-8. Uncommitted RC on `feat/codegeist-cg7.1-release-blockers` (parent `554cfa5`). Not committed, not pushed.
