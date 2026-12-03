@@ -28,6 +28,7 @@ KNOWN_ASSUMPTION_IDS = frozenset(
         "resolution.processing_time.mean",
         "resource.triage-team.capacity",
         "resource.resolution-team.capacity",
+        "routing.triage_to_resolution",
         "worklog.completeness",
     }
 )

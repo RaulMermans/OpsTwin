@@ -1,5 +1,16 @@
 # OpsTwin Scratchpad
 
+## Codegeist CG-7.1 Jira BYOD closure — 2026-12-03 (blocked on owner auth)
+
+- Feature freeze. No CG-8. Uncommitted RC on `feat/codegeist-cg7.1-release-blockers` (parent `554cfa5`). Not committed, not pushed.
+- GitHub `origin/master` is `5562db6` (PR #15, includes `554cfa5`). Production alias `dpl_DAVYtm42kdaEqsSf7e8av85Ha6f1` → `https://ops-twin.vercel.app` (health 200). Reported `dpl_9EmPTgBV…` / `23abc0c` is READY but not the live alias. Git auto-deploy from current master, not from stale `6ed94d1`.
+- Forge development still **3.12.0**; install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815`. Custom UI not upgraded.
+- Diagnosed Jira construct refusal: unused JSM catalog statuses left `unknown` were treated as relevant, so mapping failed as insufficient evidence / unsupported topology even with approved assumptions. Arrival UI fell back to 60 minutes when snapshot was dropped after a failed construct. Request types missed `vp-origin` unless the field name was exactly "Request Type".
+- Source fixes (uncommitted): observed-only mapping relevance; no silent 60-minute arrival; explicit assumption approval; reviewed snapshot kept for demand; routing assumption; Poisson-inadequate arrivals may use an approved assumption on the exploratory path; `vp-origin` request-type detection.
+- Live iframe clicks did not reach Custom UI controls. OPS-1–OPS-5 transitions not exercised (need owner authorization). Jira BYOD journey, live regressions, commit, PR, preview, Forge upgrade not done.
+- Local: `pnpm verify` 355 pytest; `pnpm verify:forge` 101 tests + UI build.
+- Manual 80×8 demonstration numbers remain the last live experiment; not re-run this session.
+
 ## Codegeist CG-7.1 live acceptance — 2026-12-03
 
 - Feature freeze. Live Playwright on OPS as raulmermans@gmail.com. CG-8 not started.

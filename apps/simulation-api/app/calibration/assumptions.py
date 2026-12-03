@@ -20,6 +20,7 @@ EXPECTED_UNITS = {
     "resolution.processing_time.mean": "minutes",
     "resource.triage-team.capacity": "servers",
     "resource.resolution-team.capacity": "servers",
+    "routing.triage_to_resolution": "probability",
     "worklog.completeness": "boolean",
 }
 
@@ -96,6 +97,8 @@ def validate_assumptions(request: CalibrationRequest) -> None:
                 )
             if int(value) < 1:
                 raise AssumptionError("contract_validation_failure", f"{item.assumption_id} capacity must be at least 1.")  # noqa: E501
+        if item.assumption_id == "routing.triage_to_resolution" and not 0 <= value <= 1:
+            raise AssumptionError("contract_validation_failure", "routing.triage_to_resolution must lie in [0, 1].")  # noqa: E501
     approved = [item for item in latest.values() if item.approval_status == "approved"]
     if approved and not request.estimation_configuration.allow_assumption_based_model:
         raise AssumptionError(

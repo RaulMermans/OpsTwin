@@ -61,16 +61,18 @@ function requestTypeFromFields(fields, requestTypeFieldId) {
     if (value?.requestType?.id) return String(value.requestType.id);
     if (value?.id) return String(value.id);
   }
+  if (fields?.requestType?.id) return String(fields.requestType.id);
   return null;
 }
 
 function findRequestTypeField(fields) {
   for (const field of fields ?? []) {
-    const custom = field?.schema?.custom;
-    if (typeof custom === "string" && custom.includes("servicedesk") && custom.includes("request")) {
+    const custom = String(field?.schema?.custom || "");
+    const name = String(field?.name || "").toLowerCase();
+    if (custom.includes("vp-origin") || (custom.includes("servicedesk") && custom.includes("request"))) {
       return field.id;
     }
-    if (field?.name === "Request Type") return field.id;
+    if (name.includes("request type")) return field.id;
   }
   return null;
 }

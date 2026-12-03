@@ -427,6 +427,39 @@ def test_jira_hosted_synthetic_origin_is_preserved() -> None:
     assert built["snapshotFingerprint"] == reviewed["contentFingerprint"]
 
 
+def test_unused_unknown_catalog_status_does_not_block_jira_exploratory() -> None:
+    snapshot = _jira_snapshot_from_csv()
+    snapshot["statuses"].append(
+        {
+            "statusId": "s-escalated",
+            "displayName": "Escalated",
+            "sourceCategory": "indeterminate",
+            "operationalClass": "unresolved",
+            "mappingStatus": "unresolved",
+            "classificationProvenance": "jira-catalog",
+        }
+    )
+    snapshot["contentFingerprint"] = content_fingerprint(snapshot)
+    payload = _csv_calibration(snapshot).model_dump(by_alias=True)
+    for item in payload["operationalMapping"]["statuses"]:
+        if item["statusId"] == "s-escalated":
+            item["role"] = "unknown"
+            item["stageId"] = None
+            item["reviewed"] = True
+    artifact, extra = construct_baseline(
+        BaselineConstructRequest(
+            source_mode="jira",
+            snapshot=snapshot,
+            trusted_extraction=True,
+            authorized_project_key="OPS",
+            calibration=CalibrationRequest.model_validate(payload),
+        )
+    )
+    assert artifact is not None
+    assert artifact.constructed_model is not None
+    assert extra.get("snapshot") is None
+
+
 def test_csv_template_completes_simulation_and_economics() -> None:
     from app.domain.decision import DecisionAssumptions
     from app.interventions.catalog import (

@@ -22,6 +22,8 @@ import {
   defaultTransform,
   originForSource,
   sourceLinkedCalibrationPayload,
+  expectedDemandForWindow,
+  proposedArrivalMeanMinutes,
   economicsPayload,
   hybridSupported,
   metricById,
@@ -77,8 +79,11 @@ export function App() {
     resolutionCapacity: 3,
     triageMeanMinutes: 8,
     resolutionMeanMinutes: 20,
+    arrivalMeanMinutes: null,
+    routingProbability: 1,
   });
   const [mappingReviewed, setMappingReviewed] = useState(false);
+  const [assumptionsApproved, setAssumptionsApproved] = useState(false);
   const [statusMapping, setStatusMapping] = useState([]);
   const calibrating = useRef(false);
   const experimenting = useRef(false);
@@ -196,6 +201,13 @@ export function App() {
           stale: false,
           mode: "live",
           stage: result.stage,
+        });
+        setJiraStaffing((current) => {
+          const proposed = proposedArrivalMeanMinutes(result.snapshot);
+          if (current.arrivalMeanMinutes == null && proposed != null) {
+            return { ...current, arrivalMeanMinutes: proposed };
+          }
+          return current;
         });
       } else {
         setImportState({
@@ -351,7 +363,14 @@ export function App() {
           windowDays: importState.snapshot.importConfiguration?.windowDays ?? importConfig.windowDays,
         },
         calibration: construct
-          ? sourceLinkedCalibrationPayload(calibration.evidence, jiraStaffing, mappingReviewed, statusMapping)
+          ? sourceLinkedCalibrationPayload(
+              calibration.evidence,
+              jiraStaffing,
+              mappingReviewed,
+              statusMapping,
+              importState.snapshot,
+              assumptionsApproved,
+            )
           : undefined,
       });
       applyBaselineResult(result, "jira");
@@ -375,7 +394,14 @@ export function App() {
         sourceMode: "csv",
         csvText,
         calibration: construct
-          ? sourceLinkedCalibrationPayload(calibration.evidence, jiraStaffing, mappingReviewed, statusMapping)
+          ? sourceLinkedCalibrationPayload(
+              calibration.evidence,
+              jiraStaffing,
+              mappingReviewed,
+              statusMapping,
+              calibration.evidence?.snapshot,
+              assumptionsApproved,
+            )
           : undefined,
       });
       applyBaselineResult(result, "csv");
@@ -855,24 +881,79 @@ export function App() {
           {calibration.sourceMode === "jira" || calibration.sourceMode === "csv" || calibration.evidence?.suggestedMapping ? (
             <>
               <h3>Source-linked assumptions</h3>
-              <p>Capacity and processing times are not inferred from assignees or status residence.</p>
+              <p>Capacity, processing times, arrival, and routing are not inferred from assignees or status residence. Mapping review does not approve these values.</p>
+              {(() => {
+                const reviewed = importState.snapshot || calibration.evidence?.snapshot;
+                const proposed = proposedArrivalMeanMinutes(reviewed);
+                const demand = expectedDemandForWindow(jiraStaffing.arrivalMeanMinutes, reviewed);
+                const proposedDemand = expectedDemandForWindow(proposed, reviewed);
+                const estimated = Number.isFinite(jiraStaffing.arrivalMeanMinutes) && jiraStaffing.arrivalMeanMinutes === proposed;
+                return (
+                  <p>
+                    Proposed interarrival from {reviewed?.cases?.length ?? 0} cases over the reviewed window:
+                    {" "}
+                    {proposed == null ? "unavailable (no silent default)" : `${proposed.toFixed(1)} minutes`}
+                    {proposedDemand != null ? ` (${proposedDemand.toFixed(2)} expected requests in the window).` : "."}
+                    {" "}
+                    Current value is {estimated ? "the snapshot proposal (assumed, not an empirical rate)" : "a manual assumption"}
+                    {demand != null ? ` implying ${demand.toFixed(2)} requests in the window.` : "."}
+                  </p>
+                );
+              })()}
               <div className="grid">
                 {[
+                  ["arrivalMeanMinutes", "Mean interarrival minutes"],
                   ["triageCapacity", "Triage staff"],
                   ["resolutionCapacity", "Resolution staff"],
                   ["triageMeanMinutes", "Triage minutes"],
                   ["resolutionMeanMinutes", "Resolution minutes"],
+                  ["routingProbability", "P(triage → resolution)"],
                 ].map(([key, label]) => (
                   <label key={key} className="stack">
                     {label}
                     <input
                       type="number"
-                      value={jiraStaffing[key]}
-                      onChange={(event) => setJiraStaffing((current) => ({ ...current, [key]: Number(event.target.value) }))}
+                      step="any"
+                      value={jiraStaffing[key] ?? ""}
+                      onChange={(event) => {
+                        const value = event.target.value === "" ? null : Number(event.target.value);
+                        setJiraStaffing((current) => ({ ...current, [key]: value }));
+                        setAssumptionsApproved(false);
+                        setExperiment((previous) =>
+                          previous.evidence
+                            ? { status: "stale", evidence: previous.evidence, message: "Assumptions changed. Previous results are stale.", requestId: previous.requestId }
+                            : previous,
+                        );
+                        setEconomics((previous) =>
+                          previous.evidence
+                            ? { ...previous, status: "stale", message: "Assumptions changed. Reconstruct the baseline before using financial results." }
+                            : previous,
+                        );
+                        setCalibration((current) =>
+                          current.evidence?.constructedModel
+                            ? { ...current, status: "preview", message: "Assumptions changed. Construct the baseline again." }
+                            : current,
+                        );
+                      }}
                     />
                   </label>
                 ))}
               </div>
+              <label className="inline">
+                <input
+                  type="checkbox"
+                  checked={assumptionsApproved}
+                  onChange={(event) => {
+                    setAssumptionsApproved(event.target.checked);
+                    setExperiment((previous) =>
+                      previous.evidence
+                        ? { status: "stale", evidence: previous.evidence, message: "Assumption approval changed. Previous results are stale.", requestId: previous.requestId }
+                        : previous,
+                    );
+                  }}
+                />
+                I approve these arrival, staffing, processing, and routing values as analyst assumptions for an exploratory model.
+              </label>
               <h3>Operational mapping</h3>
               <p>Suggested mappings are not approved facts. Status residence is not processing time.</p>
               {(statusMapping.length ? statusMapping : calibration.evidence?.suggestedMapping?.statuses ?? []).map((item) => (
@@ -947,7 +1028,7 @@ export function App() {
                 <input type="checkbox" checked={mappingReviewed} onChange={(event) => setMappingReviewed(event.target.checked)} />
                 I reviewed the operational mapping. Status residence is not processing time.
               </label>
-              <button className="primary" type="button" onClick={() => (calibration.sourceMode === "csv" ? runCsvBaseline(true) : runJiraBaseline(true))} disabled={calibration.status === "running" || !mappingReviewed}>
+              <button className="primary" type="button" onClick={() => (calibration.sourceMode === "csv" ? runCsvBaseline(true) : runJiraBaseline(true))} disabled={calibration.status === "running" || !mappingReviewed || !assumptionsApproved}>
                 Construct source-linked baseline
               </button>
             </>
@@ -1001,6 +1082,10 @@ export function App() {
                 <dd>{baselineStatusLabel(calibration.evidence)}</dd>
                 <dt>Readiness</dt>
                 <dd>{calibration.evidence.readinessStatus}</dd>
+                <dt>Failure class</dt>
+                <dd>{calibration.evidence.failureClass ?? "none"}</dd>
+                <dt>Blocked reason</dt>
+                <dd>{calibration.evidence.blockedReason ?? "none"}</dd>
                 <dt>Hybrid compatible</dt>
                 <dd>{calibration.evidence.hybridCompatible ? "yes" : "no"}</dd>
                 <dt>Model fingerprint</dt>

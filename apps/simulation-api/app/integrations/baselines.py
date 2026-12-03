@@ -220,7 +220,8 @@ def construct_baseline(
         }
     )
     extra["historicallyValidated"] = artifact.readiness_status == "validated_for_defined_scope"
-    extra.pop("snapshot", None)
+    if artifact.constructed_model is not None:
+        extra.pop("snapshot", None)
     if extra["evidenceClass"] == "synthetic":
         provenance = dict(artifact.provenance or {})
         provenance["evidenceClass"] = "synthetic"

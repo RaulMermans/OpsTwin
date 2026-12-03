@@ -216,6 +216,35 @@ def estimate_arrivals(
     if split_shift > 0.75:
         adequate = False
     ident: IdentifiabilityStatus = "identifiable" if adequate else "partially_identifiable"
+    if not adequate:
+        approved = _approved(request, "arrival.mean_interarrival_time")
+        if approved is not None and config.allow_assumption_based_model:
+            value = finite_number(approved.proposed_value, label="arrival.mean_interarrival_time")
+            return (
+                ParameterEstimate(
+                    parameter_id="arrival.mean_interarrival_time",
+                    target_model_path="sources[0].arrival.meanInterarrivalTime",
+                    parameter_type="mean_interarrival_minutes",
+                    value=value,
+                    unit="minutes",
+                    estimation_method="approved_assumption",
+                    evidence_class="assumed",
+                    identifiability_status="assumption_required",
+                    sample_size=len(stamps),
+                    source_references=["cases.createdAt"],
+                    limitations=[
+                        "Homogeneous Poisson is inadequate for the training arrivals.",
+                        "The executed arrival rate is an approved assumption, not an empirical MLE.",  # noqa: E501
+                    ],
+                    origin="approved_assumption",
+                ),
+                {
+                    **diagnostics,
+                    "poisson_adequate": None,
+                    "split_ratio": split_ratio,
+                    "split_shift": split_shift,
+                },
+            )
     return (
         ParameterEstimate(
             parameter_id="arrival.mean_interarrival_time",
@@ -605,24 +634,44 @@ def estimate_routing(
             )
         )
     else:
-        estimates.append(
-            ParameterEstimate(
-                parameter_id="routing.triage_to_resolution",
-                target_model_path="routes[triage-success].options",
-                parameter_type="probability",
-                value=1.0,
-                unit="probability",
-                estimation_method="structural_linear_template",
-                evidence_class="derived",
-                identifiability_status="partially_identifiable",
-                sample_size=triage_total,
-                limitations=[
-                    "Linear template constraint: triage success routes to resolution.",
-                    "This is not an empirical probability and is not a missing-data default.",
-                ],
-                origin="structural_constraint",
+        approved = _approved(request, "routing.triage_to_resolution")
+        if approved is not None:
+            value = finite_number(approved.proposed_value, label="routing.triage_to_resolution")
+            estimates.append(
+                ParameterEstimate(
+                    parameter_id="routing.triage_to_resolution",
+                    target_model_path="routes[triage-success].options",
+                    parameter_type="probability",
+                    value=value,
+                    unit="probability",
+                    estimation_method="approved_assumption",
+                    evidence_class="assumed",
+                    identifiability_status="assumption_required",
+                    sample_size=triage_total,
+                    assumptions=["routing.triage_to_resolution"],
+                    limitations=["Routing probability is an approved assumption. It is not an empirical transition share."],  # noqa: E501
+                    origin="approved_assumption",
+                )
             )
-        )
+        else:
+            estimates.append(
+                ParameterEstimate(
+                    parameter_id="routing.triage_to_resolution",
+                    target_model_path="routes[triage-success].options",
+                    parameter_type="probability",
+                    value=1.0,
+                    unit="probability",
+                    estimation_method="structural_linear_template",
+                    evidence_class="derived",
+                    identifiability_status="partially_identifiable",
+                    sample_size=triage_total,
+                    limitations=[
+                        "Linear template constraint: triage success routes to resolution.",
+                        "This is not an empirical probability and is not a missing-data default.",
+                    ],
+                    origin="structural_constraint",
+                )
+            )
     reopen_events = [
         event
         for event in snapshot.get("events") or []

@@ -384,16 +384,24 @@ export function originForSource(mode) {
   return "synthetic_demonstration";
 }
 
-function arrivalMeanMinutes(preview) {
-  const snapshot = preview?.snapshot;
+export function proposedArrivalMeanMinutes(snapshot) {
   const cases = snapshot?.cases?.length || 0;
   const start = Date.parse(snapshot?.observationWindow?.start || "");
   const end = Date.parse(snapshot?.observationWindow?.end || "");
-  if (!cases || !Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 60;
+  if (!cases || !Number.isFinite(start) || !Number.isFinite(end) || end <= start) return null;
   return Math.max(1, (end - start) / 60000 / cases);
 }
 
-export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewed, statusMapping) {
+export function expectedDemandForWindow(meanMinutes, snapshot) {
+  const start = Date.parse(snapshot?.observationWindow?.start || "");
+  const end = Date.parse(snapshot?.observationWindow?.end || "");
+  if (!Number.isFinite(meanMinutes) || meanMinutes <= 0 || !Number.isFinite(start) || !Number.isFinite(end) || end <= start) {
+    return null;
+  }
+  return (end - start) / 60000 / meanMinutes;
+}
+
+export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewed, statusMapping, snapshot, assumptionsApproved) {
   const mapping = {
     mappingVersion: "status-role.1",
     statuses:
@@ -402,6 +410,23 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
         : preview?.suggestedMapping?.statuses ?? [],
     requestTypeClasses: preview?.suggestedMapping?.requestTypeClasses ?? {},
   };
+  const reviewedSnapshot = snapshot ?? preview?.snapshot ?? null;
+  const proposedArrival = proposedArrivalMeanMinutes(reviewedSnapshot);
+  const arrivalValue = Number.isFinite(staffing?.arrivalMeanMinutes) ? staffing.arrivalMeanMinutes : proposedArrival;
+  const routingValue = Number.isFinite(staffing?.routingProbability) ? staffing.routingProbability : null;
+  const approval = assumptionsApproved === true ? "approved" : "proposed";
+  const rows = [
+    ["triage.processing_time.mean", staffing.triageMeanMinutes, "minutes"],
+    ["resolution.processing_time.mean", staffing.resolutionMeanMinutes, "minutes"],
+    ["resource.triage-team.capacity", staffing.triageCapacity, "servers"],
+    ["resource.resolution-team.capacity", staffing.resolutionCapacity, "servers"],
+  ];
+  if (Number.isFinite(arrivalValue)) {
+    rows.unshift(["arrival.mean_interarrival_time", arrivalValue, "minutes"]);
+  }
+  if (Number.isFinite(routingValue)) {
+    rows.push(["routing.triage_to_resolution", routingValue, "probability"]);
+  }
   return {
     snapshotReference: preview?.snapshotFingerprint ?? "jira",
     snapshotFingerprint: preview?.snapshotFingerprint,
@@ -416,20 +441,16 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
         reviewed: mappingReviewed === true,
       })),
     },
-    assumptionSet: [
-      ["arrival.mean_interarrival_time", arrivalMeanMinutes(preview), "minutes"],
-      ["triage.processing_time.mean", staffing.triageMeanMinutes, "minutes"],
-      ["resolution.processing_time.mean", staffing.resolutionMeanMinutes, "minutes"],
-      ["resource.triage-team.capacity", staffing.triageCapacity, "servers"],
-      ["resource.resolution-team.capacity", staffing.resolutionCapacity, "servers"],
-    ].map(([id, value, unit]) => ({
+    assumptionSet: rows.map(([id, value, unit]) => ({
       assumptionId: id,
       affectedParameter: id,
       proposedValue: value,
       unit,
-      rationale: "Explicit analyst assumption. Status residence is not used as processing time.",
+      rationale: id === "arrival.mean_interarrival_time" && arrivalValue === proposedArrival
+        ? "Proposed from snapshot case count and observation duration. Not an empirical Poisson MLE."
+        : "Explicit analyst assumption. Status residence is not used as processing time.",
       source: "analyst",
-      approvalStatus: "approved",
+      approvalStatus: approval,
       revision: 1,
       limitations: ["Not inferred from assignees or dwell time."],
       evidenceAvailable: "none identifiable",
@@ -445,7 +466,11 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
 
 export function baselineStatusLabel(evidence) {
   if (!evidence) return "Not constructed";
-  if (!evidence.constructedModel) return "Insufficient evidence";
+  if (evidence.readinessStatus === "mapping_required") return "Operational mapping required";
+  if (evidence.readinessStatus === "assumptions_required") return "Approved assumptions required";
+  if (!evidence.constructedModel) {
+    return evidence.blockedReason || evidence.failureClass || "Insufficient evidence";
+  }
   if (evidence.readinessStatus === "validated_for_defined_scope") {
     return "Historical validation passed for a defined scope";
   }
