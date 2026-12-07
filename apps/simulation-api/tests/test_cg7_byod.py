@@ -174,6 +174,14 @@ PRIV-1,resolved,2026-02-01T11:00:00.000Z,a@example.com,do-not-keep
     dumped = __import__("json").dumps(private_snapshot)
     assert "a@example.com" not in dumped
     assert "do-not-keep" not in dumped
+    labeled = """case_id,activity,timestamp,request_type,priority
+PRIV-2,created,2026-02-01T10:00:00.000Z,alice@example.com,secret-name
+PRIV-2,resolved,2026-02-01T11:00:00.000Z,alice@example.com,secret-name
+"""
+    labeled_snapshot = parse_csv_event_log(labeled)
+    labeled_dump = __import__("json").dumps(labeled_snapshot)
+    assert "alice@example.com" not in labeled_dump
+    assert "secret-name" not in labeled_dump
 
 
 def test_browser_jira_snapshot_is_not_trusted_evidence() -> None:
