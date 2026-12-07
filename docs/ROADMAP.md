@@ -22,6 +22,10 @@
 - Sprint 13: public release, case-study README, and portfolio handoff (documentation sprint; repository is now public under MIT as of later 2026 commits — see LICENSE and GitHub)
 - Sprint 14 / 15 / 15.1: presentation and process closure records exist under `docs/sprints/`
 - Codegeist CG-0 (2026-11-26): isolated Forge foundation for OpsTwin for Jira; see `docs/codegeist/ROADMAP.md`. Does not replace Core product sprints.
+- PX-0 (2026-12-07): product experience research, IA, personalization, isolated prototype (`docs/product-experience/`, `prototypes/px-0/`). Production UI unchanged. Owner review before PX-1.
+- PX-1 (planned): personalized progressive workspace on existing contracts.
+- PX-2 (planned): decision intelligence presentation and human decision ownership.
+- PX-3–PX-5 (deferred): persistence, org personalization, customer validation.
 - Future: topology editing only after validation, persistence, and multi-template layout requirements justify a separate product boundary
 - Future: multi-run animated aggregate visualization remains distinct from single-representative playback and is not planned
 - Future: multi-factor experimentation only after OFAT evidence and asynchronous capacity justify it

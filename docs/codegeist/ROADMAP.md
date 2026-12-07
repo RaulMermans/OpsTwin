@@ -14,6 +14,7 @@ Hackathon start 2026-10-27; internal freeze 2026-12-18; submit 2026-12-21.
 | CG-7 | BYOD, signed evidence, production hardening |
 | CG-7.1 | Release-blocker closure, live acceptance, feature freeze |
 | CG-8 | Release, storytelling, submission |
+| PX-0 | Product experience research (does not replace CG-8 freeze or submission) |
 
 ## CG-1 implementation specification
 
