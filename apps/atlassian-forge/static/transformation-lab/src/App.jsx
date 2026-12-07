@@ -22,6 +22,8 @@ import {
   baselineStatusLabel,
   boundDraftFor,
   canExecuteAgainstBaseline,
+  economicIdentityOf,
+  reconstructionFailureStatus,
   CSV_TEMPLATE,
   calibrationPayload,
   comparisonPayload,
@@ -79,8 +81,16 @@ function OperationSummary({ preferences, sourceMode, calibration, snapshot, manu
       <dd>{preferences.objective ?? "not selected"}</dd>
       <dt>Active source</dt>
       <dd>{sourceMode}</dd>
-      <dt>Request demand</dt>
-      <dd>{process.volume ?? "unavailable"}</dd>
+      <dt>Declared or assumed demand</dt>
+      <dd>
+        {process.volume == null
+          ? "unavailable"
+          : `${formatMetric(process.volume, 1)} (${process.demandOrigin.replaceAll("_", " ")})`}
+      </dd>
+      <dt>Observed cases</dt>
+      <dd>{process.observedCases == null ? "unavailable" : process.observedCases}</dd>
+      <dt>Canonical model item count</dt>
+      <dd>{process.canonicalItemCount == null ? "unavailable — not demand" : process.canonicalItemCount}</dd>
       <dt>Observation period</dt>
       <dd>
         {snapshot?.observationWindow
@@ -111,7 +121,7 @@ function ProcessStrip({ sourceMode, manualSpec, jiraStaffing, calibration, snaps
         <div className="stage" key={stage.id}>
           <strong>{stage.label}</strong>
           <p>{process.kind === "constructed" ? "Constructed model" : "Proposed draft — not a validated model"}</p>
-          <p>Volume: {stage.volume == null ? "unavailable" : formatMetric(stage.volume, 1)}</p>
+          <p>Demand at stage: {stage.volume == null ? "unavailable" : formatMetric(stage.volume, 1)}</p>
           {stage.capacity != null ? <p>Staff: {stage.capacity}</p> : null}
           {stage.meanMinutes != null ? <p>{guided ? "Average handling time" : "Service-time mean"}: {formatMetric(stage.meanMinutes, 1)} min</p> : null}
           {stage.routing != null ? <p>Specialist routing: {formatMetric(stage.routing * 100, 1)}%</p> : null}
@@ -269,6 +279,7 @@ export function App() {
     if (importing.current || phase !== "ready") return;
     if (sourceMode !== "jira") return;
     importing.current = true;
+    sourceEpoch.current += 1;
     const epoch = sourceEpoch.current;
     const previous = importState.snapshot;
     setImportState({ status: "running", snapshot: null, message: null, stale: false, mode: "live", stage: "starting" });
@@ -294,6 +305,7 @@ export function App() {
           }
           return current;
         });
+        applyDraftInvalidation("Jira records changed. Reconstruct the model before using previous results.");
       } else {
         setImportState({
           status: result?.classification === "rate_limited" ? "rate_limited" : result?.classification === "timeout" ? "timeout" : "failed",
@@ -370,12 +382,13 @@ export function App() {
   }
 
   function applyDraftInvalidation(message) {
+    sourceEpoch.current += 1;
     const note = message ?? "Draft parameters changed. Reconstruct the model before running experiments.";
     setCalibration((current) => afterBaselineDraftChange(current, { evidence: null }, { evidence: null }, note).calibration);
     setExperiment((current) =>
-      current?.evidence ? { status: "stale", evidence: current.evidence, message: note, requestId: current.requestId } : current,
+      current?.evidence ? { status: "stale", evidence: current.evidence, message: note, requestId: null } : current,
     );
-    setEconomics((current) => (current?.evidence ? { ...current, status: "stale", message: note } : current));
+    setEconomics((current) => (current?.evidence ? { ...current, status: "stale", message: note, requestId: null } : current));
   }
 
   function goTo(id) {
@@ -390,21 +403,31 @@ export function App() {
     if (result?.status === "review_required" || result?.kind === "missing_principal") {
       setCalibration((current) => ({
         ...current,
-        status: result.status === "review_required" ? "preview" : "failed",
+        status: current.evidence?.constructedModel ? "outdated" : result.status === "review_required" ? "preview" : "failed",
         message: result.message,
       }));
       if (result.status === "review_required") setMappingReviewed(false);
       return;
     }
     if (result?.status === "ok" && result.evidence) {
-      setCalibration((current) => ({
-        ...current,
-        status: result.evidence.constructedModel ? "completed" : "preview",
-        evidence: result.evidence,
-        sourceMode: mode,
-        boundDraft: result.evidence.constructedModel ? boundDraft ?? current.boundDraft : current.boundDraft,
-        message: result.evidence.disclosure,
-      }));
+      setCalibration((current) => {
+        if (!result.evidence.constructedModel && current.evidence?.constructedModel) {
+          return {
+            ...current,
+            status: "outdated",
+            sourceMode: mode,
+            message: result.evidence.disclosure ?? "Inspection did not replace the constructed baseline. Reconstruct to apply new evidence.",
+          };
+        }
+        return {
+          ...current,
+          status: result.evidence.constructedModel ? "completed" : "preview",
+          evidence: result.evidence,
+          sourceMode: mode,
+          boundDraft: result.evidence.constructedModel ? boundDraft ?? current.boundDraft : current.boundDraft,
+          message: result.evidence.disclosure,
+        };
+      });
       if (!result.evidence.constructedModel && Array.isArray(result.evidence.suggestedMapping?.statuses)) {
         setStatusMapping(result.evidence.suggestedMapping.statuses);
         setMappingReviewed(false);
@@ -423,7 +446,7 @@ export function App() {
     }
     setCalibration((current) => ({
       ...current,
-      status: "failed",
+      status: reconstructionFailureStatus(current),
       evidence: current.evidence,
       message: result?.message ?? "Baseline construction failed.",
     }));
@@ -444,8 +467,8 @@ export function App() {
       if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
-        status: "failed",
-        evidence: null,
+        status: reconstructionFailureStatus(current),
+        evidence: current.evidence,
         message: caught instanceof Error ? caught.message : "Synthetic calibration failed.",
       }));
     } finally {
@@ -465,8 +488,8 @@ export function App() {
       if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
-        status: "failed",
-        evidence: null,
+        status: reconstructionFailureStatus(current),
+        evidence: current.evidence,
         message: caught instanceof Error ? caught.message : "Manual baseline failed.",
       }));
     } finally {
@@ -524,7 +547,8 @@ export function App() {
       if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
-        status: "failed",
+        status: reconstructionFailureStatus(current),
+        evidence: current.evidence,
         message: caught instanceof Error ? caught.message : "Source-linked baseline failed.",
       }));
     } finally {
@@ -571,7 +595,8 @@ export function App() {
       if (epoch !== sourceEpoch.current) return;
       setCalibration((current) => ({
         ...current,
-        status: "failed",
+        status: reconstructionFailureStatus(current),
+        evidence: current.evidence,
         message: caught instanceof Error ? caught.message : "CSV baseline failed.",
       }));
     } finally {
@@ -580,15 +605,16 @@ export function App() {
   }
 
   function updateTransform(patch) {
+    sourceEpoch.current += 1;
     setTransform((current) => ({ ...current, ...patch }));
     setExperiment((previous) =>
       previous.evidence
-        ? { status: "stale", evidence: previous.evidence, message: "Results are stale because the configuration changed.", requestId: previous.requestId }
+        ? { status: "stale", evidence: previous.evidence, message: "Results are stale because the configuration changed.", requestId: null }
         : previous,
     );
     setEconomics((previous) =>
       previous.evidence
-        ? { ...previous, status: "stale", message: "Economic results are stale because operational inputs changed." }
+        ? { ...previous, status: "stale", message: "Economic results are stale because operational inputs changed.", requestId: null }
         : previous,
     );
   }
@@ -627,12 +653,13 @@ export function App() {
       return;
     }
     const requestId = newRequestId();
+    const epoch = sourceEpoch.current;
     experimenting.current = true;
     setExperiment({ status: "running", evidence: null, message: null, requestId });
     try {
       const result = await invoke("runTransformationExperiment", transformPayload(calibration, transform, requestId));
       setExperiment((current) => {
-        if (current.requestId !== requestId) {
+        if (current.requestId !== requestId || epoch !== sourceEpoch.current) {
           return current;
         }
         if (result?.status === "ok" && result.evidence) {
@@ -653,14 +680,14 @@ export function App() {
           requestId,
         };
       });
-      if (result?.status === "ok") {
+      if (result?.status === "ok" && epoch === sourceEpoch.current) {
         setEconomics({ status: "ready", evidence: null, message: "Operational evidence updated. Evaluate investment to refresh economics.", requestId: null });
         setSection("intelligence");
         setNavNotice(null);
       }
     } catch (caught) {
       setExperiment((current) =>
-        current.requestId !== requestId
+        current.requestId !== requestId || epoch !== sourceEpoch.current
           ? current
           : {
               status: /timed out/i.test(String(caught)) ? "timeout" : "failed",
@@ -729,6 +756,7 @@ export function App() {
       return;
     }
     const requestId = newRequestId();
+    const epoch = sourceEpoch.current;
     experimenting.current = true;
     setEconomics({ status: "running", evidence: economics.evidence, message: null, requestId });
     try {
@@ -737,7 +765,7 @@ export function App() {
         economicsPayload(calibration, transform, experiment, assumptions, constraints, requestId, explore),
       );
       setEconomics((current) => {
-        if (current.requestId !== requestId) return current;
+        if (current.requestId !== requestId || epoch !== sourceEpoch.current) return current;
         if (result?.status === "ok" && result.evidence) {
           return { status: "completed", evidence: result.evidence, message: null, requestId };
         }
@@ -750,7 +778,7 @@ export function App() {
       });
     } catch (caught) {
       setEconomics((current) =>
-        current.requestId !== requestId
+        current.requestId !== requestId || epoch !== sourceEpoch.current
           ? current
           : {
               status: "failed",
@@ -1026,7 +1054,10 @@ export function App() {
             Observation window
             <select
               value={importConfig.windowDays}
-              onChange={(event) => setImportConfig({ windowDays: Number(event.target.value) })}
+              onChange={(event) => {
+                setImportConfig({ windowDays: Number(event.target.value) });
+                applyDraftInvalidation("Observation window changed. Re-import and reconstruct before using previous results.");
+              }}
               disabled={importState.status === "running"}
             >
               {WINDOW_PRESETS.map((days) => (
@@ -1050,7 +1081,15 @@ export function App() {
             <>
           <label className="stack">
             CSV event log
-            <textarea rows="6" value={csvText} onChange={(event) => setCsvText(event.target.value)} placeholder="Paste the supported CSV template" />
+            <textarea
+              rows="6"
+              value={csvText}
+              onChange={(event) => {
+                setCsvText(event.target.value);
+                applyDraftInvalidation("CSV content changed. Reconstruct the model before using previous results.");
+              }}
+              placeholder="Paste the supported CSV template"
+            />
           </label>
           <button
             className="secondary"
@@ -1157,7 +1196,10 @@ export function App() {
             snapshot={snapshot}
             guided={guided}
           />
-          <p className="hint">Supported topology only. Clicking a stage does not open a process editor.</p>
+          <p className="hint">
+            Demand is declared or assumed for the observation period. Observed cases and canonical model item count are separate.
+            Experiment workload is the Lab execution setting, not demand.
+          </p>
           {calibration.status === "outdated" ? (
             <p className="status" role="status">
               Reconstruct the model before running experiments. Previous results remain visible as outdated evidence, not as the current operation.
@@ -1250,11 +1292,7 @@ export function App() {
                   checked={assumptionsApproved}
                   onChange={(event) => {
                     setAssumptionsApproved(event.target.checked);
-                    setExperiment((previous) =>
-                      previous.evidence
-                        ? { status: "stale", evidence: previous.evidence, message: "Assumption approval changed. Previous results are stale.", requestId: previous.requestId }
-                        : previous,
-                    );
+                    applyDraftInvalidation("Assumption approval changed. Reconstruct the baseline before using results.");
                   }}
                 />
                 I approve these arrival, staffing, processing, and routing values as analyst assumptions for an exploratory model.
@@ -1306,6 +1344,7 @@ export function App() {
                             return base.map((row) => (row.statusId === item.statusId ? { ...row, stageId, reviewed: false } : row));
                           });
                           setMappingReviewed(false);
+                          applyDraftInvalidation("Processing-stage mapping changed. Reconstruct the baseline before using results.");
                         }}
                       >
                         <option value="triage">Triage processing</option>
@@ -1316,7 +1355,16 @@ export function App() {
                 </div>
               ))}
               <label className="inline">
-                <input type="checkbox" checked={mappingReviewed} onChange={(event) => setMappingReviewed(event.target.checked)} />
+                <input
+                  type="checkbox"
+                  checked={mappingReviewed}
+                  onChange={(event) => {
+                    setMappingReviewed(event.target.checked);
+                    if (!event.target.checked) {
+                      applyDraftInvalidation("Mapping review was withdrawn. Reconstruct the baseline before using results.");
+                    }
+                  }}
+                />
                 I reviewed the operational mapping. Status residence is not processing time.
               </label>
               <button className="primary" type="button" onClick={() => (sourceMode === "csv" ? runCsvBaseline(true) : runJiraBaseline(true))} disabled={calibration.status === "running" || !mappingReviewed || !assumptionsApproved}>

@@ -23,7 +23,8 @@ Owner-gated: no push, merge, Forge deploy, Marketplace, or Devpost from this spr
 9. **Operational Intelligence.** Classification-first retained; objective may reorder the principal finding; outdated banner when baseline/experiment stale.
 10. **Investment.** Capacity ≠ cash; all-loss copy; bound economics fail closed if identity missing.
 11. **Decision Workspace.** Objective / evidence / ops / finance / trade-offs / sensitivities / user choice. Three independent concepts.
-12. **Export.** Session JSON via `portableAnalysis`; strips token/secret/hmac keys. Not trusted runtime evidence.
+12. **Export.** Explicit `px.analysis.v1` schema with `economicEvaluationIdentity`, freshness, provenance. Tokens/secrets are not fields. Not trusted runtime evidence.
+15. **Integrity follow-up.** Execution requires `status === "completed"` plus fingerprint. Recorded decisions require identities. Stale economics cannot be attractive. CSV/import/mapping/approval bump `sourceEpoch` and drop in-flight `requestId`s. Demand is not `canonicalItemCount`.
 13. **Accessibility.** Existing focus styles retained; process stages are text, not color-only; no WCAG certification claimed.
 14. **Screenshots.** Not captured this session (no authorized Forge upgrade / no presented iframe).
 

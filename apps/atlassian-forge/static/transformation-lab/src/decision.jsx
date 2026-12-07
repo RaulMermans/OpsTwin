@@ -3,6 +3,7 @@ import {
   decisionBriefText,
   decisionIsStale,
   decisionLifecycleState,
+  economicIdentityOf,
   economicsBoundToExperiment,
   financialClassification,
   financiallyAttractiveAlternative,
@@ -329,7 +330,7 @@ export function DecisionWorkspace({
       objective: preferences.objective,
       baselineFingerprint: calibration.evidence?.modelFingerprint ?? null,
       experimentId: experiment.evidence?.experimentId ?? experiment.evidence?.experimentIdentity ?? null,
-      economicEvaluationId: economics.evidence?.evaluationId ?? economics.evidence?.economicEvaluationId ?? null,
+      economicEvaluationId: economicIdentityOf(economics),
     });
   }
 
