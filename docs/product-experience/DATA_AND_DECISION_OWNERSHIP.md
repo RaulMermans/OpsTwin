@@ -40,11 +40,13 @@ Layers (do not overwrite):
 }
 ```
 
-`decisionState`: `under_review` | `selected` | `investigate_further` | `no_intervention_justified` | `no_decision_yet`.
+`decisionState` (user record): `under_review` | `selected` | `investigate_further` | `no_intervention_justified` | `no_decision_yet` | `pilot`.
 
-Three distinct concepts: strongest operational alternative, financially attractive alternative, user selection.
+Lifecycle presentation: `undecided` | `under_review` | `recorded` | `requires_review`.
 
-Stale when baseline fingerprint, experiment id, or economic evaluation id changes.
+Three distinct concepts: strongest operational alternative, financially attractive alternative, user selection. Ranked net benefit is not attractiveness. Attractive requires positive net benefit and `economically_attractive_under_current_assumptions`.
+
+Stale when baseline fingerprint, experiment id, or economic evaluation id is missing or changed, or when the constructed baseline is outdated.
 
 No persistent decision store until PX-3. No credentials in exports.
 

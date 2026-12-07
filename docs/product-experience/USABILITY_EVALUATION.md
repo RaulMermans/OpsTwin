@@ -48,6 +48,22 @@ Internal design targets (not market benchmarks): 30s comprehension; 3 min first 
 
 Instruments: task sheet, friction log (same columns as UX_AUDIT), post-task: “What does OpsTwin not decide for you?”
 
+## PX-2 heuristic (evaluator: this sprint, no recruited participants)
+
+Actual user validation remains **NOT RUN**. Heuristic only.
+
+| Finding | Severity | Correction in PX-2 |
+|---|---|---|
+| Loss-making interventions labeled attractive | Critical | `financialClassification` requires positive net benefit + engine attractive state |
+| Manual edits left previous baseline executable | Critical | `outdated` status + `canExecuteAgainstBaseline` |
+| Stale decisions if identity missing | High | fail-closed `decisionIsStale` |
+| All sources shown in one baseline panel | High | Source-specific controls |
+| Guided vs Advanced still similar | Medium | Guided business questions, % routing, hide Advanced volume/sensitivity |
+| Decision workspace was three cards only | Medium | A–G structure + independent concepts |
+| Process strip used placeholder labels | Medium | Actual draft/inventory values |
+
+Ready-to-run protocol is unchanged below. Do not report PASS for user validation.
+
 ## Prototype evaluation (evaluator: PX-0 author)
 
 Walked the nine required screens in `prototypes/px-0/index.html`. Completes the script using recorded 80×8 numbers. Does not measure 3/7 minute targets. Jira iframe width toggle is visual only.

@@ -15,8 +15,9 @@ No CLI, no Python, no API keys, no HMAC, no local Vercel.
 3. **Explore a demonstration** → construct the hybrid-capable synthetic baseline (accept lab assumptions if prompted).
 4. Transformation Lab → include human, AI-assisted, and hybrid → run (20×5 is enough).
 5. Results: read cycle time, stage wait, utilization. Exploratory banners stay visible.
-6. Investment Decision: leave illustrative costs; run evaluation. **ROI may be withheld.** That is correct.
-7. Optional: paste the CSV template on Operational Data after switching source. Previous Jira evidence must not remain selected.
+6. Investment Decision: leave illustrative costs; run evaluation. **ROI may be withheld.** That is correct. Negative net benefit is not labeled financially attractive.
+7. Decision: record your own choice. OpsTwin does not preselect the operational or financial leader.
+8. Optional: paste the CSV template on My Operation after switching source. Previous Jira evidence must not remain selected.
 
 ## Permissions requested
 

@@ -38,15 +38,15 @@ export const SOURCE_CARDS = [
 ];
 
 export const GUIDED_MANUAL_FIELDS = [
-  ["expectedVolume", "Requests in the period", "expectedVolume"],
-  ["observationDays", "Period length (days)", "observationDays"],
+  ["expectedVolume", "How many requests do you receive during this period?", "expectedVolume"],
+  ["observationDays", "Over how many days is that volume counted?", "observationDays"],
   ["operatingHoursPerDay", "Operating hours per day", "operatingHoursPerDay"],
-  ["triageCapacity", "People on intake", "triageCapacity"],
-  ["resolutionCapacity", "People on resolution", "resolutionCapacity"],
-  ["triageMeanMinutes", "Typical intake minutes", "triageMeanMinutes"],
-  ["resolutionMeanMinutes", "Typical resolution minutes", "resolutionMeanMinutes"],
-  ["triageToResolutionProbability", "Share needing specialist (0–1)", "triageToResolutionProbability"],
-  ["slaMinutes", "SLA target (minutes)", "slaMinutes"],
+  ["triageCapacity", "Available staff on intake", "triageCapacity"],
+  ["resolutionCapacity", "Available staff on specialist resolution", "resolutionCapacity"],
+  ["triageMeanMinutes", "Average handling time at intake (minutes)", "triageMeanMinutes"],
+  ["resolutionMeanMinutes", "Average handling time at resolution (minutes)", "resolutionMeanMinutes"],
+  ["triageToResolutionProbability", "What percentage of requests needs specialist support?", "triageToResolutionProbability", "percent"],
+  ["slaMinutes", "Service target (minutes)", "slaMinutes"],
 ];
 
 export const ADVANCED_MANUAL_FIELDS = [
@@ -266,6 +266,35 @@ export function defaultConstraints() {
     minimumCompletions: "",
     maximumPaybackMonths: "",
   };
+}
+
+export function boundDraftFor(mode, details) {
+  return { mode, ...details };
+}
+
+export function draftsEqual(left, right) {
+  if (!left || !right) return false;
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+export function afterBaselineDraftChange(calibration, experiment, economics, message) {
+  const note = message ?? "Draft parameters changed. Reconstruct the model before running experiments.";
+  return {
+    calibration:
+      calibration?.evidence?.constructedModel
+        ? { ...calibration, status: "outdated", message: note }
+        : calibration,
+    experiment: experiment?.evidence
+      ? { status: "stale", evidence: experiment.evidence, message: note, requestId: experiment.requestId }
+      : experiment,
+    economics: economics?.evidence
+      ? { ...economics, status: "stale", message: note }
+      : economics,
+  };
+}
+
+export function canExecuteAgainstBaseline(calibration) {
+  return Boolean(calibration?.evidence?.constructedModel) && calibration.status !== "outdated";
 }
 
 export function economicsPayload(calibration, transform, experiment, assumptions, constraints, requestId, explore) {
@@ -605,19 +634,30 @@ export function defaultDecisionRecord() {
 }
 
 export function suggestedTransformPatch(objective, hybridOk) {
-  if (objective === "improve_service_performance" || objective === "optimize_staffing") {
-    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: false, includeHybrid: false };
+  if (objective === "improve_service_performance") {
+    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: false, includeHybrid: false, sensitivityParameter: "extraResolutionCapacity" };
+  }
+  if (objective === "optimize_staffing") {
+    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: false, includeHybrid: false, sensitivityParameter: "extraResolutionCapacity" };
   }
   if (objective === "evaluate_ai_investment") {
-    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: true, includeHybrid: hybridOk === true };
+    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: true, includeHybrid: hybridOk === true, sensitivityParameter: "coverage" };
   }
   if (objective === "reduce_operating_expenditure") {
-    return { includeCapacity: false, includeAssisted: true, includeHybrid: hybridOk === true };
+    return { includeCapacity: false, includeAssisted: true, includeHybrid: hybridOk === true, sensitivityParameter: "coverage" };
   }
   if (objective === "prepare_for_demand") {
-    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: false, includeHybrid: false };
+    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: false, includeHybrid: false, sensitivityParameter: "extraResolutionCapacity" };
   }
   return null;
+}
+
+export function suggestedFinancialEmphasis(objective) {
+  if (objective === "reduce_operating_expenditure") return ["realizationMechanism", "realizationRate", "monthlyStaffCostPerFte", "evaluationBasis"];
+  if (objective === "evaluate_ai_investment") return ["implementationCost", "aiSubscriptionMonthly", "aiCostPerAutomatedCase", "realizationMechanism"];
+  if (objective === "optimize_staffing") return ["monthlyStaffCostPerFte", "realizationMechanism", "expectedDemandPerMonth"];
+  if (objective === "prepare_for_demand") return ["expectedDemandPerMonth", "evaluationBasis", "evaluationMonths"];
+  return ["evaluationBasis", "realizationMechanism"];
 }
 
 export function suggestionCopy(objective, hybridOk, baselineKnown = false) {
@@ -674,7 +714,7 @@ export function comparisonIsInconclusive(alternative) {
 
 export function spaceReadiness({ phase, calibration, experiment, economics }) {
   const operation = phase === "ready" ? "ready" : phase === "loading-project" ? "blocked" : "failed";
-  const lab = !calibration?.evidence?.constructedModel ? "blocked" : "ready";
+  const lab = !calibration?.evidence?.constructedModel ? "blocked" : calibration.status === "outdated" ? "stale" : "ready";
   const intelligence =
     experiment?.status === "failed" || experiment?.status === "timeout"
       ? "failed"
@@ -749,30 +789,263 @@ export function strongestOperationalAlternative(evidence) {
   };
 }
 
-export function financiallyAttractiveAlternative(economics) {
-  const rows = (economics?.evidence?.strategies ?? []).filter((item) => item.strategyId !== "baseline" && Number.isFinite(item.netBenefit));
-  if (!rows.length) return { id: null, label: "none", withheld: true };
-  const ranked = [...rows].sort((a, b) => b.netBenefit - a.netBenefit);
-  const best = ranked[0];
-  return { id: best.strategyId, label: best.strategyId, withheld: economics.evidence?.economicUncertainty === "roi_withheld", netBenefit: best.netBenefit };
+export function financialClassification(economics, bound = true) {
+  const withheld = economics?.evidence?.economicUncertainty === "roi_withheld";
+  if (!bound) {
+    return { kind: "incompatible", attractiveId: null, highestRankedId: null, leastUnfavorableId: null, withheld: true, explanation: "Economics belong to a different operational experiment identity." };
+  }
+  if (!economics?.evidence) {
+    return { kind: "unsupported", attractiveId: null, highestRankedId: null, leastUnfavorableId: null, withheld: true, explanation: "No investment evaluation is attached to the current experiment." };
+  }
+  const interventions = (economics.evidence.strategies ?? []).filter((item) => item.strategyId !== "baseline");
+  const withNet = interventions.filter((item) => Number.isFinite(item.netBenefit));
+  if (!interventions.length || !withNet.length) {
+    return { kind: "inconclusive", attractiveId: null, highestRankedId: null, leastUnfavorableId: null, withheld: true, explanation: "Financial evidence is incomplete. Missing net benefit is not treated as zero." };
+  }
+  const ranked = [...withNet].sort((a, b) => b.netBenefit - a.netBenefit);
+  const highest = ranked[0];
+  const attractive = ranked.filter(
+    (item) =>
+      item.netBenefit > 0 &&
+      item.decisionState === "economically_attractive_under_current_assumptions",
+  );
+  if (attractive.length) {
+    const best = attractive[0];
+    return { kind: "attractive", attractiveId: best.strategyId, highestRankedId: highest.strategyId, leastUnfavorableId: null, withheld, netBenefit: best.netBenefit, explanation: `${best.strategyId} has positive modeled net benefit under the declared constraints.` };
+  }
+  if (highest.netBenefit > 0) {
+    return { kind: "operationally_insufficient", attractiveId: null, highestRankedId: highest.strategyId, leastUnfavorableId: null, withheld, netBenefit: highest.netBenefit, explanation: `${highest.strategyId} has the highest net benefit but does not meet the declared operational or investment constraints.` };
+  }
+  if (ranked.every((item) => item.netBenefit < 0)) {
+    return { kind: "all_losses", attractiveId: null, highestRankedId: highest.strategyId, leastUnfavorableId: highest.strategyId, withheld, netBenefit: highest.netBenefit, explanation: "Every modeled intervention produces a negative net financial benefit. The current operation remains a valid alternative. Rank is not attractiveness." };
+  }
+  return { kind: "current_operation", attractiveId: null, highestRankedId: highest.strategyId, leastUnfavorableId: highest.strategyId, withheld, netBenefit: highest.netBenefit, explanation: "No intervention is financially attractive relative to maintaining the current operation." };
+}
+
+export function financiallyAttractiveAlternative(economics, bound = true) {
+  const classified = financialClassification(economics, bound);
+  if (classified.kind !== "attractive") {
+    return { id: null, label: "none", withheld: classified.withheld, kind: classified.kind, highestRankedId: classified.highestRankedId, leastUnfavorableId: classified.leastUnfavorableId, explanation: classified.explanation };
+  }
+  return { id: classified.attractiveId, label: classified.attractiveId, withheld: classified.withheld, kind: classified.kind, netBenefit: classified.netBenefit, explanation: classified.explanation };
 }
 
 export function decisionIsStale(record, calibration, experiment, economics) {
-  if (!record?.experimentId && !record?.baselineFingerprint) return false;
-  const baseline = calibration?.evidence?.modelFingerprint ?? null;
-  const experimentId = experiment?.evidence?.experimentId ?? experiment?.evidence?.experimentIdentity ?? null;
-  const economicId = economics?.evidence?.evaluationId ?? economics?.evidence?.economicEvaluationId ?? null;
-  if (record.baselineFingerprint && baseline && record.baselineFingerprint !== baseline) return true;
-  if (record.experimentId && experimentId && record.experimentId !== experimentId) return true;
-  if (record.economicEvaluationId && economicId && record.economicEvaluationId !== economicId) return true;
+  if (!record) return false;
+  const recorded =
+    Boolean(record.selectedAlternativeId) ||
+    (record.decisionState && record.decisionState !== "no_decision_yet" && record.decisionState !== "undecided");
+  if (!recorded && !record.experimentId && !record.baselineFingerprint && !record.economicEvaluationId) return false;
+  if (record.decisionState === "requires_review") return true;
+  if (calibration?.status === "outdated") return true;
+  if (experiment?.status === "stale") return true;
+  if (record.baselineFingerprint) {
+    const baseline = calibration?.evidence?.modelFingerprint ?? null;
+    if (!baseline || record.baselineFingerprint !== baseline) return true;
+  }
+  if (record.experimentId) {
+    const experimentId = experiment?.evidence?.experimentId ?? experiment?.evidence?.experimentIdentity ?? null;
+    if (!experimentId || record.experimentId !== experimentId) return true;
+  }
+  if (record.economicEvaluationId) {
+    if (economics?.status === "stale") return true;
+    const economicId = economics?.evidence?.evaluationId ?? economics?.evidence?.economicEvaluationId ?? null;
+    if (!economicId || record.economicEvaluationId !== economicId) return true;
+    if (!economicsBoundToExperiment(experiment, economics)) return true;
+  }
   return false;
 }
 
+export function decisionLifecycleState(record, calibration, experiment, economics) {
+  if (!record || record.decisionState === "no_decision_yet" || record.decisionState === "undecided") return "undecided";
+  if (decisionIsStale(record, calibration, experiment, economics)) return "requires_review";
+  if (record.decisionState === "under_review") return "under_review";
+  return "recorded";
+}
+
+export function afterSourceChangeDecision(record) {
+  if (!record || record.decisionState === "no_decision_yet" || record.decisionState === "undecided") {
+    return defaultDecisionRecord();
+  }
+  return {
+    ...defaultDecisionRecord(),
+    decisionState: "requires_review",
+    selectedAlternativeId: record.selectedAlternativeId,
+    userRationale: record.userRationale,
+    acknowledgedLimitations: record.acknowledgedLimitations ?? [],
+    previousDecisionState: record.decisionState,
+  };
+}
+
 export function economicsBoundToExperiment(experiment, economics) {
+  if (!economics?.evidence) return true;
   const ops = experiment?.evidence?.experimentIdentity ?? experiment?.evidence?.experimentId;
-  const bound = economics?.evidence?.operationalExperimentIdentity;
-  if (!ops || !bound) return true;
+  const bound = economics.evidence.operationalExperimentIdentity;
+  if (!ops || !bound) return false;
   return ops === bound;
+}
+
+export function scenarioComparisonRows(inventory, transform) {
+  if (!inventory) return [];
+  const rows = [
+    {
+      id: "baseline",
+      label: "Current operation",
+      triageCapacity: inventory.triageCapacity,
+      resolutionCapacity: inventory.resolutionCapacity,
+      routing: inventory.routingTriageToResolution,
+      triageMean: inventory.triageMean,
+      coverage: null,
+      autoComplete: null,
+    },
+  ];
+  if (transform.includeCapacity) {
+    rows.push({
+      id: "human-expansion",
+      label: "Human expansion",
+      triageCapacity: inventory.triageCapacity + (transform.extraTriageCapacity ?? 0),
+      resolutionCapacity: inventory.resolutionCapacity + (transform.extraResolutionCapacity ?? 0),
+      routing: inventory.routingTriageToResolution,
+      triageMean: inventory.triageMean,
+      coverage: null,
+      autoComplete: null,
+    });
+  }
+  if (transform.includeAssisted) {
+    rows.push({
+      id: "ai-assisted",
+      label: "AI-assisted",
+      triageCapacity: inventory.triageCapacity,
+      resolutionCapacity: inventory.resolutionCapacity,
+      routing: inventory.routingTriageToResolution,
+      triageMean: inventory.triageMean,
+      coverage: transform.coverage,
+      autoComplete: null,
+    });
+  }
+  if (transform.includeHybrid) {
+    rows.push({
+      id: "hybrid",
+      label: "Hybrid",
+      triageCapacity: inventory.triageCapacity,
+      resolutionCapacity: inventory.resolutionCapacity,
+      routing: inventory.routingTriageToResolution,
+      triageMean: inventory.triageMean,
+      coverage: null,
+      autoComplete: transform.autoCompleteFraction,
+    });
+  }
+  return rows;
+}
+
+export function processRepresentation({ sourceMode, manualSpec, jiraStaffing, calibration, snapshot }) {
+  const inventory = calibration?.evidence?.baselineInventory;
+  const constructed = Boolean(calibration?.evidence?.constructedModel) && calibration?.status !== "outdated";
+  const draft = sourceMode === "manual" ? manualSpec : jiraStaffing;
+  const volume = constructed
+    ? inventory?.canonicalItemCount ?? null
+    : sourceMode === "manual"
+      ? draft?.expectedVolume ?? null
+      : snapshot?.cases?.length ?? null;
+  const routing = constructed
+    ? inventory?.routingTriageToResolution
+    : sourceMode === "manual"
+      ? draft?.triageToResolutionProbability
+      : draft?.routingProbability;
+  return {
+    kind: constructed ? "constructed" : "draft",
+    sourceMode,
+    volume,
+    observation: snapshot?.observationWindow ?? (sourceMode === "manual" ? { days: draft?.observationDays } : null),
+    stages: [
+      {
+        id: "arrivals",
+        label: "Incoming requests",
+        volume,
+        capacity: null,
+        meanMinutes: null,
+      },
+      {
+        id: "triage",
+        label: "Triage",
+        volume,
+        capacity: constructed ? inventory?.triageCapacity : draft?.triageCapacity,
+        meanMinutes: constructed ? inventory?.triageMean : draft?.triageMeanMinutes,
+      },
+      {
+        id: "resolution",
+        label: "Specialist resolution",
+        volume: routing == null || volume == null ? null : volume * routing,
+        capacity: constructed ? inventory?.resolutionCapacity : draft?.resolutionCapacity,
+        meanMinutes: constructed ? inventory?.resolutionMean : draft?.resolutionMeanMinutes,
+        routing,
+      },
+      {
+        id: "completion",
+        label: "Completion",
+        volume: routing == null || volume == null ? null : volume * (1 - routing) + volume * routing,
+        capacity: null,
+        meanMinutes: null,
+        directCompletion: routing == null ? null : 1 - routing,
+      },
+    ],
+  };
+}
+
+export function experimentStatusLabel(experiment) {
+  if (!experiment) return "Ready";
+  if (experiment.status === "running") return "Running";
+  if (experiment.status === "completed") return "Complete";
+  if (experiment.status === "partial") return "Partial failure";
+  if (experiment.status === "failed" || experiment.status === "timeout" || experiment.status === "invalid") return "Failed";
+  if (experiment.status === "stale") return "Outdated";
+  return "Ready";
+}
+
+export function portableAnalysis(bundle) {
+  const omit = /token|secret|hmac|authorization|password|cookie/i;
+  function scrub(value) {
+    if (Array.isArray(value)) return value.map(scrub);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(
+        Object.entries(value)
+          .filter(([key]) => !omit.test(key))
+          .map(([key, nested]) => [key, scrub(nested)]),
+      );
+    }
+    return value;
+  }
+  return scrub({
+    version: "px.analysis.v1",
+    objective: bundle.preferences?.objective ?? null,
+    sourceMode: bundle.sourceMode,
+    sourceClassification: bundle.calibration?.evidence?.readinessStatus ?? null,
+    baselineFingerprint: bundle.calibration?.evidence?.modelFingerprint ?? null,
+    approvedAssumptions: bundle.assumptionsApproved ?? null,
+    scenario: bundle.transform ?? null,
+    execution: bundle.experiment?.evidence?.experiment ?? null,
+    operationalResults: bundle.experiment?.evidence
+      ? {
+          experimentId: bundle.experiment.evidence.experimentId ?? bundle.experiment.evidence.experimentIdentity,
+          experimentStatus: bundle.experiment.evidence.experimentStatus,
+          alternatives: bundle.experiment.evidence.alternatives,
+          baselineMetrics: bundle.experiment.evidence.baselineMetrics,
+          integrityStatus: bundle.experiment.evidence.integrityStatus,
+        }
+      : null,
+    economicAssumptions: bundle.assumptions ?? null,
+    economicResults: bundle.economics?.evidence
+      ? {
+          evaluationId: bundle.economics.evidence.evaluationId,
+          operationalExperimentIdentity: bundle.economics.evidence.operationalExperimentIdentity,
+          strategies: bundle.economics.evidence.strategies,
+          economicUncertainty: bundle.economics.evidence.economicUncertainty,
+          measurementMode: bundle.economics.evidence.measurementMode,
+        }
+      : null,
+    decision: bundle.decision ?? null,
+    limitations: bundle.calibration?.evidence?.disclosures ?? bundle.experiment?.evidence?.disclosures ?? [],
+  });
 }
 
 export function applyCongestedResearchVolume() {

@@ -1,6 +1,6 @@
 # Product experience north star
 
-**Your operation. Your evidence. Your experiments. Your decision.**
+**Your operation. Your evidence. Your assumptions. Your experiments. Your decision.**
 
 OpsTwin is a personalized operational decision workspace. The engine stays sophisticated. The surface must be usable by people who decide about staffing, service, and transformation — without hiding the evidence those decisions rest on.
 
@@ -47,4 +47,4 @@ PX-1/PX-2 should converge information architecture and language without forcing 
 
 ## Competition constraint
 
-Codegeist 2026 deadline: **22 December 2026, 12:00 PT**. Full vision is not a submission prerequisite. Production remains the last verified application until PX-1 is authorized.
+Codegeist 2026 deadline: **22 December 2026, 12:00 PT**. Full vision is not a submission prerequisite. Production remains the last owner-authorized Forge revision until PX-2 is deployed. Fallback: `checkpoint/px0-start`. PX-1: `checkpoint/px1-complete`.

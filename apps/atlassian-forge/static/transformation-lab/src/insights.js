@@ -112,7 +112,7 @@ export function operationalInsights(evidence) {
   return insights.slice(0, 8);
 }
 
-export function principalFinding(evidence, insights) {
+export function principalFinding(evidence, insights, objective) {
   if (!evidence || evidence.experimentStatus === "failed") {
     return { kind: "failed", text: "The experiment did not produce a complete comparison." };
   }
@@ -123,6 +123,13 @@ export function principalFinding(evidence, insights) {
       kind: "inconclusive",
       text: "Paired comparisons did not show a conclusive cycle-time improvement. Inconclusive evidence is not a recommendation.",
     };
+  }
+  if (objective === "optimize_staffing") {
+    const staffing = (insights ?? []).find((item) => item.category === "resource-saturation" || item.category === "downstream-queue-pressure");
+    if (staffing) return { kind: "classified", text: staffing.text };
+  }
+  if (objective === "evaluate_ai_investment" && improved.length) {
+    return { kind: "classified", text: `${improved[0].text} Compare human, AI-assisted, and compatible hybrid alternatives independently of cash attractiveness.` };
   }
   if (improved.length) {
     return { kind: "classified", text: improved[0].text };
