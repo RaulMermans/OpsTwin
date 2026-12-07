@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { afterBaselineDraftChange, afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceChangeDecision, afterSourceModeChange, activeSnapshot, calibrationPayload, canExecuteAgainstBaseline, comparisonIsInconclusive, comparisonPayload, defaultConfig, defaultDecisionRecord, defaultPreferences, defaultTransform, decisionIsStale, economicsBoundToExperiment, economicsPayload, financialClassification, financiallyAttractiveAlternative, formatMetric, hybridSupported, originForSource, pairedImprovementCopy, portableAnalysis, processRepresentation, proposedArrivalMeanMinutes, selectedAlternatives, sourceLinkedCalibrationPayload, spaceReadiness, suggestedTransformPatch, transformPayload } from "../../static/transformation-lab/src/labState.js";
+import { afterBaselineDraftChange, afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceChangeDecision, afterSourceModeChange, activeSnapshot, calibrationPayload, canExecuteAgainstBaseline, comparisonIsInconclusive, comparisonPayload, defaultConfig, defaultDecisionRecord, defaultPreferences, defaultTransform, decisionIsStale, economicsBoundToExperiment, economicsPayload, financialClassification, financiallyAttractiveAlternative, formatMetric, hybridSupported, originForSource, pairedImprovementCopy, portableAnalysis, processRepresentation, proposedArrivalMeanMinutes, reconstructionFailureStatus, selectedAlternatives, sourceLinkedCalibrationPayload, spaceReadiness, suggestedTransformPatch, transformPayload } from "../../static/transformation-lab/src/labState.js";
 
 test("configuration changes invalidate displayed evidence", () => {
   const stale = afterConfigChange({
@@ -70,9 +70,11 @@ test("financial assumption changes keep operational evidence stale-only", () => 
     evidence: { operationalExperimentIdentity: "abc" },
     status: "completed",
     message: null,
+    requestId: "eco-req",
   });
   assert.equal(stale.evidence.operationalExperimentIdentity, "abc");
   assert.equal(stale.status, "stale");
+  assert.equal(stale.requestId, null);
 });
 
 test("empty mapping state still sends suggested statuses", () => {
@@ -311,9 +313,9 @@ test("missing evidence identities fail closed for decisions and economics", () =
   assert.equal(
     decisionIsStale(
       record,
-      { evidence: { modelFingerprint: "abc" } },
+      { status: "completed", evidence: { modelFingerprint: "abc" } },
       { status: "completed", evidence: { experimentId: "exp-1", experimentIdentity: "exp-1" } },
-      { status: "completed", evidence: { evaluationId: "eco-1", operationalExperimentIdentity: "exp-1" } },
+      { status: "completed", evidence: { economicEvaluationIdentity: "eco-1", operationalExperimentIdentity: "exp-1" } },
     ),
     false,
   );
@@ -334,7 +336,11 @@ test("draft parameter changes mark the constructed baseline outdated", () => {
   assert.equal(next.experiment.status, "stale");
   assert.equal(next.experiment.evidence.experimentId, "e1");
   assert.equal(canExecuteAgainstBaseline(next.calibration), false);
-  assert.equal(canExecuteAgainstBaseline({ status: "completed", evidence: { constructedModel: {} } }), true);
+  assert.equal(canExecuteAgainstBaseline({ status: "completed", evidence: { constructedModel: {}, modelFingerprint: "fp1" } }), true);
+  assert.equal(canExecuteAgainstBaseline({ status: "preview", evidence: { constructedModel: {}, modelFingerprint: "fp1" } }), false);
+  assert.equal(canExecuteAgainstBaseline({ status: "failed", evidence: { constructedModel: {}, modelFingerprint: "fp1" } }), false);
+  assert.equal(reconstructionFailureStatus({ evidence: { constructedModel: {} } }), "outdated");
+  assert.equal(reconstructionFailureStatus({ evidence: null }), "failed");
 });
 
 test("process representation distinguishes draft from constructed inventory", () => {
@@ -355,23 +361,63 @@ test("process representation distinguishes draft from constructed inventory", ()
     jiraStaffing: {},
   });
   assert.equal(built.kind, "constructed");
-  assert.equal(built.volume, 80);
+  assert.equal(built.volume, 1200);
+  assert.equal(built.canonicalItemCount, 80);
+  assert.equal(built.demandOrigin, "declared");
 });
 
-test("portable analysis omits tokens and secrets", () => {
+test("stale economics and identity-less decisions are not accepted as current", () => {
+  const attractive = {
+    status: "stale",
+    evidence: {
+      strategies: [{ strategyId: "ai-assisted", netBenefit: 4000, decisionState: "economically_attractive_under_current_assumptions" }],
+    },
+  };
+  assert.equal(financialClassification(attractive).kind, "stale");
+  assert.equal(financiallyAttractiveAlternative(attractive).id, null);
+  assert.equal(
+    decisionIsStale(
+      { decisionState: "selected", selectedAlternativeId: "human-expansion" },
+      { status: "completed", evidence: { modelFingerprint: "abc" } },
+      { status: "completed", evidence: { experimentIdentity: "exp-1" } },
+      { status: "completed", evidence: { economicEvaluationIdentity: "eco-1", operationalExperimentIdentity: "exp-1" } },
+    ),
+    true,
+  );
+});
+
+test("portable analysis uses an explicit schema and economicEvaluationIdentity", () => {
   const exported = portableAnalysis({
     preferences: { objective: "evaluate_ai_investment" },
     sourceMode: "manual",
-    calibration: { evidence: { modelFingerprint: "fp", evidenceToken: "secret", baselineToken: "tok" } },
-    experiment: { evidence: { experimentId: "e1", evidenceToken: "keep-out", alternatives: [], baselineMetrics: {} } },
-    economics: { evidence: { evaluationId: "eco", operationalExperimentIdentity: "e1", strategies: [] } },
-    decision: { selectedAlternativeId: "baseline", userRationale: "wait" },
-    assumptions: { hmac: "nope", currency: "EUR" },
+    calibration: {
+      status: "completed",
+      evidence: {
+        modelFingerprint: "fp",
+        evidenceToken: "secret",
+        baselineToken: "tok",
+        parameterEstimates: [{ parameterId: "triage.capacity", value: 1, unit: "servers", origin: "user_defined" }],
+      },
+    },
+    transform: { itemCount: 20, runCount: 5, includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1 },
+    experiment: {
+      status: "completed",
+      evidence: { experimentIdentity: "e1", evidenceToken: "keep-out", alternatives: [], baselineMetrics: {}, experiment: { itemCount: 20, runCount: 5, baseSeed: 20261127 } },
+    },
+    economics: {
+      status: "completed",
+      evidence: { economicEvaluationIdentity: "eco", operationalExperimentIdentity: "e1", strategies: [{ strategyId: "hybrid", netBenefit: -1 }] },
+    },
+    decision: { decisionState: "selected", selectedAlternativeId: "baseline", userRationale: "wait", baselineFingerprint: "fp", experimentId: "e1" },
+    assumptions: { hmac: "nope", currency: "EUR", monthlyStaffCostPerFte: 6500 },
   });
-  assert.equal(exported.baselineFingerprint, "fp");
+  assert.equal(exported.baseline.fingerprint, "fp");
+  assert.equal(exported.economicEvaluationIdentity, "eco");
   assert.equal(exported.economicAssumptions.hmac, undefined);
+  assert.equal(exported.economicAssumptions.currency, "EUR");
   assert.equal(exported.operationalResults.evidenceToken, undefined);
   assert.equal(JSON.stringify(exported).includes("secret"), false);
+  assert.equal(exported.freshness.experiment, "completed");
 });
 
 test("hybrid is omitted when the baseline has no completion route", () => {

@@ -3,7 +3,8 @@
 ## PX-2 — 2026-12-07
 
 - Branch `feat/px2-decision-intelligence-release` SHA `39dbcd9`. PR https://github.com/RaulMermans/OpsTwin/pull/20. Checkpoints: `checkpoint/px1-complete` (PX-1), `checkpoint/px0-start` (CG-8).
-- Forge development **3.14.0** deployed 2026-12-07. Install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815` Up-to-date on `opstwin-dev.atlassian.net`. HMAC/Vercel unchanged. Production/Sharing not deployed. Agent cannot see Custom UI inside the Jira iframe; live journeys need owner click-through.
+- Integrity RC: completed baseline required to execute; stale economics not attractive; in-flight requestIds cleared on material change; demand ≠ canonical item count; export uses `economicEvaluationIdentity`. `pnpm verify:forge` 116 tests.
+- Forge development **3.14.0** deployed 2026-12-07 (pre-RC). Redeploy after this commit. Install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815`. HMAC/Vercel unchanged. Production/Sharing not deployed. Live journeys still need owner click-through (Forge iframe).
 - Integrity: financial attractiveness ≠ rank; decision stale fail-closed; outdated baseline cannot execute; source-specific My Operation; Decision Workspace A–G; JSON export without tokens.
 - `pnpm verify:forge`: 115 tests + Custom UI production build. `pnpm verify` exit 0 this session.
 - Live Jira journeys, participants, Forge production, Sharing link, Devpost: NOT RUN / owner-gated.
