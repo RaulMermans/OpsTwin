@@ -2,7 +2,7 @@
 
 Deadline: Codegeist **22 Dec 2026 12:00 PT**. Internal freeze 18 Dec (existing roadmap). PX-1/PX-2 must not endanger Forge install, FIT remote, or last verified production.
 
-Fallback: `checkpoint/px0-start` = `5a7ef4e` (CG-8). Production app unchanged until owner authorizes PX-1.
+Fallback: `checkpoint/px0-start` = `5a7ef4e` (CG-8). Production Custom UI is PX-1 on the CG-8 contracts. Fallback remains `checkpoint/px0-start`. Do not push/merge/deploy without owner authorization.
 
 ## Classification legend
 

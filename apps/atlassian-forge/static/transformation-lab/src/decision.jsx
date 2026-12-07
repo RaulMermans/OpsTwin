@@ -1,4 +1,12 @@
-import { COLORS, decisionBriefText, formatMetric } from "./labState.js";
+import {
+  COLORS,
+  decisionBriefText,
+  decisionIsStale,
+  economicsBoundToExperiment,
+  financiallyAttractiveAlternative,
+  formatMetric,
+  strongestOperationalAlternative,
+} from "./labState.js";
 
 const COLUMNS = [
   { id: "baseline", label: "Human-only" },
@@ -60,8 +68,8 @@ export function DecisionPanel({
     <section>
       <h3>Economic assumptions</h3>
       <p>
-        Financial assumptions are explicit. Changing only these values recomputes economics without rerunning the
-        simulation. Fixed-workload mode does not convert a finite experiment into annual savings.
+        Financial assumptions are explicit and owned by you. Changing only these values recomputes economics without rerunning the
+        simulation. Fixed-workload mode does not convert a finite experiment into annual savings. Released hours are not cash.
       </p>
       <label className="stack">
         Evaluation basis
@@ -150,8 +158,13 @@ export function DecisionPanel({
       {experiment.status === "stale" ? (
         <p className="status">Operational results are stale. Recalculate economics only after rerunning the experiment.</p>
       ) : null}
+      {!economicsBoundToExperiment(experiment, economics) ? (
+        <p className="alert" role="alert">
+          These financial figures belong to a different operational experiment identity. They are not shown as one evaluation.
+        </p>
+      ) : null}
 
-      {economics.evidence ? (
+      {economics.evidence && economicsBoundToExperiment(experiment, economics) ? (
         <>
           <h3>Economic comparison</h3>
           <p>
@@ -257,9 +270,136 @@ export function DecisionPanel({
           <h3>Decision brief</h3>
           <pre className="brief">{decisionBriefText(economics.evidence.brief)}</pre>
         </>
-      ) : (
+      ) : economics.evidence ? null : (
         <p>Run a valid transformation experiment, then evaluate investment on that evidence.</p>
       )}
+    </section>
+  );
+}
+
+export function DecisionWorkspace({
+  preferences,
+  decision,
+  calibration,
+  experiment,
+  economics,
+  onDecision,
+  onAcknowledge,
+}) {
+  const operational = strongestOperationalAlternative(experiment.evidence);
+  const financial = financiallyAttractiveAlternative(economics);
+  const stale = decisionIsStale(decision, calibration, experiment, economics);
+  const bound = economicsBoundToExperiment(experiment, economics);
+  const alternatives = [
+    { id: "baseline", label: "Keep the current operation" },
+    ...(experiment.evidence?.alternatives ?? [])
+      .filter((item) => item.status === "valid")
+      .map((item) => ({ id: item.alternativeId, label: item.interventionName ?? item.alternativeId })),
+  ];
+  const cards =
+    preferences.decisionPriority === "financial"
+      ? ["financial", "operational", "user"]
+      : preferences.decisionPriority === "operational"
+        ? ["operational", "financial", "user"]
+        : ["operational", "financial", "user"];
+
+  function card(kind) {
+    if (kind === "operational") {
+      return (
+        <div className="card" key="operational">
+          <strong>Strongest operational alternative</strong>
+          {operational.id
+            ? `${operational.label}${operational.inconclusive ? " — paired evidence inconclusive" : ""}`
+            : "No valid alternative"}
+        </div>
+      );
+    }
+    if (kind === "financial") {
+      return (
+        <div className="card" key="financial">
+          <strong>Financially attractive alternative</strong>
+          {!bound
+            ? "Not shown: economics are bound to a different experiment."
+            : financial.id
+              ? `${financial.label}${financial.withheld ? " — ROI/payback withheld on this basis" : ""}`
+              : "No cash ranking until investment is evaluated"}
+        </div>
+      );
+    }
+    return (
+      <div className="card" key="user">
+        <strong>Your selection</strong>
+        {decision.selectedAlternativeId ?? "none yet"}
+      </div>
+    );
+  }
+
+  return (
+    <section>
+      <h3>Decision workspace</h3>
+      <p>
+        You own the decision. OpsTwin does not select an alternative. This record is session-only and does not change
+        evidence.
+      </p>
+      {stale ? (
+        <p className="status" role="status">
+          The decision record is stale because the baseline, experiment, or economic evaluation changed.
+        </p>
+      ) : null}
+      <div className="grid">{cards.map(card)}</div>
+      <p>
+        Objective: {preferences.objective ?? "not selected"}. Baseline fingerprint:{" "}
+        {calibration.evidence?.modelFingerprint ?? "none"}.
+      </p>
+      <fieldset className="stack">
+        <legend>Your choice</legend>
+        {alternatives.map((item) => (
+          <label className="inline" key={item.id}>
+            <input
+              type="radio"
+              name="user-decision"
+              checked={decision.selectedAlternativeId === item.id}
+              onChange={() =>
+                onDecision({
+                  selectedAlternativeId: item.id,
+                  decisionState: "selected",
+                  objective: preferences.objective,
+                  baselineFingerprint: calibration.evidence?.modelFingerprint ?? null,
+                  experimentId: experiment.evidence?.experimentId ?? experiment.evidence?.experimentIdentity ?? null,
+                  economicEvaluationId: economics.evidence?.evaluationId ?? null,
+                })
+              }
+            />
+            {item.label}
+          </label>
+        ))}
+        <label className="inline">
+          <input
+            type="radio"
+            name="user-decision"
+            checked={decision.decisionState === "investigate_further"}
+            onChange={() => onDecision({ decisionState: "investigate_further", selectedAlternativeId: null })}
+          />
+          Investigate further
+        </label>
+        <label className="inline">
+          <input
+            type="radio"
+            name="user-decision"
+            checked={decision.decisionState === "no_intervention_justified"}
+            onChange={() => onDecision({ decisionState: "no_intervention_justified", selectedAlternativeId: "baseline" })}
+          />
+          No intervention justified
+        </label>
+      </fieldset>
+      <label className="stack">
+        Rationale
+        <textarea rows="3" value={decision.userRationale} onChange={(event) => onDecision({ userRationale: event.target.value })} />
+      </label>
+      <label className="inline">
+        <input type="checkbox" checked={decision.acknowledgedLimitations.includes("exploratory")} onChange={(event) => onAcknowledge(event.target.checked)} />
+        I acknowledge exploratory limits, withheld ROI where applicable, and that inconclusive comparisons are not recommendations.
+      </label>
     </section>
   );
 }

@@ -28,3 +28,22 @@ export function directionAwareComparisonCopy(scenarioName: string, metricLabel: 
     ? `${scenarioName} reduced ${metric} more on average.`
     : `${scenarioName} increased ${metric} more on average.`;
 }
+
+export function leaderComparisonCopy(
+  scenarioName: string,
+  metricLabel: string,
+  direction: string,
+  intervalKind: IntervalInterpretation,
+): string {
+  const metric = metricLabel.charAt(0).toLowerCase() + metricLabel.slice(1);
+  if (intervalKind === "inconclusive") {
+    return `${scenarioName} had the better observed average for ${metric} in this experiment, but the evidence is inconclusive.`;
+  }
+  if (intervalKind === "unfavorable") {
+    return `${scenarioName} ranked first on ${metric}, and the reported range indicates worse performance.`;
+  }
+  if (intervalKind === "unavailable") {
+    return `${scenarioName} had the better observed average for ${metric} in this experiment. A plausible range was not available.`;
+  }
+  return directionAwareComparisonCopy(scenarioName, metricLabel, direction);
+}

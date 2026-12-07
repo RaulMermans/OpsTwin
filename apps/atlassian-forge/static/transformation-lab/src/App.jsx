@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke, view } from "@forge/bridge";
-import { DecisionPanel } from "./decision.jsx";
+import { DecisionPanel, DecisionWorkspace } from "./decision.jsx";
 import { ResultsPanel } from "./results.jsx";
 import {
   INTERVENTIONS,
+  OBJECTIVES,
   SECTIONS,
+  SOURCE_CARDS,
+  GUIDED_MANUAL_FIELDS,
   WINDOW_PRESETS,
   afterCalibrationChange,
   afterConfigChange,
@@ -12,6 +15,7 @@ import {
   afterFinancialChange,
   afterSourceModeChange,
   activeSnapshot,
+  applyCongestedResearchVolume,
   baselineStatusLabel,
   CSV_TEMPLATE,
   calibrationPayload,
@@ -19,9 +23,13 @@ import {
   defaultAssumptions,
   defaultConfig,
   defaultConstraints,
+  defaultDecisionRecord,
   defaultImportConfig,
   defaultManualSpec,
+  defaultPreferences,
   defaultTransform,
+  evidenceKindLabel,
+  originChipLabel,
   originForSource,
   sourceLinkedCalibrationPayload,
   expectedDemandForWindow,
@@ -32,6 +40,11 @@ import {
   formatMetric,
   selectedAlternatives,
   sensitivityPayload,
+  sourceSemantics,
+  spaceBlocker,
+  spaceReadiness,
+  suggestionCopy,
+  suggestedTransformPatch,
   transformPayload,
 } from "./labState.js";
 
@@ -49,7 +62,11 @@ function newRequestId() {
 }
 
 export function App() {
-  const [section, setSection] = useState("overview");
+  const [section, setSection] = useState("operation");
+  const [operationPane, setOperationPane] = useState("start");
+  const [preferences, setPreferences] = useState(defaultPreferences());
+  const [decision, setDecision] = useState(defaultDecisionRecord());
+  const [navNotice, setNavNotice] = useState(null);
   const [phase, setPhase] = useState("initial");
   const [identity, setIdentity] = useState(null);
   const [project, setProject] = useState(null);
@@ -102,6 +119,7 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
+    view.theme?.enable?.().catch(() => {});
     setPhase("loading-project");
     Promise.all([invoke("getLabIdentity"), invoke("getProjectSnapshot"), invoke("getRequestTypes"), view.getContext()])
       .then(([lab, snapshot, types, context]) => {
@@ -271,10 +289,9 @@ export function App() {
   }
 
   function selectSource(id) {
-    if (id === sourceMode) {
-      setSection(id === "manual" || id === "synthetic" ? "baseline" : "data");
-      return;
-    }
+    setSection("operation");
+    setOperationPane(id === "manual" || id === "synthetic" ? "baseline" : "data");
+    if (id === sourceMode) return;
     sourceEpoch.current += 1;
     const next = afterSourceModeChange(id, assumptions);
     setSourceMode(id);
@@ -288,7 +305,14 @@ export function App() {
     setStatusMapping(next.statusMapping);
     setAssumptions(next.assumptions);
     setJiraStaffing(next.jiraStaffing);
-    setSection(id === "manual" || id === "synthetic" ? "baseline" : "data");
+    setDecision(defaultDecisionRecord());
+  }
+
+  function goTo(id) {
+    const readiness = spaceReadiness({ phase, calibration, experiment, economics });
+    setNavNotice(spaceBlocker(id, readiness));
+    setSection(id);
+    if (id === "operation") setOperationPane((current) => current || "start");
   }
 
   function applyBaselineResult(result, mode, epoch) {
@@ -548,7 +572,8 @@ export function App() {
       });
       if (result?.status === "ok") {
         setEconomics({ status: "ready", evidence: null, message: "Operational evidence updated. Evaluate investment to refresh economics.", requestId: null });
-        setSection("results");
+        setSection("intelligence");
+        setNavNotice(null);
       }
     } catch (caught) {
       setExperiment((current) =>
@@ -666,40 +691,64 @@ export function App() {
   const cycle = metricById(snapshot, "cycle_time_minutes");
   const liveEmpty = importState.status === "completed" && snapshot?.completenessStatus === "empty";
   const hybridOk = hybridSupported(calibration);
+  const guided = preferences.experienceLevel === "guided";
+  const readiness = spaceReadiness({ phase, calibration, experiment, economics });
   const nextAction =
     phase !== "ready"
       ? "Resolve project access."
-      : !calibration.evidence?.constructedModel
-        ? "Choose a data source, construct a baseline, and review assumptions."
-        : experiment.status !== "completed" && experiment.status !== "partial"
-          ? "Configure alternatives in Transformation Lab and run the comparison."
-          : economics.status === "completed"
-            ? "Review the Investment Decision workspace."
-            : "Inspect Results & Evidence, then evaluate investment assumptions.";
+      : !preferences.objective
+        ? "Choose an objective. This orders suggestions and does not change numbers."
+        : !calibration.evidence?.constructedModel
+          ? "Choose a data source, construct a baseline, and review assumptions."
+          : experiment.status !== "completed" && experiment.status !== "partial"
+            ? "Configure alternatives in Transformation Lab and run the comparison."
+            : economics.status === "completed"
+              ? "Record your decision. OpsTwin does not choose for you."
+              : "Inspect Intelligence, then evaluate investment assumptions.";
 
   return (
-    <main className="lab">
-      <p className="eyebrow">Development integration — Codegeist 2026</p>
+    <main className={`lab ${guided ? "guided" : "advanced"}`}>
+      <p className="eyebrow">Development integration — Codegeist 2026 · CG-8 · PX-1</p>
       <h1>OpsTwin for Jira</h1>
-      <h2>AI Transformation Lab — Simulate before you automate</h2>
+      <h2>Simulate before you automate</h2>
       <p>
-        Bring your own operation, compare human and AI strategies, and evaluate financial consequences before automating.
-        User-defined models are exploratory unless independent historical validation is shown.
+        You own the data, the assumptions, and the decision. Compare human capacity, AI-assisted processing, and hybrid
+        automation against one constructed baseline. User-defined models are exploratory unless independent historical
+        validation is shown. The congested 80×8 research run is an optional demonstration, not the default for this project.
       </p>
+      <div className="toolbar">
+        <button
+          type="button"
+          aria-pressed={guided}
+          onClick={() => setPreferences((current) => ({ ...current, experienceLevel: "guided" }))}
+        >
+          Guided
+        </button>
+        <button
+          type="button"
+          aria-pressed={!guided}
+          onClick={() => setPreferences((current) => ({ ...current, experienceLevel: "advanced" }))}
+        >
+          Advanced
+        </button>
+        <span className="hint">Same analytical state. Changing mode does not reset parameters or results.</span>
+      </div>
 
-      <nav className="sections" aria-label="Product sections">
+      <nav className="sections" aria-label="Workspace">
         {SECTIONS.map((item) => (
-          <button key={item.id} type="button" onClick={() => setSection(item.id)} aria-current={section === item.id}>
+          <button key={item.id} type="button" onClick={() => goTo(item.id)} aria-current={section === item.id ? "page" : undefined}>
             {item.label}
+            <small>{readiness[item.id]}</small>
           </button>
         ))}
       </nav>
+      {navNotice ? <p className="status" role="status">{navNotice}</p> : null}
 
       {phase === "loading-project" ? <p>Loading project…</p> : null}
       {phase === "project-denied" ? <p className="alert" role="alert">{project?.message ?? "This user cannot access the current project."}</p> : null}
       {phase === "failed" ? <p className="alert" role="alert">{run.message}</p> : null}
 
-      {section === "overview" ? (
+      {section === "operation" && operationPane === "start" ? (
         <section>
           <div className="grid">
             <div className="card">
@@ -718,7 +767,7 @@ export function App() {
             </div>
             <div className="card">
               <strong>Source</strong>
-              {sourceMode}
+              {sourceMode} · {evidenceKindLabel({ sourceMode, calibration, importState })}
             </div>
             <div className="card">
               <strong>Baseline</strong>
@@ -744,7 +793,7 @@ export function App() {
             <p className="banner">
               {liveEmpty
                 ? "The authorized query succeeded and observed no cases. Synthetic numbers are not substituted into this overview."
-                : "No live operational history is shown here. Use Operational Data to import OPS records, or construct a synthetic demonstration baseline."}
+                : "No live operational history is shown here. Import this project's records, describe a user-defined model, or load a synthetic demonstration. Synthetic numbers are never substituted into an empty Jira snapshot."}
             </p>
           )}
           {(snapshot?.dataQuality ?? []).filter((item) => item.status === "fail" || item.status === "warning").length ? (
@@ -756,17 +805,51 @@ export function App() {
                 ))}
             </div>
           ) : null}
+          <h3>What do you need to decide?</h3>
+          <p>This choice orders suggested experiments, metric emphasis, and guidance. It does not change simulation math or hide an unfavorable result. AI is not auto-selected.</p>
           <div className="grid">
-            {[
-              ["jira", "Connect Jira data", "Import the current project"],
-              ["manual", "Build your own operation", "Configure demand and staffing"],
-              ["csv", "Upload a dataset", "CSV event log template"],
-              ["synthetic", "Explore a demonstration", "Server-controlled synthetic fixture"],
-            ].map(([id, title, detail]) => (
+            {OBJECTIVES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="card"
+                aria-pressed={preferences.objective === item.id}
+                onClick={() =>
+                  setPreferences((current) => ({
+                    ...current,
+                    objective: item.id,
+                    dismissedSuggestions: false,
+                    onboardingCompleted: true,
+                  }))
+                }
+              >
+                <strong>{item.label}</strong>
+                {item.detail}
+              </button>
+            ))}
+          </div>
+          {preferences.objective ? (
+            <p className="banner">{suggestionCopy(preferences.objective, hybridOk, Boolean(calibration.evidence?.constructedModel))}</p>
+          ) : null}
+          <label className="stack">
+            Decision emphasis
+            <select
+              value={preferences.decisionPriority}
+              onChange={(event) => setPreferences((current) => ({ ...current, decisionPriority: event.target.value }))}
+            >
+              <option value="balanced">Balanced — operational and financial cards</option>
+              <option value="operational">Operational first</option>
+              <option value="financial">Financial first</option>
+            </select>
+          </label>
+          <h3>Which operation is this?</h3>
+          <div className="grid">
+            {SOURCE_CARDS.map(([id, title, detail]) => (
               <button
                 key={id}
                 type="button"
                 className="card"
+                aria-pressed={sourceMode === id}
                 onClick={() => selectSource(id)}
               >
                 <strong>{title}</strong>
@@ -774,18 +857,43 @@ export function App() {
               </button>
             ))}
           </div>
+          <p className="banner">{sourceSemantics(sourceMode)}</p>
           <p className="next">
             <strong>Next:</strong> {nextAction}
           </p>
-          <button className="primary" type="button" onClick={() => setSection(!calibration.evidence?.constructedModel ? "baseline" : "lab")}>
+          <button
+            className="primary"
+            type="button"
+            onClick={() => {
+              if (!calibration.evidence?.constructedModel) {
+                setOperationPane(sourceMode === "manual" || sourceMode === "synthetic" ? "baseline" : "data");
+                return;
+              }
+              goTo("lab");
+            }}
+          >
             Continue
           </button>
         </section>
       ) : null}
 
-      {section === "data" && phase === "ready" ? (
+      {section === "operation" && operationPane !== "start" ? (
+        <nav className="panes" aria-label="My Operation">
+          {[
+            ["start", "Objective & source"],
+            ["data", "Source evidence"],
+            ["baseline", "Assumptions & model"],
+          ].map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setOperationPane(id)} aria-current={operationPane === id ? "true" : undefined}>
+              {label}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
+      {section === "operation" && operationPane === "data" && phase === "ready" ? (
         <section>
-          <h3>Source: {sourceMode}</h3>
+          <h3>Source evidence: {sourceMode}</h3>
           <p>
             Connected project {project?.name} ({project?.projectKey}). Service desk{" "}
             {requestTypes?.serviceDeskId ?? "not visible"}. Authorization follows the signed-in Jira user.
@@ -850,7 +958,7 @@ export function App() {
           </button>
           ) : null}
           {sourceMode === "manual" ? (
-            <p>Configure demand and staffing in Baseline Model. This page does not reuse Jira or CSV evidence.</p>
+            <p>Configure demand and staffing under Assumptions &amp; model. This page does not reuse Jira or CSV evidence.</p>
           ) : null}
           {importState.status === "running" ? <p>Import in progress{importState.stage ? `: ${importState.stage}` : ""}.</p> : null}
           {importState.status === "failed" || importState.status === "rate_limited" || importState.status === "timeout" ? (
@@ -914,26 +1022,25 @@ export function App() {
         </section>
       ) : null}
 
-      {section === "baseline" && phase === "ready" ? (
+      {section === "operation" && operationPane === "baseline" && phase === "ready" ? (
         <section>
+          <div className="pipeline" aria-label="Supported process">
+            {["Incoming", "Triage", "Resolution", "Done"].map((stageId) => (
+              <div className="stage" key={stageId}>
+                <strong>{stageId}</strong>
+                <p>{guided ? "Supported topology only. Not a free-form editor." : "cg5 two-stage support model."}</p>
+              </div>
+            ))}
+          </div>
           <h3>Choose how to build the baseline</h3>
           <p role="status">
             Every source uses the same support-triage-resolution model. Manual and imported operations are labeled
             exploratory unless holdout validation passes.
           </p>
           <h3>Build your own operation</h3>
+          <p className="banner">User-defined exploratory model. Not observed history. Original source evidence is not overwritten when you change these values.</p>
           <div className="grid">
-            {[
-              ["expectedVolume", "Expected requests"],
-              ["observationDays", "Observation days"],
-              ["operatingHoursPerDay", "Operating hours / day"],
-              ["triageCapacity", "Triage staff"],
-              ["resolutionCapacity", "Resolution staff"],
-              ["triageMeanMinutes", "Triage minutes"],
-              ["resolutionMeanMinutes", "Resolution minutes"],
-              ["triageToResolutionProbability", "P(triage → resolution)"],
-              ["slaMinutes", "SLA minutes"],
-            ].map(([key, label]) => (
+            {(guided ? GUIDED_MANUAL_FIELDS : GUIDED_MANUAL_FIELDS.map(([key, , id]) => [key, id])).map(([key, label]) => (
               <label key={key} className="stack">
                 {label}
                 <input
@@ -1179,7 +1286,7 @@ export function App() {
                       <td>{item.parameterId}</td>
                       <td>{item.value == null ? "unknown" : String(item.value)}</td>
                       <td>{item.unit ?? "—"}</td>
-                      <td>{item.origin}</td>
+                      <td><span className="chip">{originChipLabel(item.origin)}</span></td>
                       <td>{item.identifiabilityStatus}</td>
                     </tr>
                   ))}
@@ -1192,7 +1299,7 @@ export function App() {
                   : "No independent holdout report."}
               </p>
               {calibration.evidence.constructedModel ? (
-                <button className="primary" type="button" onClick={() => setSection("lab")}>
+                <button className="primary" type="button" onClick={() => goTo("lab")}>
                   Configure transformation experiment
                 </button>
               ) : (
@@ -1214,7 +1321,34 @@ export function App() {
                 <dd>{baselineStatusLabel(calibration.evidence)}</dd>
                 <dt>Fingerprint</dt>
                 <dd>{calibration.evidence.modelFingerprint}</dd>
+                <dt>Evidence kind</dt>
+                <dd>{evidenceKindLabel({ sourceMode, calibration, importState })}</dd>
               </dl>
+              <p className="banner">
+                Experimental overrides live only on this comparison. Original source evidence and the constructed baseline stay intact until you reconstruct.
+              </p>
+              {preferences.objective && !preferences.dismissedSuggestions ? (
+                <div className="status" role="status">
+                  <p>{suggestionCopy(preferences.objective, hybridOk, Boolean(calibration.evidence?.constructedModel))}</p>
+                  <button
+                    className="secondary"
+                    type="button"
+                    onClick={() => {
+                      const patch = suggestedTransformPatch(preferences.objective, hybridOk);
+                      if (patch) updateTransform(patch);
+                    }}
+                  >
+                    Apply suggestion
+                  </button>
+                  <button
+                    className="secondary"
+                    type="button"
+                    onClick={() => setPreferences((current) => ({ ...current, dismissedSuggestions: true }))}
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              ) : null}
               <h3>Alternatives</h3>
               <label className="inline">
                 <input type="checkbox" checked={transform.includeCapacity} onChange={(event) => updateTransform({ includeCapacity: event.target.checked })} disabled={experiment.status === "running"} />
@@ -1294,14 +1428,31 @@ export function App() {
               ) : (
                 <p className="status">
                   This baseline does not support automated resolution. Select the hybrid-capable transformation baseline.
-                  <button className="secondary" type="button" onClick={() => { setSection("baseline"); }}>
+                  <button className="secondary" type="button" onClick={() => { setSection("operation"); setOperationPane("baseline"); }}>
                     Open baseline selection
                   </button>
                 </p>
               )}
               <h3>Execution</h3>
               <p>Shared demand, empty system, seed 20261127. {transform.runCount < 8 ? "Evidence is exploratory at this replication count." : ""} Session-only: refreshing Jira discards results.</p>
-              <label className="stack">
+              {guided ? (
+                <p className="banner">
+                  Guided uses the current item and replication counts ({transform.itemCount} × {transform.runCount}). Switch to Advanced to change volume. Default is not the 80×8 research demonstration.
+                </p>
+              ) : (
+                <>
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => updateTransform(applyCongestedResearchVolume())}
+                disabled={experiment.status === "running"}
+              >
+                Use 80×8 research demonstration volume
+              </button>
+              <p className="hint">Optional reproducible volume from recorded research. Not this project&apos;s observed demand.</p>
+                </>
+              )}
+              <label className={`stack ${guided ? "advanced-only" : ""}`}>
                 Items
                 <select value={transform.itemCount} onChange={(event) => updateTransform({ itemCount: Number(event.target.value) })} disabled={experiment.status === "running"}>
                   {[20, 40, 80].map((value) => (
@@ -1309,7 +1460,7 @@ export function App() {
                   ))}
                 </select>
               </label>
-              <label className="stack">
+              <label className={`stack ${guided ? "advanced-only" : ""}`}>
                 Replications
                 <select value={transform.runCount} onChange={(event) => updateTransform({ runCount: Number(event.target.value) })} disabled={experiment.status === "running"}>
                   {[2, 5, 8].map((value) => (
@@ -1325,9 +1476,9 @@ export function App() {
                 <p className="alert" role="alert">{experiment.message}</p>
               ) : null}
               {experiment.status === "stale" ? <p className="status">{experiment.message}</p> : null}
-              <h3>Assumption sensitivity</h3>
-              <p>One parameter, three catalog values, same comparison engine. Distinct from Monte Carlo variability.</p>
-              <label className="stack">
+              <h3 className={guided ? "advanced-only" : undefined}>Assumption sensitivity</h3>
+              <p className={guided ? "advanced-only" : undefined}>One parameter, three catalog values, same comparison engine. Distinct from Monte Carlo variability.</p>
+              <label className={`stack ${guided ? "advanced-only" : ""}`}>
                 Parameter
                 <select value={transform.sensitivityParameter} onChange={(event) => updateTransform({ sensitivityParameter: event.target.value })} disabled={experiment.status === "running"}>
                   <option value="coverage">AI coverage</option>
@@ -1336,13 +1487,14 @@ export function App() {
                   <option value="extraResolutionCapacity">Human resolution capacity</option>
                 </select>
               </label>
-              <button className="secondary" type="button" onClick={runSensitivity} disabled={experiment.status === "running" || sensitivity.status === "running"}>
+              <button className={`secondary ${guided ? "advanced-only" : ""}`} type="button" onClick={runSensitivity} disabled={experiment.status === "running" || sensitivity.status === "running"}>
                 {sensitivity.status === "running" ? "Running sensitivity…" : "Run sensitivity experiment"}
               </button>
               {sensitivity.status === "failed" || sensitivity.status === "invalid" ? <p className="alert" role="alert">{sensitivity.message}</p> : null}
-              {sensitivity.evidence ? <ResultsPanel evidence={sensitivity.evidence} transform={transform} /> : null}
+              {sensitivity.evidence && !guided ? <ResultsPanel evidence={sensitivity.evidence} transform={transform} objective={preferences.objective} /> : null}
             </>
           )}
+          {guided ? null : (
           <details>
             <summary>Legacy connectivity comparison (CG-1)</summary>
             <p>Synthetic Support Operations Product Baseline. This path does not use the calibrated model.</p>
@@ -1388,14 +1540,15 @@ export function App() {
               </dl>
             ) : null}
           </details>
+          )}
         </section>
       ) : null}
 
-      {section === "results" && phase === "ready" ? (
-        <ResultsPanel evidence={experiment.evidence} transform={transform} />
+      {section === "intelligence" && phase === "ready" ? (
+        <ResultsPanel evidence={experiment.evidence} transform={transform} objective={preferences.objective} />
       ) : null}
 
-      {section === "decision" && phase === "ready" ? (
+      {section === "investment" && phase === "ready" ? (
         <DecisionPanel
           experiment={experiment}
           economics={economics}
@@ -1419,6 +1572,23 @@ export function App() {
           onExploreParameter={setExploreParameter}
           exploreStrategy={exploreStrategy}
           onExploreStrategy={setExploreStrategy}
+        />
+      ) : null}
+
+      {section === "decision" && phase === "ready" ? (
+        <DecisionWorkspace
+          preferences={preferences}
+          decision={decision}
+          calibration={calibration}
+          experiment={experiment}
+          economics={economics}
+          onDecision={(patch) => setDecision((current) => ({ ...current, ...patch }))}
+          onAcknowledge={(checked) =>
+            setDecision((current) => ({
+              ...current,
+              acknowledgedLimitations: checked ? ["exploratory"] : [],
+            }))
+          }
         />
       ) : null}
 

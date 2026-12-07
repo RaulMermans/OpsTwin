@@ -1,5 +1,13 @@
 # OpsTwin Scratchpad
 
+## PX-1 — 2026-12-07
+
+- Branch `feat/px0-human-centered-product-experience` (local). Not pushed. No Forge production, no prototype publish.
+- Jira Custom UI: five spaces, Guided/Advanced same state, `px.preferences.v1` / `px.decision.v1`, objective suggestions, paired “Improved in N of M runs”, economics identity binding, `view.theme.enable()`, CG-8 source-switch unchanged. Default experiment volume still 20×5; 80×8 is an Advanced opt-in.
+- Standalone: inconclusive leaders no longer “reduced more on average”; landing names Jira as BYOD lab. Engine/calibration/economics not rewritten.
+- Verify: `pnpm verify:forge` 109 tests + UI build. Guided copy vitest 13 passed. Live Jira iframe not clicked (no host session in this agent). Local FORGE_PREVIEW UI: objective persist across mode, blocked Lab explains without constructing, Advanced reveals CG-1 details. Screenshots timed out (hidden browser). Actual user validation NOT RUN.
+- Fallback: `checkpoint/px0-start` / CG-8.
+
 ## PX-0 — 2026-12-07
 
 - Branch `feat/px0-human-centered-product-experience` from checkpoint `checkpoint/px0-start` (`5a7ef4e` CG-8). Not pushed. Production apps not rewritten.

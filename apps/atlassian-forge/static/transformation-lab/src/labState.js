@@ -14,12 +14,51 @@ export const INTERVENTIONS = {
 };
 
 export const SECTIONS = [
-  { id: "overview", label: "Overview" },
-  { id: "data", label: "Operational Data" },
-  { id: "baseline", label: "Baseline Model" },
+  { id: "operation", label: "My Operation" },
   { id: "lab", label: "Transformation Lab" },
-  { id: "results", label: "Results & Evidence" },
-  { id: "decision", label: "Investment Decision" },
+  { id: "intelligence", label: "Intelligence" },
+  { id: "investment", label: "Investment" },
+  { id: "decision", label: "Decision" },
+];
+
+export const OBJECTIVES = [
+  { id: "improve_service_performance", label: "Improve service performance", detail: "Waiting time and cycle time" },
+  { id: "optimize_staffing", label: "Optimize staffing", detail: "Where extra people would matter" },
+  { id: "evaluate_ai_investment", label: "Evaluate an AI investment", detail: "Hiring, assistance, and hybrid if routing allows" },
+  { id: "reduce_operating_expenditure", label: "Reduce operating expenditure", detail: "Cash under declared costs" },
+  { id: "prepare_for_demand", label: "Prepare for demand", detail: "Same capacity, declared demand change" },
+  { id: "custom", label: "Custom question", detail: "You choose the comparison" },
+];
+
+export const SOURCE_CARDS = [
+  ["jira", "Connect Jira data", "Authorized snapshot from this project. Exploratory unless holdout validation passes."],
+  ["manual", "Describe the operation", "You supply demand and staffing. Not observed history."],
+  ["csv", "Upload a CSV event log", "Template activities and timestamps. Upload is not historical validation."],
+  ["synthetic", "Synthetic demonstration", "Server fixture. Not this project's history."],
+];
+
+export const GUIDED_MANUAL_FIELDS = [
+  ["expectedVolume", "Requests in the period", "expectedVolume"],
+  ["observationDays", "Period length (days)", "observationDays"],
+  ["operatingHoursPerDay", "Operating hours per day", "operatingHoursPerDay"],
+  ["triageCapacity", "People on intake", "triageCapacity"],
+  ["resolutionCapacity", "People on resolution", "resolutionCapacity"],
+  ["triageMeanMinutes", "Typical intake minutes", "triageMeanMinutes"],
+  ["resolutionMeanMinutes", "Typical resolution minutes", "resolutionMeanMinutes"],
+  ["triageToResolutionProbability", "Share needing specialist (0–1)", "triageToResolutionProbability"],
+  ["slaMinutes", "SLA target (minutes)", "slaMinutes"],
+];
+
+export const ADVANCED_MANUAL_FIELDS = [
+  ["expectedVolume", "expectedVolume"],
+  ["observationDays", "observationDays"],
+  ["operatingHoursPerDay", "operatingHoursPerDay"],
+  ["triageCapacity", "triageCapacity"],
+  ["resolutionCapacity", "resolutionCapacity"],
+  ["triageMeanMinutes", "triageMeanMinutes"],
+  ["resolutionMeanMinutes", "resolutionMeanMinutes"],
+  ["triageToResolutionProbability", "triageToResolutionProbability"],
+  ["slaMinutes", "slaMinutes"],
 ];
 
 export const COLORS = {
@@ -537,6 +576,207 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
     },
     randomSeed: 20260327,
   };
+}
+
+export function defaultPreferences() {
+  return {
+    version: "1.0",
+    objective: null,
+    decisionPriority: "balanced",
+    experienceLevel: "guided",
+    preferredMetrics: [],
+    constraints: {},
+    onboardingCompleted: false,
+    dismissedSuggestions: false,
+  };
+}
+
+export function defaultDecisionRecord() {
+  return {
+    objective: null,
+    baselineFingerprint: null,
+    experimentId: null,
+    economicEvaluationId: null,
+    selectedAlternativeId: null,
+    decisionState: "no_decision_yet",
+    userRationale: "",
+    acknowledgedLimitations: [],
+  };
+}
+
+export function suggestedTransformPatch(objective, hybridOk) {
+  if (objective === "improve_service_performance" || objective === "optimize_staffing") {
+    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: false, includeHybrid: false };
+  }
+  if (objective === "evaluate_ai_investment") {
+    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: true, includeHybrid: hybridOk === true };
+  }
+  if (objective === "reduce_operating_expenditure") {
+    return { includeCapacity: false, includeAssisted: true, includeHybrid: hybridOk === true };
+  }
+  if (objective === "prepare_for_demand") {
+    return { includeCapacity: true, extraTriageCapacity: 1, extraResolutionCapacity: 1, includeAssisted: false, includeHybrid: false };
+  }
+  return null;
+}
+
+export function suggestionCopy(objective, hybridOk, baselineKnown = false) {
+  if (objective === "improve_service_performance") {
+    return "Suggested catalog: extra intake and resolution staff versus current. You can edit or dismiss this.";
+  }
+  if (objective === "optimize_staffing") {
+    return "Suggested catalog: extra triage versus extra resolution versus both. You can edit or dismiss this.";
+  }
+  if (objective === "evaluate_ai_investment") {
+    if (baselineKnown && !hybridOk) {
+      return "Suggested catalog: human expansion and AI-assisted processing. Hybrid is unavailable on this baseline because there is no existing auto-complete route. Selecting this objective does not recommend AI.";
+    }
+    return "Suggested catalog: human expansion, AI-assisted processing, and hybrid automation if the constructed baseline has an existing completion route. Selecting this objective does not recommend AI.";
+  }
+  if (objective === "reduce_operating_expenditure") {
+    return "Suggested catalog: current versus the cheapest compatible AI-capable alternative. Cash results still need investment evaluation.";
+  }
+  if (objective === "prepare_for_demand") {
+    return "Demand is an assumption on My Operation. Compatible experiment: extra staff if demand rises. Changing this suggestion does not alter observed evidence.";
+  }
+  return "No catalog suggestion until you pick a comparison.";
+}
+
+export const METRIC_ORDER = {
+  improve_service_performance: ["averageCycleTime", "waiting", "utilization", "completedItems", "completionRate", "terminallyFailedItems", "slaAttainment"],
+  optimize_staffing: ["waiting", "averageCycleTime", "utilization", "completedItems", "completionRate", "terminallyFailedItems", "slaAttainment"],
+  evaluate_ai_investment: ["averageCycleTime", "paired", "completedItems", "utilization", "completionRate", "terminallyFailedItems", "slaAttainment"],
+  reduce_operating_expenditure: ["completedItems", "averageCycleTime", "utilization", "waiting", "completionRate", "terminallyFailedItems", "slaAttainment"],
+  prepare_for_demand: ["completedItems", "averageCycleTime", "waiting", "completionRate", "utilization", "terminallyFailedItems", "slaAttainment"],
+  custom: ["averageCycleTime", "completionRate", "completedItems", "terminallyFailedItems", "slaAttainment", "waiting", "utilization"],
+};
+
+export function pairedImprovementCopy(alternative) {
+  const n = alternative?.validPairedRunCount;
+  const p = alternative?.probabilityOfImprovement;
+  if (!Number.isFinite(n) || n < 1 || !Number.isFinite(p)) return "unavailable";
+  const improved = Number.isFinite(alternative.improvedCount) ? alternative.improvedCount : Math.round(p * n);
+  return `Improved in ${improved} of ${n} runs`;
+}
+
+export function comparisonIsInconclusive(alternative) {
+  const interval = alternative?.pairedCycleTime;
+  const crosses =
+    interval &&
+    Number.isFinite(interval.lower) &&
+    Number.isFinite(interval.upper) &&
+    interval.lower <= 0 &&
+    interval.upper >= 0;
+  const frequency = alternative?.probabilityOfImprovement;
+  const mixed = frequency != null && frequency > 0.2 && frequency < 0.8;
+  return Boolean(crosses || mixed);
+}
+
+export function spaceReadiness({ phase, calibration, experiment, economics }) {
+  const operation = phase === "ready" ? "ready" : phase === "loading-project" ? "blocked" : "failed";
+  const lab = !calibration?.evidence?.constructedModel ? "blocked" : "ready";
+  const intelligence =
+    experiment?.status === "failed" || experiment?.status === "timeout"
+      ? "failed"
+      : experiment?.status === "stale"
+        ? "stale"
+        : experiment?.status === "completed" || experiment?.status === "partial"
+          ? "complete"
+          : "blocked";
+  const investment =
+    economics?.status === "failed"
+      ? "failed"
+      : economics?.status === "stale"
+        ? "stale"
+        : economics?.status === "completed"
+          ? "complete"
+          : experiment?.status === "completed" || experiment?.status === "partial"
+            ? "ready"
+            : "blocked";
+  const decision =
+    intelligence === "blocked" ? "blocked" : intelligence === "stale" || investment === "stale" ? "stale" : "ready";
+  return { operation, lab, intelligence, investment, decision };
+}
+
+export function spaceBlocker(id, readiness) {
+  if (readiness[id] !== "blocked") return null;
+  if (id === "operation") return "Project access is required before this workspace can load.";
+  if (id === "lab") return "Construct a baseline in My Operation first. Clicking here does not construct one.";
+  if (id === "intelligence") return "Run a transformation experiment first. This space does not invent results.";
+  if (id === "investment") return "Run an operational experiment first. Financial numbers are not combined from a different configuration.";
+  if (id === "decision") return "Operational evidence is required before a decision record can be attached.";
+  return null;
+}
+
+export function originChipLabel(origin) {
+  if (origin === "observed" || origin === "empirical") return "Observed";
+  if (origin === "estimated" || origin === "calibrated") return "Estimated";
+  if (origin === "approved_assumption" || origin === "user_approved_assumption" || origin === "analyst") return "Assumed";
+  if (origin === "user_defined" || origin === "user_defined_exploratory") return "User-defined";
+  if (origin === "synthetic" || origin === "synthetic_demonstration" || origin === "fixture") return "Synthetic";
+  if (!origin) return "Unknown";
+  return origin.replaceAll("_", " ");
+}
+
+export function sourceSemantics(mode) {
+  if (mode === "jira") return "Authorized Jira snapshot. Exploratory unless independent holdout validation passes. Status residence is not processing time. Assignees are not FTE.";
+  if (mode === "csv") return "CSV event log, same Core model family. Completeness follows the template. Upload is not historical validation.";
+  if (mode === "manual") return "User-defined exploratory model. Not observed history.";
+  return "Server-controlled synthetic fixture. Not this user's operation.";
+}
+
+export function evidenceKindLabel({ sourceMode, calibration, importState }) {
+  if (sourceMode === "synthetic" || importState?.mode === "synthetic-demo") return "Synthetic fixture";
+  if (sourceMode === "manual") return "User-defined exploratory model";
+  if (calibration?.evidence?.readinessStatus === "validated_for_defined_scope") return "Observed data (holdout passed for a defined scope)";
+  if (sourceMode === "jira" || sourceMode === "csv") return "Observed source, exploratory model";
+  return "Unclassified";
+}
+
+export function strongestOperationalAlternative(evidence) {
+  const valid = (evidence?.alternatives ?? []).filter((item) => item.status === "valid");
+  if (!valid.length) return { id: null, label: "none", inconclusive: true };
+  const ranked = [...valid].sort((a, b) => {
+    const left = a.systemMetrics?.averageCycleTime?.mean ?? Infinity;
+    const right = b.systemMetrics?.averageCycleTime?.mean ?? Infinity;
+    return left - right;
+  });
+  const best = ranked[0];
+  return {
+    id: best.alternativeId,
+    label: best.interventionName ?? best.alternativeId,
+    inconclusive: comparisonIsInconclusive(best),
+  };
+}
+
+export function financiallyAttractiveAlternative(economics) {
+  const rows = (economics?.evidence?.strategies ?? []).filter((item) => item.strategyId !== "baseline" && Number.isFinite(item.netBenefit));
+  if (!rows.length) return { id: null, label: "none", withheld: true };
+  const ranked = [...rows].sort((a, b) => b.netBenefit - a.netBenefit);
+  const best = ranked[0];
+  return { id: best.strategyId, label: best.strategyId, withheld: economics.evidence?.economicUncertainty === "roi_withheld", netBenefit: best.netBenefit };
+}
+
+export function decisionIsStale(record, calibration, experiment, economics) {
+  if (!record?.experimentId && !record?.baselineFingerprint) return false;
+  const baseline = calibration?.evidence?.modelFingerprint ?? null;
+  const experimentId = experiment?.evidence?.experimentId ?? experiment?.evidence?.experimentIdentity ?? null;
+  const economicId = economics?.evidence?.evaluationId ?? economics?.evidence?.economicEvaluationId ?? null;
+  if (record.baselineFingerprint && baseline && record.baselineFingerprint !== baseline) return true;
+  if (record.experimentId && experimentId && record.experimentId !== experimentId) return true;
+  if (record.economicEvaluationId && economicId && record.economicEvaluationId !== economicId) return true;
+  return false;
+}
+
+export function economicsBoundToExperiment(experiment, economics) {
+  const ops = experiment?.evidence?.experimentIdentity ?? experiment?.evidence?.experimentId;
+  const bound = economics?.evidence?.operationalExperimentIdentity;
+  if (!ops || !bound) return true;
+  return ops === bound;
+}
+
+export function applyCongestedResearchVolume() {
+  return { itemCount: 80, runCount: 8 };
 }
 
 export function baselineStatusLabel(evidence) {
