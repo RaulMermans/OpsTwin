@@ -29,7 +29,9 @@ Fallback: `checkpoint/px0-start` = `5a7ef4e` (CG-8). Production Custom UI is PX-
 
 **Verify:** existing Forge UI tests + `pnpm verify:atlassian-isolation`. One live Jira click-through (owner). No public prototype deploy.
 
-## PX-2 — Decision intelligence & release
+## PX-2 — Decision intelligence & release (implemented locally; live deploy owner-gated)
+
+Surface: Jira Custom UI. Integrity helpers in `labState.js`. No engine change.
 
 | Workstream | Files | Class | Acceptance |
 |---|---|---|---|

@@ -1,5 +1,13 @@
 # OpsTwin Scratchpad
 
+## PX-2 — 2026-12-07
+
+- Branch `feat/px2-decision-intelligence-release` from master `f9b3a33`. Checkpoints: `checkpoint/px1-complete` (PX-1), `checkpoint/px0-start` (CG-8). Not pushed. No Forge/Vercel deploy.
+- Integrity: financial attractiveness ≠ rank; decision stale fail-closed; outdated baseline cannot execute; source-specific My Operation; Decision Workspace A–G; JSON export without tokens.
+- `pnpm verify:forge`: 115 tests + Custom UI production build. `pnpm verify` exit 0 this session.
+- Live Jira journeys, participants, Forge production, Sharing link, Devpost: NOT RUN / owner-gated.
+- Do not treat PX-2 as competition-submitted.
+
 ## PX-1 — 2026-12-07
 
 - Branch `feat/px0-human-centered-product-experience` (local). Not pushed. No Forge production, no prototype publish.

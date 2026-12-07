@@ -47,7 +47,7 @@ export function ResultsPanel({ evidence, transform, objective }) {
     return <p>Run a transformation experiment to populate this workspace.</p>;
   }
   const insights = operationalInsights(evidence);
-  const finding = principalFinding(evidence, insights);
+  const finding = principalFinding(evidence, insights, objective);
   const order = METRIC_ORDER[objective] ?? METRIC_ORDER.custom;
   const systemKeys = order.filter((key) => SYSTEM_ROWS[key]);
   const cycleValues = [

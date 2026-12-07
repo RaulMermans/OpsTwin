@@ -25,15 +25,17 @@ OpsTwin is a digital twin-style environment for simulating business operations a
 - Every behavior change requires an executable verification path.
 - Do not build UI ahead of validated engine capabilities.
 
-Durable product-experience principles (PX-0; production UI still the CG-8 lab until PX-1 is authorized):
+Durable product-experience principles (PX-0–PX-2; hosted Jira UI remains last owner-authorized Forge revision until PX-2 is deployed):
 
 - Complexity must remain accessible through progressive disclosure.
 - Personalization must not bias analytical outcomes.
-- The user owns data, assumptions, and decisions.
+- The user owns data, assumptions, experiments, and decisions.
 - Observed evidence must remain distinct from experimental assumptions.
 - Every material conclusion must be traceable.
 - Uncertainty must remain visible.
 - Guided and Advanced modes share the same analytical state.
+- The current operation is a valid alternative; an operational improvement is not necessarily a good investment.
+- Decisions require current supporting evidence.
 - The application supports human decisions rather than making them autonomously.
 
 See `docs/sprints/SPRINT_04_SCENARIO_COMPARISON.md`, `docs/SCENARIO_COMPARISON_SPEC.md`, and `docs/METRIC_DEFINITIONS.md` for Core simulation semantics.

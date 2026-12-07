@@ -27,6 +27,9 @@ Preserve CG-8: `afterSourceModeChange` discards snapshot, mapping, approvals, ex
 5. Guided/Advanced never resets analytical state.
 6. User decision never mutates evidence.
 7. Incomplete ≠ stale ≠ failed ≠ success.
+8. Missing required evidence identities are unverifiable (fail closed).
+9. A draft configuration is not an executed baseline; outdated baselines cannot run experiments.
+10. Ranked net benefit is not financial attractiveness.
 
 ## PX-1 file ownership (no engine)
 

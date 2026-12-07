@@ -32,6 +32,8 @@ Numerical computation, statistical evidence, model validity, provenance, securit
 
 Selecting AI Investment does **not** recommend AI.
 
+PX-2 also maps objective to financial-field emphasis and suggested OFAT sensitivity parameter. Those are presentation/catalog defaults applied only when the user applies a suggestion (or reads emphasis labels). They must not change executed numbers by themselves.
+
 ## Behavior matrix (catalog only)
 
 Every suggestion maps to existing `selectedAlternatives()` / scenario builders. No batch sweeps beyond current OFAT sensitivity.
