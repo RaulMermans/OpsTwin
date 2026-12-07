@@ -1,36 +1,46 @@
 # Reviewer installation (Codegeist 2026)
 
-Judges need a Forge **installation link**. Creating it requires a **production** Forge deploy and Distribution = Sharing in the developer console. Those steps are **owner-gated** and are not completed in this repository change.
-
 Official: [Distribute your apps](https://developer.atlassian.com/platform/forge/distribute-your-apps/#start-sharing-your-app).
 
-## What the reviewer should not need
+## Identities (2026-12-07)
 
-No CLI, no Python, no API keys, no HMAC, no local Vercel.
+| Item | Value |
+|---|---|
+| Canonical SHA | `33d8cb5391420279b4a5021a58121ecd9a124132` |
+| App | `ari:cloud:ecosystem::app/73670daa-a329-4491-8a96-89bf239b203b` |
+| Remote | https://ops-twin.vercel.app (production deploy `dpl_BmvJ14bDoW2DFLD3iurBtj9zNouc`) |
+| Forge development | 3.16.0 · install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815` |
+| Forge production | 2.0.0 · install `edb5513d-7bcd-4130-a790-c2356b2f0b4c` on `opstwin-dev.atlassian.net` |
+| Scopes | `read:jira-work`, `read:servicedesk-request` |
+| Public install link | **Owner must copy from Distribution** (CLI cannot enable Sharing) |
 
-## Once the install link exists
+Distribution console (owner, signed in):  
+https://developer.atlassian.com/console/myapps/73670daa-a329-4491-8a96-89bf239b203b/manage/distribution
 
-1. Site admin opens the link and installs on Jira / JSM.
-2. Open a Jira Service Management project → Apps / project page **OpsTwin for Jira**.
-3. **Explore a demonstration** → construct the hybrid-capable synthetic baseline (accept lab assumptions if prompted).
-4. Transformation Lab → include human, AI-assisted, and hybrid → run (20×5 is enough).
-5. Results: read cycle time, stage wait, utilization. Exploratory banners stay visible.
-6. Investment Decision: leave illustrative costs; run evaluation. **ROI may be withheld.** That is correct. Negative net benefit is not labeled financially attractive.
-7. Decision: record your own choice. OpsTwin does not preselect the operational or financial leader.
-8. Optional: paste the CSV template on My Operation after switching source. Previous Jira evidence must not remain selected.
+1. Distribution → Edit → **Sharing** (not Marketplace).
+2. Select Jira. Save.
+3. Copy the installation link into Devpost and replace this line.
 
-## Permissions requested
+Judges should not need CLI, Python, API keys, HMAC, or local Vercel.
 
-Read-only: `read:jira-work`, `read:servicedesk-request`. No write scopes. Descriptions, comments, and attachments are not sent to the simulation remote.
+## After install
 
-## Known honest limits
+1. Open a Jira Service Management project → **OpsTwin for Jira**.
+2. Choose a source. Synthetic demonstration is optional. Failed imports are not replaced with the fixture.
+3. CSV: choose a file (or the fixtures above), map columns, read quality, confirm minimization, then construct.
+4. Transformation Lab → human + AI-assisted (+ hybrid if the baseline has a completion route) → 20×5 is enough.
+5. Intelligence, then Investment. ROI may be withheld. Negative net benefit is not labeled attractive.
+6. Decision: record your own choice. OpsTwin does not choose.
 
+Owner lab (not the public link):  
+https://opstwin-dev.atlassian.net/jira/servicedesk/projects/OPS/queues/apps/73670daa-a329-4491-8a96-89bf239b203b/4b3fdf0a-e3f3-4589-a7ce-97b7098982db
+
+## Honest limits
+
+- Live iframe journeys A–J were not completed by the agent; Custom UI is not in the host a11y tree.
 - Historical forecasting is not established.
 - Project authorization ≠ issue-level visibility.
-- Multi-tenant isolation is not live-proven (no second independent site in this sprint).
-- Hybrid automation needs a triage completion route; golden-style routing omits it.
+- Second independent site was not installed.
 - Excel is out of scope.
 
-## Standalone product (not a substitute for Forge judging)
-
-https://ops-twin.vercel.app — Core Scenario Lab. The competition entry is the **Forge app**.
+Standalone Core demo: https://ops-twin.vercel.app — not the judging surface.

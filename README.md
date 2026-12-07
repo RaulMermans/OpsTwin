@@ -6,7 +6,7 @@
 
 **An operational decision lab for comparing service-workflow changes with simulation, uncertainty, and evidence.**
 
-Atlassian integration: **OpsTwin for Jira** (Forge) — [Codegeist 2026 track](docs/codegeist/sprints/CG-08.md) · [research findings](research/codegeist/findings.md)
+Atlassian integration: **OpsTwin for Jira** (Forge) — [reviewer install](docs/codegeist/REVIEWER.md) · [supported data](docs/codegeist/DATA_SOURCES.md) · [Codegeist 2026](docs/codegeist/sprints/CG-08.md) · [research](research/codegeist/findings.md)
 
 [![CI](https://github.com/RaulMermans/OpsTwin/actions/workflows/ci.yml/badge.svg)](https://github.com/RaulMermans/OpsTwin/actions/workflows/ci.yml)
 ![Status](https://img.shields.io/badge/status-V1%20deployed-2f6f4f)

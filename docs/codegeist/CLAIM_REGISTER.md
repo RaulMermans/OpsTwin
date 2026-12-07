@@ -41,9 +41,13 @@
 | CG-8 proven real-world ROI | Explicitly unsupported | ROI withheld without valid period basis; illustrative costs only |
 | CG-8 historical forecasting accuracy | Explicitly unsupported | Holdout failed / not applicable on exploratory models |
 | CG-8 enterprise multi-tenant readiness | Unverified | Second site not installed |
-| CG-8 Codegeist submission | Unverified | Package drafted; Devpost not submitted |
+| CG-8 Codegeist submission | Package ready; Devpost not submitted | `docs/codegeist/SUBMISSION.md` |
 | CG-8 demo video | Unverified | Script only |
-| CG-8 Forge production / sharing link | Unverified | Owner-gated |
+| CG-8 Forge production / sharing link | Production 2.0.0 installed; Sharing link owner console | `edb5513d-7bcd-4130-a790-c2356b2f0b4c` |
 | PX-2.1 CSV file import + minimization | Source + unit tests; live hosted picker not run | `csv-import.js`, resolver strip, fixtures `px21-fast/slow`; emails excluded locally |
 | PX-2.1 Excel workbook import | Deferred | No UI control; PX-3 |
-| PX-2.1 live BYOD journeys in OPS | Not claimed | Owner-gated Forge upgrade |
+| PX-2.1 live BYOD journeys in OPS | Not claimed | Custom UI iframe not agent-clickable |
+| PX-2.1 canonical SHA | `33d8cb5` | Merge of PR #23 |
+| PX-2.1 Forge production | 2.0.0 installed | `edb5513d-7bcd-4130-a790-c2356b2f0b4c` on opstwin-dev |
+| PX-2.1 Vercel production | `dpl_BmvJ14bDoW2DFLD3iurBtj9zNouc` | SHA `33d8cb5` aliased to ops-twin.vercel.app |
+| PX-2.1 Sharing install link | Owner console | CLI cannot set Distribution = Sharing |

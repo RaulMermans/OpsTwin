@@ -20,7 +20,7 @@ Official limit: **under 5 minutes**. Judges need not watch beyond 5:00. Public Y
 ## Screen-recording checklist
 
 - Signed in on `opstwin-dev.atlassian.net`, project OPS.
-- Use the **installed** Forge development app unless production sharing is live.
+- Prefer the **production** install on OPS (Forge 2.0.0). Development 3.16.0 remains a fallback.
 - Browser zoom so tables remain readable; hide bookmarks.
 - Do not show secrets, HMAC, FIT headers, or personal customer fields (ingest is already minimized).
 - If the Jira lab omits hybrid, say so on camera and switch to the verified manual 800/80×8 run.

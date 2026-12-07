@@ -1,6 +1,6 @@
 # PX-2.1 completion report
 
-Owner-gated: no push, merge, Forge deploy, Marketplace, or Devpost from this sprint.
+Canonical SHA `33d8cb5`. Marketplace and Devpost remain unsubmitted.
 
 ## Starting and final Git state
 
@@ -81,7 +81,7 @@ Hosted Jira screenshots: **NOT RUN**. Participants: **NOT RUN**. Forge developme
 2. Deploy matching backend if the CSV column filter must be live before Forge (resolver already strips; API strip is defense in depth).
 3. Authorize Forge development deploy and OPS upgrade; record installed revision.
 4. Execute live journeys A–H (I skipped: Excel deferred).
-5. Production, Sharing, reviewer link, Devpost: still explicit authorization.
+5. Owner: Distribution = Sharing, copy install link, record YouTube, paste Devpost. Marketplace not filed.
 
 ## Rollback
 
@@ -109,8 +109,8 @@ Hosted Jira screenshots: **NOT RUN**. Participants: **NOT RUN**. Forge developme
 | request_lifecycle_status | PASS (local tests) |
 | live_acceptance_status | NOT RUN |
 | user_validation_status | NOT RUN |
-| release_traceability_status | PARTIAL PASS (checkpoint + branch; undeployed) |
-| forge_production_status | NOT RUN |
-| reviewer_access_status | NOT RUN |
-| competition_readiness_status | NOT RUN |
+| release_traceability_status | PASS (`33d8cb5`) |
+| forge_production_status | PASS (2.0.0 installed on OPS) |
+| reviewer_access_status | PARTIAL PASS (no Sharing link until owner console) |
+| competition_readiness_status | PARTIAL PASS (package ready; Devpost/YouTube not submitted) |
 | overall_status | PARTIAL PASS |

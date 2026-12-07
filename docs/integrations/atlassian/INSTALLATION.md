@@ -35,7 +35,9 @@ Verified 2026-11-26 after owner login and OpsTwin Developer Space:
 - Install: `opstwin-dev.atlassian.net` / Jira / development, installation `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815`
 - Queue page: `/jira/servicedesk/projects/OPS/queues/apps/73670daa-a329-4491-8a96-89bf239b203b/4b3fdf0a-e3f3-4589-a7ce-97b7098982db`
 
-Payment method was **not** added. Marketplace and production app environment were **not** installed.
+Payment method was **not** added. Marketplace listing was **not** filed.
+
+Production (2026-12-07): Forge **2.0.0** installed on `opstwin-dev.atlassian.net` as `edb5513d-7bcd-4130-a790-c2356b2f0b4c`. Sharing install link is created in the developer console, not the CLI.
 
 ## CG-2 operational import
 

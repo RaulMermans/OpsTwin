@@ -1,4 +1,4 @@
-# Devpost submission draft — owner review, not submitted
+# Devpost submission draft — ready to paste, not submitted
 
 Competition: [Codegeist 2026](https://codegeist2026.devpost.com/). Deadline **22 December 2026, 12:00 pm PT**.
 
@@ -25,7 +25,11 @@ https://opstwin-dev.atlassian.net/jira/servicedesk/projects/OPS/queues/apps/7367
 
 **Demo video URL:** _pending owner recording_ (`docs/codegeist/DEMO_SCRIPT.md`)
 
-**Installation link:** _pending Forge production + Sharing_
+**Canonical SHA:** `33d8cb5391420279b4a5021a58121ecd9a124132`
+
+**Forge production:** 2.0.0 on `opstwin-dev.atlassian.net` (install `edb5513d-7bcd-4130-a790-c2356b2f0b4c`)
+
+**Installation link:** _owner copies from_ https://developer.atlassian.com/console/myapps/73670daa-a329-4491-8a96-89bf239b203b/manage/distribution _after setting Distribution = Sharing_
 
 ## Built with
 
@@ -94,7 +98,7 @@ Read-only scopes. No comments/descriptions/attachments on the remote. HMAC signi
 
 ## Future
 
-Holdout-validated calibration on genuine history, second-site isolation tests, Forge production sharing for reviewers. Not in this freeze: Excel, new topologies, Rovo agents.
+Holdout-validated calibration on genuine history; second-site isolation. Not in this freeze: Excel, new topologies, Rovo agents, Marketplace, Devpost click.
 
 ## Installation
 
