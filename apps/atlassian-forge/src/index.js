@@ -6,6 +6,7 @@ import { ingestOperationalData } from "./jira/ingest.js";
 import { describeJiraPath } from "./jira/route.js";
 import { generateSynthetic } from "./operational/synthetic.js";
 import { minimizeSnapshot } from "./operational/minimize.js";
+import { minimizeCsvText } from "./csv-import.js";
 import { validateEconomicEvidence, validateTransformEvidence } from "./remote/evidence.js";
 
 const Resolver = typeof ResolverModule === "function" ? ResolverModule : ResolverModule.default;
@@ -602,9 +603,17 @@ resolver.define("constructBaseline", async (request) => {
     body.calibration = payload.calibration;
   } else if (sourceMode === "csv") {
     if (typeof payload.csvText !== "string" || !payload.csvText.trim()) {
-      return { status: "failed", classification: "invalid_request", message: "Paste or upload a CSV event log." };
+      return { status: "failed", classification: "invalid_request", message: "Confirm a mapped CSV event log before construction." };
     }
-    body.csvText = payload.csvText;
+    try {
+      body.csvText = minimizeCsvText(payload.csvText);
+    } catch (error) {
+      return {
+        status: "failed",
+        classification: "invalid_request",
+        message: error instanceof Error ? error.message : "CSV could not be minimized.",
+      };
+    }
     body.calibration = payload.calibration;
   } else {
     return { status: "failed", classification: "invalid_request", message: "Unsupported baseline source." };

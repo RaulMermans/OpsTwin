@@ -1,0 +1,10 @@
+ticket_id,activity,event_time,email,comment
+PX21-FAST-1,created,2026-04-01T08:00:00.000Z,alice@example.com,do-not-transmit
+PX21-FAST-1,triage_started,2026-04-01T08:01:00.000Z,alice@example.com,do-not-transmit
+PX21-FAST-1,resolved,2026-04-01T08:08:00.000Z,alice@example.com,do-not-transmit
+PX21-FAST-2,created,2026-04-01T09:00:00.000Z,bob@example.com,do-not-transmit
+PX21-FAST-2,triage_started,2026-04-01T09:02:00.000Z,bob@example.com,do-not-transmit
+PX21-FAST-2,resolved,2026-04-01T09:09:00.000Z,bob@example.com,do-not-transmit
+PX21-FAST-3,created,2026-04-01T10:00:00.000Z,carol@example.com,do-not-transmit
+PX21-FAST-3,triage_started,2026-04-01T10:01:00.000Z,carol@example.com,do-not-transmit
+PX21-FAST-3,resolved,2026-04-01T10:07:00.000Z,carol@example.com,do-not-transmit

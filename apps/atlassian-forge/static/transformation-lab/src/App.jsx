@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { invoke, view } from "@forge/bridge";
 import { DecisionPanel, DecisionWorkspace } from "./decision.jsx";
 import { ResultsPanel } from "./results.jsx";
+import { CsvImportPanel } from "./csvPanel.jsx";
 import {
   INTERVENTIONS,
   OBJECTIVES,
@@ -24,7 +25,6 @@ import {
   canExecuteAgainstBaseline,
   economicIdentityOf,
   reconstructionFailureStatus,
-  CSV_TEMPLATE,
   calibrationPayload,
   comparisonPayload,
   defaultAssumptions,
@@ -47,6 +47,7 @@ import {
   proposedArrivalMeanMinutes,
   economicsPayload,
   hybridSupported,
+  invalidateRequest,
   metricById,
   formatMetric,
   selectedAlternatives,
@@ -164,6 +165,7 @@ export function App() {
   const [sourceMode, setSourceMode] = useState("synthetic");
   const [manualSpec, setManualSpec] = useState(defaultManualSpec());
   const [csvText, setCsvText] = useState("");
+  const [csvDraft, setCsvDraft] = useState(null);
   const [jiraStaffing, setJiraStaffing] = useState({
     triageCapacity: 2,
     resolutionCapacity: 3,
@@ -289,6 +291,7 @@ export function App() {
       if (result?.kind === "untrusted_project" || result?.kind === "missing_context") {
         setPhase("project-denied");
         setImportState({ status: "failed", ...afterFailedImport(previous), message: result.message, mode: "live" });
+        applyDraftInvalidation("Jira reimport failed. The previous snapshot is not current.");
       } else if (result?.status === "completed" || result?.status === "partial") {
         setImportState({
           status: result.status,
@@ -313,6 +316,7 @@ export function App() {
           message: result?.message ?? "Import failed.",
           mode: "live",
         });
+        applyDraftInvalidation("Jira reimport failed. The previous snapshot is not current. Reconstruct after a successful import.");
       }
     } catch (caught) {
       if (epoch !== sourceEpoch.current) return;
@@ -322,6 +326,7 @@ export function App() {
         message: caught instanceof Error ? caught.message : "Import failed.",
         mode: "live",
       });
+      applyDraftInvalidation("Jira reimport failed. The previous snapshot is not current. Reconstruct after a successful import.");
     } finally {
       importing.current = false;
     }
@@ -379,16 +384,17 @@ export function App() {
     setAssumptions(next.assumptions);
     setJiraStaffing(next.jiraStaffing);
     setDecision((current) => afterSourceChangeDecision(current));
+    setCsvText("");
+    setCsvDraft(null);
   }
 
   function applyDraftInvalidation(message) {
     sourceEpoch.current += 1;
     const note = message ?? "Draft parameters changed. Reconstruct the model before running experiments.";
     setCalibration((current) => afterBaselineDraftChange(current, { evidence: null }, { evidence: null }, note).calibration);
-    setExperiment((current) =>
-      current?.evidence ? { status: "stale", evidence: current.evidence, message: note, requestId: null } : current,
-    );
-    setEconomics((current) => (current?.evidence ? { ...current, status: "stale", message: note, requestId: null } : current));
+    setExperiment((current) => invalidateRequest(current, note));
+    setEconomics((current) => invalidateRequest(current, note));
+    setSensitivity((current) => invalidateRequest(current, note));
   }
 
   function goTo(id) {
@@ -566,6 +572,14 @@ export function App() {
       }));
       return;
     }
+    if (!csvDraft?.confirmed || !csvText) {
+      setCalibration((current) => ({
+        ...current,
+        status: "failed",
+        message: "Confirm the minimized CSV before validation or construction. The original spreadsheet is not sent.",
+      }));
+      return;
+    }
     const epoch = sourceEpoch.current;
     calibrating.current = true;
     setCalibration((current) => ({ ...current, status: "running", message: null, sourceMode: "csv" }));
@@ -612,11 +626,8 @@ export function App() {
         ? { status: "stale", evidence: previous.evidence, message: "Results are stale because the configuration changed.", requestId: null }
         : previous,
     );
-    setEconomics((previous) =>
-      previous.evidence
-        ? { ...previous, status: "stale", message: "Economic results are stale because operational inputs changed.", requestId: null }
-        : previous,
-    );
+    setEconomics((previous) => invalidateRequest(previous, "Economic results are stale because operational inputs changed."));
+    setSensitivity((previous) => invalidateRequest(previous, "Sensitivity results are stale because operational inputs changed."));
   }
 
   function updateAssumptions(patch) {
@@ -713,12 +724,13 @@ export function App() {
       return;
     }
     const requestId = newRequestId();
+    const epoch = sourceEpoch.current;
     experimenting.current = true;
     setSensitivity({ status: "running", evidence: null, message: null, requestId });
     try {
       const result = await invoke("runTransformationExperiment", sensitivityPayload(calibration, transform, requestId));
       setSensitivity((current) => {
-        if (current.requestId !== requestId) return current;
+        if (current.requestId !== requestId || epoch !== sourceEpoch.current) return current;
         if (result?.status === "ok" && result.evidence) {
           return { status: "completed", evidence: result.evidence, message: null, requestId };
         }
@@ -726,7 +738,7 @@ export function App() {
       });
     } catch (caught) {
       setSensitivity((current) =>
-        current.requestId !== requestId
+        current.requestId !== requestId || epoch !== sourceEpoch.current
           ? current
           : { status: "failed", evidence: null, message: caught instanceof Error ? caught.message : "Sensitivity run failed.", requestId },
       );
@@ -819,13 +831,14 @@ export function App() {
 
   return (
     <main className={`lab ${guided ? "guided" : "advanced"}`}>
-      <p className="eyebrow">Development integration — Codegeist 2026 · CG-8 · PX-2</p>
+      <p className="eyebrow">Development integration — Codegeist 2026 · CG-8 · PX-2.1</p>
       <h1>OpsTwin for Jira</h1>
       <h2>Simulate before you automate</h2>
       <p>
-        You own the data, the assumptions, and the decision. Compare human capacity, AI-assisted processing, and hybrid
-        automation against one constructed baseline. User-defined models are exploratory unless independent historical
-        validation is shown. The congested 80×8 research run is an optional demonstration, not the default for this project.
+        Your operation. Your data. Your assumptions. Your experiments. Your decision. Compare human capacity, AI-assisted
+        processing, and hybrid automation against one constructed baseline. User-defined models are exploratory unless
+        independent historical validation is shown. Synthetic demonstration is optional and is not substituted when your
+        data fails validation.
       </p>
       <div className="toolbar">
         <button
@@ -1075,44 +1088,27 @@ export function App() {
           {sourceMode === "jira" || sourceMode === "csv" ? (
           <p className="banner">
             CSV and Jira imports stay minimized: no descriptions, comments, attachments, or personal names are sent to the simulation remote.
+            CSV files are parsed in the browser; only confirmed mapped columns are transmitted.
           </p>
           ) : null}
           {sourceMode === "csv" ? (
-            <>
-          <label className="stack">
-            CSV event log
-            <textarea
-              rows="6"
-              value={csvText}
-              onChange={(event) => {
-                setCsvText(event.target.value);
-                applyDraftInvalidation("CSV content changed. Reconstruct the model before using previous results.");
+            <CsvImportPanel
+              draft={csvDraft}
+              consented={csvDraft?.confirmed ? csvDraft : null}
+              busy={calibration.status === "running"}
+              onDraftChange={setCsvDraft}
+              onConsent={(next) => {
+                setCsvDraft(next);
+                setCsvText(next.canonical.csvText);
               }}
-              placeholder="Paste the supported CSV template"
+              onInvalidate={applyDraftInvalidation}
+              onClear={() => {
+                setCsvDraft(null);
+                setCsvText("");
+                applyDraftInvalidation("CSV import cleared. Previous CSV evidence is not current.");
+              }}
+              onValidate={() => runCsvBaseline(false)}
             />
-          </label>
-          <button
-            className="secondary"
-            type="button"
-            onClick={() => {
-              const blob = new Blob([CSV_TEMPLATE], { type: "text/csv" });
-              const url = URL.createObjectURL(blob);
-              const link = document.createElement("a");
-              link.href = url;
-              link.download = "opstwin-event-log-template.csv";
-              link.click();
-              URL.revokeObjectURL(url);
-            }}
-          >
-            Download CSV template
-          </button>
-          <button className="secondary" type="button" onClick={() => navigator.clipboard?.writeText(CSV_TEMPLATE)}>
-            Copy CSV template
-          </button>
-          <button className="secondary" type="button" onClick={() => runCsvBaseline(false)} disabled={calibration.status === "running"}>
-            Validate CSV
-          </button>
-            </>
           ) : null}
           {sourceMode === "synthetic" ? (
           <button className="secondary" type="button" onClick={runSyntheticDemo} disabled={importState.status === "running"}>
@@ -1136,6 +1132,34 @@ export function App() {
               ) : null}
               {snapshot.completenessStatus === "empty" ? <p>Valid empty dataset: the query succeeded and observed no cases.</p> : null}
               {importState.status === "partial" ? <p className="status" role="status">Partial import. Extraction was truncated. This is not a complete dataset.</p> : null}
+              {sourceMode === "jira" ? (
+                <dl>
+                  <dt>Import status</dt>
+                  <dd>
+                    {importState.status}
+                    {importState.stage ? ` (${importState.stage})` : ""}
+                  </dd>
+                  <dt>Last successful import this session</dt>
+                  <dd>
+                    {importState.status === "completed" || importState.status === "partial"
+                      ? `${snapshot.importCompletedAt ?? snapshot.importTimestamp ?? "recorded"} · ${snapshot.cases.length} cases retrieved`
+                      : "none in this session"}
+                  </dd>
+                  <dt>Record limit</dt>
+                  <dd>{snapshot.importConfiguration?.recordLimit ?? 40} eligible issues in the observation window, newest first. Truncation is not a full-month census.</dd>
+                  <dt>Window represented</dt>
+                  <dd>
+                    {snapshot.extraction?.complete
+                      ? "Extraction completed for the authorized query."
+                      : `Incomplete (${snapshot.extraction?.truncatedReason ?? "truncated"}). Do not treat this sample as exhaustive demand.`}
+                  </dd>
+                  <dt>Enrichment</dt>
+                  <dd>
+                    changelog {snapshot.extraction?.changelogCompleteness ?? "unknown"}; worklog{" "}
+                    {snapshot.extraction?.worklogCompleteness ?? "unknown"}; SLA {snapshot.extraction?.slaCompleteness ?? "unknown"}
+                  </dd>
+                </dl>
+              ) : null}
               <h3>Descriptive evidence</h3>
               <dl>
                 <dt>Cases observed</dt>

@@ -348,6 +348,42 @@ details {
   margin-top: 16px;
 }
 
+.dropzone {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  padding: 16px;
+  margin: 8px 0 12px;
+  background: var(--surface-sunken);
+}
+
+.dropzone.dragging {
+  border-color: var(--brand);
+}
+
+.table-scroll {
+  overflow: auto;
+  max-height: 240px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.table-scroll table {
+  border-collapse: collapse;
+  font-size: 12px;
+  width: 100%;
+}
+
+.table-scroll th,
+.table-scroll td {
+  border-bottom: 1px solid var(--border);
+  padding: 4px 6px;
+  text-align: left;
+  white-space: nowrap;
+}
+
 @media (max-width: 720px) {
   dl { grid-template-columns: 1fr; }
   .pipeline { grid-template-columns: 1fr 1fr; }

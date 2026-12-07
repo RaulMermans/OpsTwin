@@ -31,10 +31,10 @@ export const OBJECTIVES = [
 ];
 
 export const SOURCE_CARDS = [
-  ["jira", "Connect Jira data", "Authorized snapshot from this project. Exploratory unless holdout validation passes."],
-  ["manual", "Describe the operation", "You supply demand and staffing. Not observed history."],
-  ["csv", "Upload a CSV event log", "Template activities and timestamps. Upload is not historical validation."],
-  ["synthetic", "Synthetic demonstration", "Server fixture. Not this project's history."],
+  ["jira", "Connect your Jira project", "Read-only records from this authenticated project. Descriptions, comments, and attachments are not retrieved. Limit 40 cases. Observed source; exploratory model unless holdout passes."],
+  ["csv", "Upload operational data", "CSV event log, selected locally. Map columns, then confirm what leaves the browser. Max 400 rows / 128 KiB. Exploratory unless holdout passes."],
+  ["manual", "Build your operation manually", "Enter volume, period, staffing, handling times, routing, and SLA. User-defined exploratory. No upload required."],
+  ["synthetic", "Explore a synthetic demonstration", "Server fixture for learning the lab. Not your operation. Failed user imports are not replaced with this fixture."],
 ];
 
 export const GUIDED_MANUAL_FIELDS = [
@@ -277,19 +277,27 @@ export function draftsEqual(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
-export function afterBaselineDraftChange(calibration, experiment, economics, message) {
+export function invalidateRequest(state, note) {
+  if (!state) return { status: "ready", evidence: null, message: note ?? null, requestId: null };
+  if (state.evidence) {
+    return { status: "stale", evidence: state.evidence, message: note, requestId: null };
+  }
+  if (state.status === "running" || state.requestId) {
+    return { status: "ready", evidence: null, message: note, requestId: null };
+  }
+  return { ...state, requestId: null, message: note ?? state.message };
+}
+
+export function afterBaselineDraftChange(calibration, experiment, economics, message, sensitivity) {
   const note = message ?? "Draft parameters changed. Reconstruct the model before running experiments.";
   return {
     calibration:
       calibration?.evidence?.constructedModel
         ? { ...calibration, status: "outdated", message: note }
         : calibration,
-    experiment: experiment?.evidence
-      ? { status: "stale", evidence: experiment.evidence, message: note, requestId: null }
-      : experiment,
-    economics: economics?.evidence
-      ? { ...economics, status: "stale", message: note, requestId: null }
-      : economics,
+    experiment: invalidateRequest(experiment, note),
+    economics: invalidateRequest(economics, note),
+    sensitivity: invalidateRequest(sensitivity, note),
   };
 }
 
@@ -345,6 +353,12 @@ export function economicsPayload(calibration, transform, experiment, assumptions
 }
 
 export function afterFinancialChange(previous) {
+  if (previous?.status === "running" || (!previous?.evidence && previous?.requestId)) {
+    return invalidateRequest(
+      previous,
+      "Economic evaluation was cancelled because financial assumptions changed. Operational evidence was kept.",
+    );
+  }
   if (!previous?.evidence) return previous;
   return {
     ...previous,
@@ -781,10 +795,16 @@ export function originChipLabel(origin) {
 }
 
 export function sourceSemantics(mode) {
-  if (mode === "jira") return "Authorized Jira snapshot. Exploratory unless independent holdout validation passes. Status residence is not processing time. Assignees are not FTE.";
-  if (mode === "csv") return "CSV event log, same Core model family. Completeness follows the template. Upload is not historical validation.";
-  if (mode === "manual") return "User-defined exploratory model. Not observed history.";
-  return "Server-controlled synthetic fixture. Not this user's operation.";
+  if (mode === "jira") {
+    return "Authorized Jira snapshot from the current project context. Exploratory unless independent holdout validation passes. Status residence is not processing time. Assignees are not FTE. Connection is not a constructed model.";
+  }
+  if (mode === "csv") {
+    return "CSV event log only (multiple lifecycle events per case). Case-level summaries and aggregate spreadsheets are not converted into histories. UTC timestamps. Supported activities only. Upload is not historical validation.";
+  }
+  if (mode === "manual") {
+    return "User-defined exploratory model. You declare demand, capacity, handling times, routing, and SLA. This is not observed history.";
+  }
+  return "Server-controlled synthetic fixture. Not this user's operation. It is not substituted when another source fails validation.";
 }
 
 export function evidenceKindLabel({ sourceMode, calibration, importState }) {

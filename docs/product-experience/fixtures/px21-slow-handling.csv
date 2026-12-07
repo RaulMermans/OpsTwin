@@ -1,0 +1,9 @@
+Issue ID,Activity,Fecha,Tiempo trabajado,customer_email
+PX21-SLOW-1,Created,2026-04-01T08:00:00.000Z,,keep@example.com
+PX21-SLOW-1,triage_started,2026-04-01T08:30:00.000Z,40,keep@example.com
+PX21-SLOW-1,resolution_started,2026-04-01T09:30:00.000Z,90,keep@example.com
+PX21-SLOW-1,Resolved,2026-04-01T12:00:00.000Z,,keep@example.com
+PX21-SLOW-2,Created,2026-04-01T13:00:00.000Z,,keep@example.com
+PX21-SLOW-2,triage_started,2026-04-01T13:40:00.000Z,45,keep@example.com
+PX21-SLOW-2,resolution_started,2026-04-01T15:00:00.000Z,120,keep@example.com
+PX21-SLOW-2,Resolved,2026-04-02T08:00:00.000Z,,keep@example.com
