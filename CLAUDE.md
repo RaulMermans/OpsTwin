@@ -25,6 +25,17 @@ OpsTwin is a digital twin-style environment for simulating business operations a
 - Every behavior change requires an executable verification path.
 - Do not build UI ahead of validated engine capabilities.
 
+Durable product-experience principles (PX-0; production UI still the CG-8 lab until PX-1 is authorized):
+
+- Complexity must remain accessible through progressive disclosure.
+- Personalization must not bias analytical outcomes.
+- The user owns data, assumptions, and decisions.
+- Observed evidence must remain distinct from experimental assumptions.
+- Every material conclusion must be traceable.
+- Uncertainty must remain visible.
+- Guided and Advanced modes share the same analytical state.
+- The application supports human decisions rather than making them autonomously.
+
 See `docs/sprints/SPRINT_04_SCENARIO_COMPARISON.md`, `docs/SCENARIO_COMPARISON_SPEC.md`, and `docs/METRIC_DEFINITIONS.md` for Core simulation semantics.
 
 Jira Transformation Lab multi-scenario runs use `cg5.v1` alternatives on the existing comparison coordinator. Hybrid automation requires an existing triage completion route (`cg5-hybrid-support`); golden routing does not grow topology. User-defined baselines (manual, minimized Jira, CSV) use the same Core model family and must be labeled exploratory unless holdout validation passes. Status residence is not processing time. CG-7 economic evaluation distinguishes fixed-workload from recurring-period demand scaling; ROI and payback are withheld without a valid period basis. Operational evidence for finance must be server-signed; the browser is not a trusted numerical authority.

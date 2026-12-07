@@ -1,5 +1,13 @@
 # OpsTwin Scratchpad
 
+## PX-0 — 2026-12-07
+
+- Branch `feat/px0-human-centered-product-experience` from checkpoint `checkpoint/px0-start` (`5a7ef4e` CG-8). Not pushed. Production apps not rewritten.
+- Docs: `docs/product-experience/`. Prototype: `prototypes/px-0/index.html` (recorded 80×8 only).
+- Live audit: standalone default comparison inconclusive (48% / CI crosses 0) with mixed “reduced on average” copy. Jira Overview still labeled CG-7; default source synthetic. Custom UI not in host a11y tree.
+- Owner review before PX-1. Actual user validation NOT RUN.
+- Deadline unchanged: 22 Dec 2026 12:00 PT.
+
 ## Codegeist CG-8 — 2026-12-03
 
 - Feature freeze. Source-switch UI: `afterSourceModeChange` discards snapshot, mapping, approvals, experiment, economics; in-flight import/construct ignored via `sourceEpoch`. Tiny metrics use scientific notation. Not Forge-deployed.

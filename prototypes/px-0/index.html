@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpsTwin PX-0 prototype — recorded evidence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #d6d3d1;
+      --paper: #f5f1ea;
+      --card: #fffcf7;
+      --brand: #1d4e4f;
+      --warn: #9a3412;
+      --fail: #9f1239;
+      --info: #4c1d95;
+      --focus: #0f766e;
+      --font: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+      --serif: "Source Serif 4", Georgia, serif;
+      --max: 1080px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); }
+    button, select, input { font: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--focus); outline-offset: 2px;
+    }
+    .shell { max-width: var(--max); margin: 0 auto; padding: 20px 24px 64px; }
+    .shell.jira { max-width: 960px; padding: 16px 20px 48px; }
+    .banner { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--warn); margin: 0 0 8px; }
+    header h1 { font-family: var(--serif); font-size: 32px; font-weight: 600; margin: 0 0 4px; }
+    header p { margin: 0 0 16px; color: var(--muted); max-width: 42rem; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .toolbar button, .toolbar label { background: var(--card); border: 1px solid var(--line); padding: 6px 10px; border-radius: 2px; cursor: pointer; }
+    .toolbar button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
+    nav.spaces { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+    nav.spaces button { background: transparent; border: 0; padding: 10px 12px; color: var(--muted); cursor: pointer; }
+    nav.spaces button[aria-current="page"] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--brand); }
+    nav.spaces small { display: block; font-size: 10px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+    h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 8px; }
+    h3 { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 24px 0 8px; }
+    p, li, label, td, th { font-size: 14px; line-height: 1.5; }
+    .lede { font-size: 16px; max-width: 40rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .choice, .panel { background: var(--card); border: 1px solid var(--line); padding: 14px; text-align: left; cursor: pointer; }
+    .choice[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 3px 0 0 var(--brand); }
+    .choice strong, .panel strong { display: block; margin-bottom: 4px; }
+    .chip { display: inline-block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--line); padding: 2px 6px; margin-right: 6px; }
+    .chip.assumed { border-color: var(--info); color: var(--info); }
+    .chip.unknown { border-color: var(--fail); color: var(--fail); }
+    .chip.user { border-color: var(--brand); color: var(--brand); }
+    .process { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 16px 0; }
+    .process .stage { flex: 1; min-width: 140px; background: var(--card); border: 1px solid var(--line); padding: 12px; }
+    .process .arrow { align-self: center; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; background: var(--card); }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 500; }
+    .finding { background: var(--ink); color: var(--card); padding: 20px; margin: 12px 0 20px; }
+    .finding p { margin: 8px 0 0; color: #e7e5e4; }
+    .muted { color: var(--muted); }
+    .stack { display: grid; gap: 8px; max-width: 420px; }
+    input, select { padding: 6px 8px; border: 1px solid var(--line); background: var(--card); }
+    .primary { background: var(--brand); color: white; border: 0; padding: 8px 14px; cursor: pointer; }
+    .secondary { background: transparent; border: 1px solid var(--line); padding: 8px 14px; cursor: pointer; }
+    .note { border-left: 3px solid var(--warn); padding: 8px 12px; background: #fff7ed; font-size: 13px; }
+    .ok { border-left: 3px solid var(--brand); padding: 8px 12px; background: #f0fdfa; font-size: 13px; }
+    .hidden { display: none; }
+    .adv { display: none; }
+    body.advanced .adv { display: revert; }
+    body.advanced .gdd { display: none; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    footer { margin-top: 40px; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <p class="banner">PX-0 prototype · recorded evidence · not production · does not resimulate</p>
+    <header>
+      <h1>OpsTwin</h1>
+      <p>Simulate before you automate. You own the data, the assumptions, and the decision.</p>
+    </header>
+    <div class="toolbar">
+      <button type="button" id="mode-guided" aria-pressed="true">Guided</button>
+      <button type="button" id="mode-advanced" aria-pressed="false">Advanced</button>
+      <button type="button" id="layout-desktop" aria-pressed="true">Desktop width</button>
+      <button type="button" id="layout-jira" aria-pressed="false">Jira iframe width</button>
+    </div>
+    <nav class="spaces" aria-label="Workspace">
+      <button type="button" data-space="objective" aria-current="page">Start<small>ready</small></button>
+      <button type="button" data-space="source">Source<small id="src-ready">needed</small></button>
+      <button type="button" data-space="operation">My Operation<small>model</small></button>
+      <button type="button" data-space="assumptions">Assumptions<small>review</small></button>
+      <button type="button" data-space="lab">Lab<small>catalog</small></button>
+      <button type="button" data-space="intel">Intelligence<small>recorded</small></button>
+      <button type="button" data-space="invest">Investment<small>illustrative</small></button>
+      <button type="button" data-space="decide">Decision<small>yours</small></button>
+    </nav>
+
+    <section id="space-objective">
+      <h2>What do you need to decide?</h2>
+      <p class="lede">This choice orders explanations and suggested experiments. It does not change simulation math or hide an unfavorable result.</p>
+      <div class="grid" id="objectives">
+        <button class="choice" data-obj="improve_service_performance" aria-pressed="false"><strong>Improve service</strong>Waiting time and cycle time</button>
+        <button class="choice" data-obj="optimize_staffing" aria-pressed="false"><strong>Optimize staffing</strong>Where an extra person would matter</button>
+        <button class="choice" data-obj="evaluate_ai_investment" aria-pressed="true"><strong>Evaluate an AI investment</strong>Compare hiring, assistance, and hybrid</button>
+        <button class="choice" data-obj="reduce_operating_expenditure" aria-pressed="false"><strong>Reduce expenditure</strong>Cash under declared costs</button>
+        <button class="choice" data-obj="prepare_for_demand" aria-pressed="false"><strong>Prepare for demand</strong>Same capacity, more requests</button>
+        <button class="choice" data-obj="custom" aria-pressed="false"><strong>Custom question</strong>You choose the comparison</button>
+      </div>
+      <p class="muted" id="obj-copy">Suggested catalog: human expansion, AI-assisted triage, hybrid auto-complete (if routing allows).</p>
+      <div class="actions"><button class="primary" type="button" data-go="source">Continue to data source</button></div>
+    </section>
+
+    <section id="space-source" hidden>
+      <h2>Which operation is this?</h2>
+      <p class="lede">Each source has different evidence. A demonstration is never shown as your history.</p>
+      <div class="grid" id="sources">
+        <button class="choice" data-src="jira" aria-pressed="false"><strong>Jira / JSM</strong>Authorized metadata only. Exploratory unless validation passes.</button>
+        <button class="choice" data-src="manual" aria-pressed="true"><strong>Describe the operation</strong>You supply demand and staffing. Not observed history.</button>
+        <button class="choice" data-src="csv" aria-pressed="false"><strong>CSV event log</strong>Template activities and timestamps.</button>
+        <button class="choice" data-src="synthetic" aria-pressed="false"><strong>Synthetic demonstration</strong>Server fixture. Not your data.</button>
+      </div>
+      <p class="note" id="src-note">Manual model — user-defined exploratory. Holdout validation is not claimed.</p>
+      <div class="actions"><button class="primary" type="button" data-go="operation">Open My Operation</button></div>
+    </section>
+
+    <section id="space-operation" hidden>
+      <h2>My Operation</h2>
+      <p class="lede gdd">A congested support queue: requests wait for specialist resolution, not for intake.</p>
+      <p class="lede adv">cg5-compatible two-stage topology. Routing p=0.9 leaves a triage completion path (hybrid compatible).</p>
+      <div class="process" aria-label="Supported process">
+        <div class="stage"><strong>Incoming</strong><span class="gdd">800 requests / 30 days</span><span class="adv">Poisson arrivals from declared volume</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="stage"><strong>Triage</strong><span class="gdd">1 person · ~12 min</span><span class="adv">capacity 1 · mean 12 min</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="stage"><strong>Resolution</strong><span class="gdd">90% of requests · 1 person · ~40 min</span><span class="adv">p=0.9 · capacity 1 · mean 40 min</span></div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="stage"><strong>Done</strong><span class="gdd">SLA 240 min (target, not a forecast)</span></div>
+      </div>
+      <p class="ok">Model readiness: exploratory constructed model. Historical validation: not claimed. Fingerprint prefix <code>07f6095ebf9acbd8</code>.</p>
+      <div class="stack gdd">
+        <label>Requests in the period <input value="800" readonly /></label>
+        <label>Period length (days) <input value="30" readonly /></label>
+        <label>People on intake <input value="1" readonly /></label>
+        <label>People on resolution <input value="1" readonly /></label>
+      </div>
+      <p class="muted">Fields are read-only in this prototype so a typed change cannot be mistaken for a new simulation.</p>
+      <div class="actions"><button class="primary" type="button" data-go="assumptions">Review assumptions</button></div>
+    </section>
+
+    <section id="space-assumptions" hidden>
+      <h2>Assumptions you can own</h2>
+      <p class="lede">Mapping review is not approval. Missing evidence is not a silent default.</p>
+      <table>
+        <thead><tr><th>Guided name</th><th>Value</th><th>Origin</th><th>Advanced id</th></tr></thead>
+        <tbody>
+          <tr><td>Requests in period</td><td>800 / 30d</td><td><span class="chip user">User-defined</span></td><td class="adv">expectedVolume</td></tr>
+          <tr><td>Intake staff</td><td>1</td><td><span class="chip assumed">Approved assumption</span></td><td class="adv">resource.triage-team.capacity</td></tr>
+          <tr><td>Resolution staff</td><td>1</td><td><span class="chip assumed">Approved assumption</span></td><td class="adv">resource.resolution-team.capacity</td></tr>
+          <tr><td>Typical intake time</td><td>12 min</td><td><span class="chip assumed">Approved assumption</span></td><td class="adv">triage.processing_time.mean</td></tr>
+          <tr><td>Typical resolution time</td><td>40 min</td><td><span class="chip assumed">Approved assumption</span></td><td class="adv">resolution.processing_time.mean</td></tr>
+          <tr><td>Share needing specialist</td><td>90%</td><td><span class="chip assumed">Approved assumption</span></td><td class="adv">routing.triage_to_resolution</td></tr>
+          <tr><td>Status residence as processing</td><td>not used</td><td><span class="chip">Product rule</span></td><td class="adv">treatWorklogsAsProcessing=false</td></tr>
+          <tr><td>Jira-observed processing</td><td>—</td><td><span class="chip unknown">Unknown</span></td><td class="adv">no identifiable MLE</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Editing an assumption in production invalidates dependent experiments. This prototype will not invent a new run.</p>
+      <div class="actions"><button class="primary" type="button" data-go="lab">Design alternatives</button></div>
+    </section>
+
+    <section id="space-lab" hidden>
+      <h2>Transformation Lab</h2>
+      <p class="lede" id="lab-suggest">For an AI investment question, compare extra people, AI on intake, and hybrid completion. You choose what runs.</p>
+      <table>
+        <thead><tr><th>Alternative</th><th>What changes</th><th>What does not</th><th>Mechanism</th></tr></thead>
+        <tbody>
+          <tr><td>Human expansion</td><td>+1 intake, +1 resolution</td><td>Demand, routing, processing means</td><td>Capacity at both stages</td></tr>
+          <tr><td>AI-assisted</td><td>50% coverage on triage, 40% faster, 0.25 min review</td><td>Headcount</td><td>Shorter intake task</td></tr>
+          <tr><td>Hybrid 25%</td><td>25% auto-complete at triage</td><td>Resolution staff</td><td>Removes some work before the queue</td></tr>
+        </tbody>
+      </table>
+      <p class="muted adv">Execution recorded: 80 items × 8 paired runs, seed 20261127, integrity passed. Coverage 100% hybrid is not in the catalog.</p>
+      <div class="actions"><button class="primary" type="button" data-go="intel">See recorded operational results</button></div>
+    </section>
+
+    <section id="space-intel" hidden>
+      <h2>Operational intelligence</h2>
+      <div class="finding">
+        <h3 style="color:#a8a29e;margin-top:0">Level 1 — principal finding</h3>
+        <p style="font-family:var(--serif);font-size:22px;color:#fff;margin:0">Additional human capacity produced the strongest modeled reduction in cycle time under these assumptions. AI-assisted intake is not a stable ranking versus baseline at this workload: improvement frequency 0.625 with a wide interval.</p>
+      </div>
+      <h3>Level 2 — comparison (minutes)</h3>
+      <table>
+        <thead><tr><th>Strategy</th><th>Mean cycle</th><th>95% CI</th><th>P(improve)</th><th>Classification</th></tr></thead>
+        <tbody>
+          <tr><td>Human-only baseline</td><td>733.929</td><td>580.4–887.5</td><td>—</td><td>Reference</td></tr>
+          <tr><td>Human expansion</td><td>138.353</td><td>95.5–181.2</td><td>1.00</td><td>Supported improvement</td></tr>
+          <tr><td>AI-assisted triage</td><td>640.909</td><td>495.4–786.4</td><td>0.625</td><td>Inconclusive vs baseline</td></tr>
+          <tr><td>Hybrid 25%</td><td>302.317</td><td>258.4–346.3</td><td>1.00</td><td>Supported improvement</td></tr>
+        </tbody>
+      </table>
+      <h3>Level 3 — why (stage evidence)</h3>
+      <p>Resolution waiting dominates cycle time (~732 min in this class of model). Intake utilization stays low (~0.32). Speeding intake feeds a saturated resolution stage.</p>
+      <h3>Level 4 — uncertainty</h3>
+      <p>Overlapping intervals mean “AI better than baseline” is not established. Small experiments (20×2) previously ranked AI worse; this 80×8 package does not treat that ranking as stable.</p>
+      <p class="muted adv">Level 5: research/codegeist/findings.md · SHA 90028b3 · exploratory · exponential processing · two-stage topology only.</p>
+      <div class="actions"><button class="primary" type="button" data-go="invest">Financial consequences</button></div>
+    </section>
+
+    <section id="space-invest" hidden>
+      <h2>Investment Decision</h2>
+      <p class="lede">Operational improvement is not cash. Released hours are not payroll unless you declare a realization mechanism.</p>
+      <p><span class="chip">Evaluation basis</span> Fixed workload — ROI and payback withheld. Zeros are not shown as ROI.</p>
+      <table>
+        <thead><tr><th>Concept</th><th>Human expansion</th><th>AI-assisted / hybrid</th></tr></thead>
+        <tbody>
+          <tr><td>Implementation (illustrative)</td><td>0</td><td>12,000 EUR</td></tr>
+          <tr><td>AI subscription / month</td><td>0</td><td>800 EUR</td></tr>
+          <tr><td>Staff cost / FTE-month</td><td>6,500 EUR</td><td>6,500 EUR</td></tr>
+          <tr><td>Realization</td><td>none</td><td>none</td></tr>
+          <tr><td>ROI / payback</td><td>withheld</td><td>withheld</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Break-even Explorer (financial-only, ops reused): AI subscription 0–5,000 → no break-even in range. Implementation sweep for AI-assisted crossed zero near EUR 51 — a “do not buy on cash grounds” result under these inputs, not a recommendation.</p>
+      <div class="actions"><button class="primary" type="button" data-go="decide">Decide</button></div>
+    </section>
+
+    <section id="space-decide" hidden>
+      <h2>Decision Workspace</h2>
+      <p class="lede">OpsTwin will not pick for you and will not change Jira workflows.</p>
+      <div class="grid">
+        <div class="panel" style="cursor:default"><strong>Strongest modeled operational alternative</strong>Human expansion (supported cycle-time reduction)</div>
+        <div class="panel" style="cursor:default"><strong>Financially attractive under declared assumptions</strong>None in range — ROI withheld; no subscription break-even</div>
+        <div class="panel" style="cursor:default"><strong>Your selection</strong><span id="user-pick">Under review</span></div>
+      </div>
+      <h3>Your call</h3>
+      <div class="actions">
+        <button class="secondary" type="button" data-dec="human-expansion">Select extra staff</button>
+        <button class="secondary" type="button" data-dec="hybrid">Select hybrid</button>
+        <button class="secondary" type="button" data-dec="ai-assisted">Select AI-assisted</button>
+        <button class="secondary" type="button" data-dec="no_intervention_justified">No intervention justified</button>
+        <button class="secondary" type="button" data-dec="investigate_further">Investigate further</button>
+        <button class="secondary" type="button" data-dec="no_decision_yet">No decision yet</button>
+      </div>
+      <label class="stack" style="margin-top:16px">Optional rationale
+        <textarea id="rationale" rows="3" placeholder="Why this choice, given uncertainty and cost."></textarea>
+      </label>
+      <p class="muted">Decision becomes stale if the baseline fingerprint or experiment id changes. Nothing here is sent to Jira.</p>
+    </section>
+
+    <footer>
+      Recorded package: 800 requests / 30 days, 1+1 staff, 12/40 min, p=0.9, 80×8, seed 20261127.
+      Not a forecast. Not historical validation. Prototype for PX-0 owner review.
+    </footer>
+  </div>
+  <script>
+    const spaces = ["objective","source","operation","assumptions","lab","intel","invest","decide"];
+    const objCopy = {
+      improve_service_performance: "Suggested catalog: extra resolution staff, then extra intake, then both.",
+      optimize_staffing: "Suggested catalog: extra intake vs extra resolution vs both — target the waiting stage.",
+      evaluate_ai_investment: "Suggested catalog: human expansion, AI-assisted triage, hybrid auto-complete (if routing allows).",
+      reduce_operating_expenditure: "Suggested catalog: current vs cheapest compatible alternative. Costs stay yours.",
+      prepare_for_demand: "Suggested catalog: same staff under a declared higher demand. No silent annualization.",
+      custom: "No suggestion until you pick alternatives. Numbers stay the recorded package in this prototype."
+    };
+    const srcNote = {
+      jira: "Jira — authorized metadata. Status residence is not processing time. Exploratory unless validation passes.",
+      manual: "Manual model — user-defined exploratory. Holdout validation is not claimed.",
+      csv: "CSV — event log template. Upload is not historical validation.",
+      synthetic: "Synthetic demonstration — server fixture. This is not your operation."
+    };
+    function show(id) {
+      spaces.forEach((s) => {
+        document.getElementById("space-" + s).hidden = s !== id;
+      });
+      document.querySelectorAll("nav.spaces button").forEach((b) => {
+        if (b.dataset.space === id) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+    }
+    document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => show(b.dataset.go)));
+    document.querySelectorAll("nav.spaces button").forEach((b) => b.addEventListener("click", () => show(b.dataset.space)));
+    document.getElementById("objectives").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-obj]");
+      if (!btn) return;
+      document.querySelectorAll("[data-obj]").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+      document.getElementById("obj-copy").textContent = objCopy[btn.dataset.obj];
+      document.getElementById("lab-suggest").textContent = objCopy[btn.dataset.obj];
+    });
+    document.getElementById("sources").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-src]");
+      if (!btn) return;
+      document.querySelectorAll("[data-src]").forEach((x) => x.setAttribute("aria-pressed", String(x === btn)));
+      document.getElementById("src-note").textContent = srcNote[btn.dataset.src];
+      document.getElementById("src-ready").textContent = "set";
+    });
+    document.getElementById("mode-guided").addEventListener("click", () => {
+      document.body.classList.remove("advanced");
+      document.getElementById("mode-guided").setAttribute("aria-pressed", "true");
+      document.getElementById("mode-advanced").setAttribute("aria-pressed", "false");
+    });
+    document.getElementById("mode-advanced").addEventListener("click", () => {
+      document.body.classList.add("advanced");
+      document.getElementById("mode-guided").setAttribute("aria-pressed", "false");
+      document.getElementById("mode-advanced").setAttribute("aria-pressed", "true");
+    });
+    document.getElementById("layout-jira").addEventListener("click", () => {
+      document.getElementById("shell").classList.add("jira");
+      document.getElementById("layout-jira").setAttribute("aria-pressed", "true");
+      document.getElementById("layout-desktop").setAttribute("aria-pressed", "false");
+    });
+    document.getElementById("layout-desktop").addEventListener("click", () => {
+      document.getElementById("shell").classList.remove("jira");
+      document.getElementById("layout-jira").setAttribute("aria-pressed", "false");
+      document.getElementById("layout-desktop").setAttribute("aria-pressed", "true");
+    });
+    const labels = {
+      "human-expansion": "You selected extra staff. Operational evidence still shows hiring strongest; cash still unattractive in range.",
+      hybrid: "You selected hybrid. Supported cycle improvement; financially still no break-even in the tested subscription range.",
+      "ai-assisted": "You selected AI-assisted. Operational ranking versus baseline is inconclusive in the 80×8 package.",
+      no_intervention_justified: "You selected no intervention. OpsTwin does not override that.",
+      investigate_further: "Further investigation. Dependent results stay recorded; nothing is executed in Jira.",
+      no_decision_yet: "No decision yet."
+    };
+    document.querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => {
+      document.getElementById("user-pick").textContent = labels[b.dataset.dec];
+    }));
+  </script>
+</body>
+</html>
