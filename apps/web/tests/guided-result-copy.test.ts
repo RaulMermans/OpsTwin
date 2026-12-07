@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { directionAwareComparisonCopy, intervalInterpretationCopy, interpretReturnedInterval } from "../lib/scenario-lab/guided-result-copy";
+import { directionAwareComparisonCopy, intervalInterpretationCopy, interpretReturnedInterval, leaderComparisonCopy } from "../lib/scenario-lab/guided-result-copy";
 import { formatMetricDelta, formatPercentagePointChange, guidedMetricLabel } from "../lib/scenario-lab/metrics";
 
 describe("Guided result wording helpers", () => {
@@ -28,5 +28,8 @@ describe("Guided result wording helpers", () => {
   it("uses returned metric direction instead of assuming that higher is better", () => {
     expect(directionAwareComparisonCopy("Faster triage", "Average time to resolve a ticket", "minimize")).toBe("Faster triage reduced average time to resolve a ticket more on average.");
     expect(directionAwareComparisonCopy("Faster triage", "Tickets resolved within the target time", "maximize")).toBe("Faster triage increased tickets resolved within the target time more on average.");
+    expect(leaderComparisonCopy("Faster triage", "Average time to resolve a ticket", "minimize", "inconclusive")).toBe(
+      "Faster triage had the better observed average for average time to resolve a ticket in this experiment, but the evidence is inconclusive.",
+    );
   });
 });

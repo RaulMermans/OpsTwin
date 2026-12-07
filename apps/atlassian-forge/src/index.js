@@ -115,8 +115,8 @@ resolver.define("getLabIdentity", (request) => {
   const projectKey = projectKeyFromContext(request.context);
   return {
     product: "OpsTwin for Jira",
-    surface: "AI Transformation Lab",
-    sprint: "CG-7.1",
+    surface: "Transformation Lab",
+    sprint: "CG-8 · PX-1",
     status: "Development integration",
     projectKey,
     accountIdPresent: Boolean(request.context?.accountId),

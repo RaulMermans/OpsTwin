@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceModeChange, activeSnapshot, calibrationPayload, comparisonPayload, defaultConfig, defaultTransform, economicsPayload, formatMetric, hybridSupported, originForSource, proposedArrivalMeanMinutes, selectedAlternatives, sourceLinkedCalibrationPayload, transformPayload } from "../../static/transformation-lab/src/labState.js";
+import { afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceModeChange, activeSnapshot, calibrationPayload, comparisonIsInconclusive, comparisonPayload, defaultConfig, defaultPreferences, defaultTransform, economicsBoundToExperiment, economicsPayload, formatMetric, hybridSupported, originForSource, pairedImprovementCopy, proposedArrivalMeanMinutes, selectedAlternatives, sourceLinkedCalibrationPayload, spaceReadiness, suggestedTransformPatch, transformPayload } from "../../static/transformation-lab/src/labState.js";
 
 test("configuration changes invalidate displayed evidence", () => {
   const stale = afterConfigChange({
@@ -157,6 +157,8 @@ test("custom UI exposes product-max execution volume", () => {
   assert.match(app, /\[2, 5, 8\]/);
   assert.match(app, /afterSourceModeChange/);
   assert.match(app, /sourceEpoch/);
+  assert.match(app, /My Operation/);
+  assert.match(app, /view.theme/);
 });
 
 test("source changes discard incompatible operational evidence and keep financial preferences", () => {
@@ -203,6 +205,40 @@ test("CSV construct payload does not inherit a Jira fingerprint default", () => 
     true,
   );
   assert.equal(payload.snapshotFingerprint, "c".repeat(64));
+});
+
+test("paired improvement copy uses run counts instead of a probability slogan", () => {
+  assert.equal(pairedImprovementCopy({ validPairedRunCount: 8, probabilityOfImprovement: 0.625 }), "Improved in 5 of 8 runs");
+  assert.equal(comparisonIsInconclusive({ pairedCycleTime: { lower: -1, upper: 2 }, probabilityOfImprovement: 0.5 }), true);
+  assert.equal(comparisonIsInconclusive({ pairedCycleTime: { lower: -4, upper: -1 }, probabilityOfImprovement: 1 }), false);
+});
+
+test("objective suggestions never force hybrid when the baseline cannot support it", () => {
+  const patch = suggestedTransformPatch("evaluate_ai_investment", false);
+  assert.equal(patch.includeAssisted, true);
+  assert.equal(patch.includeHybrid, false);
+  assert.equal(defaultPreferences().objective, null);
+});
+
+test("space readiness explains blockers without requiring a constructed model", () => {
+  const readiness = spaceReadiness({
+    phase: "ready",
+    calibration: { evidence: null },
+    experiment: { status: "ready" },
+    economics: { status: "ready" },
+  });
+  assert.equal(readiness.lab, "blocked");
+  assert.equal(readiness.intelligence, "blocked");
+});
+
+test("economics from another experiment identity are not treated as bound", () => {
+  assert.equal(
+    economicsBoundToExperiment(
+      { evidence: { experimentIdentity: "a" } },
+      { evidence: { operationalExperimentIdentity: "b" } },
+    ),
+    false,
+  );
 });
 
 test("hybrid is omitted when the baseline has no completion route", () => {

@@ -1,6 +1,6 @@
 import type { ComparisonResult } from "../../lib/api/simulation";
 import { buildComparativeInterpretation, type ComparativeInterpretation } from "../../lib/scenario-lab/comparative-interpretation";
-import { directionAwareComparisonCopy, intervalInterpretationCopy, interpretReturnedInterval } from "../../lib/scenario-lab/guided-result-copy";
+import { intervalInterpretationCopy, interpretReturnedInterval, leaderComparisonCopy } from "../../lib/scenario-lab/guided-result-copy";
 import { formatMetricDelta, guidedMetricLabel, type MetricKey } from "../../lib/scenario-lab/metrics";
 import { asRecord, asRecords, confidence, pairedMetric } from "../../lib/scenario-lab/result-adapter";
 
@@ -38,7 +38,7 @@ function InterpretationStatement({ interpretation, direction }: { interpretation
     return <p className="comparative-interpretation">Among the tested scenarios, {interpretation.scenarioNames.join(" and ")} had the same observed average result for {metricPhrase} in this experiment. The displayed order uses the returned comparison order. {note}</p>;
   }
 
-  return <p className="comparative-interpretation"><strong>{directionAwareComparisonCopy(interpretation.scenarioName, label, direction)}</strong> {intervalInterpretationCopy(interpretation.intervalKind)} {note}</p>;
+  return <p className="comparative-interpretation"><strong>{leaderComparisonCopy(interpretation.scenarioName, label, direction, interpretation.intervalKind)}</strong> {intervalInterpretationCopy(interpretation.intervalKind)} {note}</p>;
 }
 
 export function GuidedResultSummary({ result, onNavigate }: Props) {

@@ -90,7 +90,7 @@ state_integrity_design_status         PASS
 px1_implementation_readiness_status   PASS
 px2_implementation_readiness_status   PASS
 release_protection_status             PASS
-owner_design_approval_status          NOT RUN
+owner_design_approval_status          PASS (PX-1 refinements 2026-12-07)
 overall_status                        PARTIAL PASS
 ```
 

@@ -1,3 +1,5 @@
+import { comparisonIsInconclusive, pairedImprovementCopy } from "./labState.js";
+
 const LABELS = {
   "human-expansion": "human capacity expansion",
   "ai-assisted": "AI-assisted processing",
@@ -28,22 +30,13 @@ export function operationalInsights(evidence) {
     const name = LABELS[alternative.alternativeId] ?? alternative.interventionName;
     const cycle = mean(alternative.systemMetrics?.averageCycleTime);
     const cycleChange = relativeChange(cycleBase, cycle);
-    const frequency = alternative.probabilityOfImprovement;
     const interval = alternative.pairedCycleTime;
-    const uncertain =
-      interval &&
-      Number.isFinite(interval.lower) &&
-      Number.isFinite(interval.upper) &&
-      interval.lower <= 0 &&
-      interval.upper >= 0;
-    if (uncertain || (frequency != null && frequency > 0.2 && frequency < 0.8)) {
+    if (comparisonIsInconclusive(alternative)) {
       insights.push({
         category: "uncertain-improvement",
-        text: `${name}: cycle-time change is uncertain under the selected replications (improvement frequency ${
-          frequency == null ? "unavailable" : frequency.toFixed(2)
-        }; paired difference CI ${
+        text: `${name}: ${pairedImprovementCopy(alternative)}. Paired cycle-time interval ${
           interval ? `${interval.lower.toFixed(2)} to ${interval.upper.toFixed(2)} minutes` : "unavailable"
-        }).`,
+        }. This comparison is inconclusive and is not a recommendation.`,
       });
     } else if (cycleChange != null && Math.abs(cycleChange) >= 0.03) {
       insights.push({
@@ -117,4 +110,23 @@ export function operationalInsights(evidence) {
     }
   }
   return insights.slice(0, 8);
+}
+
+export function principalFinding(evidence, insights) {
+  if (!evidence || evidence.experimentStatus === "failed") {
+    return { kind: "failed", text: "The experiment did not produce a complete comparison." };
+  }
+  const uncertain = (insights ?? []).filter((item) => item.category === "uncertain-improvement");
+  const improved = (insights ?? []).filter((item) => item.category === "cycle-time-improvement");
+  if (uncertain.length && !improved.length) {
+    return {
+      kind: "inconclusive",
+      text: "Paired comparisons did not show a conclusive cycle-time improvement. Inconclusive evidence is not a recommendation.",
+    };
+  }
+  if (improved.length) {
+    return { kind: "classified", text: improved[0].text };
+  }
+  if (insights?.[0]) return { kind: "classified", text: insights[0].text };
+  return { kind: "none", text: "No deterministic observation met the evidence thresholds." };
 }

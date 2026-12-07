@@ -1,5 +1,5 @@
-import { operationalInsights } from "./insights.js";
-import { COLORS, formatInterval, formatMetric } from "./labState.js";
+import { operationalInsights, principalFinding } from "./insights.js";
+import { COLORS, METRIC_ORDER, formatInterval, formatMetric, pairedImprovementCopy } from "./labState.js";
 
 const COLUMNS = [
   { id: "baseline", label: "Baseline" },
@@ -34,11 +34,22 @@ function utilColor(value) {
   return "#f7f8f9";
 }
 
-export function ResultsPanel({ evidence, transform }) {
+const SYSTEM_ROWS = {
+  averageCycleTime: ["Average cycle time (min)", "averageCycleTime"],
+  completionRate: ["Throughput (items/min)", "completionRate"],
+  completedItems: ["Successful completions", "completedItems"],
+  terminallyFailedItems: ["Unsuccessful outcomes", "terminallyFailedItems"],
+  slaAttainment: ["SLA attainment", "slaAttainment"],
+};
+
+export function ResultsPanel({ evidence, transform, objective }) {
   if (!evidence) {
     return <p>Run a transformation experiment to populate this workspace.</p>;
   }
   const insights = operationalInsights(evidence);
+  const finding = principalFinding(evidence, insights);
+  const order = METRIC_ORDER[objective] ?? METRIC_ORDER.custom;
+  const systemKeys = order.filter((key) => SYSTEM_ROWS[key]);
   const cycleValues = [
     evidence.baselineMetrics?.averageCycleTime?.mean,
     ...COLUMNS.slice(1).map((column) => byId(evidence, column.id)?.systemMetrics?.averageCycleTime?.mean),
@@ -60,8 +71,13 @@ export function ResultsPanel({ evidence, transform }) {
         <p className="status">Exploratory evidence. This is not a historically validated forecast of OPS.</p>
       ) : null}
 
+      <div className={`finding ${finding.kind === "inconclusive" ? "finding-inconclusive" : ""}`}>
+        <p className="eyebrow">Principal finding</p>
+        <p>{finding.text}</p>
+      </div>
+
       <h3>Comparative summary</h3>
-      <p>Values are simulation outputs. Parentheses are baseline-relative differences. No alternative is ranked as universally best.</p>
+      <p>Values are simulation outputs. Parentheses are baseline-relative differences. No alternative is ranked as universally best. Metric order follows your objective and does not hide any returned measure.</p>
       <table className="compare">
         <thead>
           <tr>
@@ -72,13 +88,9 @@ export function ResultsPanel({ evidence, transform }) {
           </tr>
         </thead>
         <tbody>
-          {[
-            ["Average cycle time (min)", "averageCycleTime", null],
-            ["Throughput (items/min)", "completionRate", null],
-            ["Successful completions", "completedItems", null],
-            ["Unsuccessful outcomes", "terminallyFailedItems", null],
-            ["SLA attainment", "slaAttainment", null],
-          ].map(([label, key]) => (
+          {systemKeys.map((key) => {
+            const [label] = SYSTEM_ROWS[key];
+            return (
             <tr key={key}>
               <td>{label}</td>
               <td>{cell(evidence.baselineMetrics?.[key])}</td>
@@ -94,7 +106,8 @@ export function ResultsPanel({ evidence, transform }) {
                 );
               })}
             </tr>
-          ))}
+            );
+          })}
           {stages.map((stageId) => (
             <tr key={`${stageId}-wait`}>
               <td>{stageId} waiting (min)</td>
@@ -209,7 +222,7 @@ export function ResultsPanel({ evidence, transform }) {
           <tr>
             <th>Alternative</th>
             <th>Paired cycle-time CI</th>
-            <th>Improvement frequency</th>
+            <th>Paired improvement</th>
             <th>Valid pairs</th>
           </tr>
         </thead>
@@ -218,7 +231,7 @@ export function ResultsPanel({ evidence, transform }) {
             <tr key={alternative.alternativeId}>
               <td>{alternative.interventionName}</td>
               <td>{alternative.status === "valid" ? formatInterval(alternative.pairedCycleTime) : alternative.message}</td>
-              <td>{alternative.probabilityOfImprovement == null ? "unavailable" : formatMetric(alternative.probabilityOfImprovement)}</td>
+              <td>{alternative.status === "valid" ? pairedImprovementCopy(alternative) : "unavailable"}</td>
               <td>{alternative.validPairedRunCount ?? "unavailable"}</td>
             </tr>
           ))}
