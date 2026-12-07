@@ -3,13 +3,7 @@ export const MAX_CSV_ROWS = 400;
 export const PREVIEW_ROW_LIMIT = 8;
 
 export const REQUIRED_TARGETS = ["case_id", "activity", "timestamp"];
-export const OPTIONAL_TARGETS = [
-  "work_duration_minutes",
-  "work_started_at",
-  "work_ended_at",
-  "request_type",
-  "priority",
-];
+export const OPTIONAL_TARGETS = ["work_duration_minutes", "work_started_at", "work_ended_at"];
 export const ALLOWED_TARGETS = [...REQUIRED_TARGETS, ...OPTIONAL_TARGETS];
 
 export const SUPPORTED_ACTIVITIES = [
@@ -30,8 +24,6 @@ export const TARGET_LABELS = {
   work_duration_minutes: "Recorded work duration (minutes)",
   work_started_at: "Recorded work start (UTC)",
   work_ended_at: "Recorded work end (UTC)",
-  request_type: "Request type label",
-  priority: "Priority label",
 };
 
 export const TARGET_INFLUENCE = {
@@ -41,8 +33,6 @@ export const TARGET_INFLUENCE = {
   work_duration_minutes: "Optional recorded work interval. Not elapsed status time and not staffing capacity.",
   work_started_at: "Optional recorded work start. Used only with a recorded end or duration.",
   work_ended_at: "Optional recorded work end.",
-  request_type: "Optional case label. It does not change topology.",
-  priority: "Optional case label. It does not change processing time.",
 };
 
 const ALIASES = {
@@ -52,8 +42,6 @@ const ALIASES = {
   work_duration_minutes: ["work_duration_minutes", "tiempo_trabajado", "duration_minutes", "work_minutes", "handling_minutes"],
   work_started_at: ["work_started_at", "work_start", "started_at"],
   work_ended_at: ["work_ended_at", "work_end", "ended_at"],
-  request_type: ["request_type", "issue_type", "type"],
-  priority: ["priority"],
 };
 
 const SENSITIVE_HEADER = /email|e-mail|nombre|name|comment|description|desc|phone|tel|customer|attachment|password|secret|assignee|reporter|summary/i;
@@ -275,13 +263,36 @@ export function looksAggregate(headers, rows) {
 
 const UTC_STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
 
+export function isValidUtcTimestamp(stamp) {
+  if (typeof stamp !== "string" || !UTC_STAMP.test(stamp)) return false;
+  const date = new Date(stamp);
+  if (Number.isNaN(date.getTime())) return false;
+  const [year, month, day, hour, minute, second] = stamp.match(/\d+/g).map(Number);
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() + 1 === month &&
+    date.getUTCDate() === day &&
+    date.getUTCHours() === hour &&
+    date.getUTCMinutes() === minute &&
+    date.getUTCSeconds() === second
+  );
+}
+
+export function isValidWorkDuration(value) {
+  if (value == null || String(value).trim() === "") return true;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0;
+}
+
 export function assessMappedRows(rows, mapping, activityMap) {
   const caseColumn = mapping.case_id;
   const activityColumn = mapping.activity;
   const timeColumn = mapping.timestamp;
+  const durationColumn = mapping.work_duration_minutes;
   let invalidTimestamps = 0;
   let missingFields = 0;
   let unknownActivities = 0;
+  let invalidDurations = 0;
   const seen = new Map();
   let duplicates = 0;
   const perCase = new Map();
@@ -293,7 +304,8 @@ export function assessMappedRows(rows, mapping, activityMap) {
       missingFields += 1;
       continue;
     }
-    if (!UTC_STAMP.test(stamp)) invalidTimestamps += 1;
+    if (!isValidUtcTimestamp(stamp)) invalidTimestamps += 1;
+    if (durationColumn && !isValidWorkDuration(row[durationColumn])) invalidDurations += 1;
     const mappedActivity = activityMap[activity];
     if (!mappedActivity) unknownActivities += 1;
     const key = `${caseId}|${activity}|${stamp}`;
@@ -309,12 +321,18 @@ export function assessMappedRows(rows, mapping, activityMap) {
   for (const item of perCase.values()) {
     if (!item.created || !item.resolved) incomplete += 1;
   }
-  const durationColumn = mapping.work_duration_minutes;
   const withDuration = durationColumn ? rows.filter((row) => row[durationColumn]).length : 0;
   const shape = looksAggregate(Object.keys(rows[0] || {}), rows) ? "aggregate" : classifyDataShape(rows, caseColumn);
   let readiness = "partial_evidence";
   if (shape === "aggregate" || shape === "case_summary") readiness = "incompatible";
-  else if (unknownActivities === 0 && invalidTimestamps === 0 && missingFields === 0 && incomplete < cases) {
+  else if (
+    cases > 0 &&
+    unknownActivities === 0 &&
+    invalidTimestamps === 0 &&
+    missingFields === 0 &&
+    invalidDurations === 0 &&
+    incomplete < cases
+  ) {
     readiness = "sufficient_for_supported_estimation";
   }
   return {
@@ -323,6 +341,7 @@ export function assessMappedRows(rows, mapping, activityMap) {
     invalidTimestamps,
     missingFields,
     unknownActivities,
+    invalidDurations,
     duplicates,
     incompleteLifecycle: incomplete,
     recordedWorkCoverage: rows.length ? withDuration / rows.length : 0,
@@ -406,6 +425,7 @@ export function minimizeCsvText(raw) {
 
 export function residualRiskNotes(headers, mapping) {
   const notes = [
+    "Only case id, activity, timestamp, and optional recorded-work times are eligible for transmission. Request type, priority, and other labels are excluded because they can contain personal text.",
     "Column filtering does not prove a mapped field is free of personal data.",
     "Timestamps and pseudonymous case identifiers can still re-identify people in a small project.",
     "The simulation remote independently re-validates the normalized CSV. The browser is not a security boundary.",

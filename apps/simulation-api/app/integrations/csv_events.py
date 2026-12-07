@@ -13,8 +13,6 @@ OPTIONAL_COLUMNS = (
     "work_duration_minutes",
     "work_started_at",
     "work_ended_at",
-    "request_type",
-    "priority",
 )
 ALLOWED_COLUMNS = (*REQUIRED_COLUMNS, *OPTIONAL_COLUMNS)
 SUPPORTED_ACTIVITIES = {

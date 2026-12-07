@@ -6,7 +6,8 @@
 - CSV: local file picker / DnD / paste, RFC parser, mapping, activity catalog, consent, pseudonymous case ids. Resolver `minimizeCsvText` before remote. Backend keeps `ALLOWED_COLUMNS` only.
 - Excel deferred. Jira 40-case limit unchanged, coverage copy added. Lifecycle: `invalidateRequest` for first-run, finance-without-economics, sensitivity, failed Jira reimport, CSV replace.
 - Fixtures `docs/product-experience/fixtures/px21-*.csv`. Local fingerprints `ee65fb1c…` vs `c1399162…`; emails not in minimized CSV.
-- `pnpm verify` exit 0. `pnpm verify:forge` 125 tests + UI build. Live acceptance / participants / production / Sharing / Devpost: NOT RUN.
+- Follow-up: exclude request_type/priority; calendar timestamp + duration quality; updateTransform uses invalidateRequest. `pnpm verify:forge` 127 tests.
+- `pnpm verify` exit 0 on first PX-2.1 commit. Live acceptance / participants / production / Sharing / Devpost: NOT RUN.
 
 ## PX-2 — 2026-12-07
 

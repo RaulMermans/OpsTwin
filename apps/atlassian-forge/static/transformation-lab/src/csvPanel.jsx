@@ -286,8 +286,8 @@ export function CsvImportPanel({
             ))}
           </ul>
           <p>
-            Unrelated columns stay in the browser. Names, emails, comments, descriptions, and unmapped fields are not sent.
-            Retention is request-scoped on the simulation remote and this session; complete deletion is not claimed.
+            Unmapped columns stay in the browser. Request type, priority, names, emails, comments, and descriptions are not mapping targets.
+            Mapped timestamps can still re-identify people. Retention is request-scoped plus existing logs; complete deletion is not claimed.
           </p>
           <button className="primary" type="button" onClick={confirm} disabled={busy || mapErrors.length > 0}>
             Confirm minimized import

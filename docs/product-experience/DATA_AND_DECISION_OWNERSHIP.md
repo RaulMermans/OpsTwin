@@ -5,7 +5,7 @@
 | Artifact | Owner | Storage now | Auth | Edit | Provenance | Export now | Delete now | Sensitivity |
 |---|---|---|---|---|---|---|---|---|
 | Jira snapshot | User / tenant | Server for request; UI session | FIT + asUser + project | Mapping only | Fingerprint, window | Minimized payload only | Session clear; logs may remain | Operational metadata |
-| CSV / manual spec | User | Browser session + minimized request body | FIT on remote | Yes | Origin labels | User’s file stays local; remote sees mapped columns only | Session clear; server logs may remain | Mapped identifiers only after consent |
+| CSV / manual spec | User | Browser session + minimized request body | FIT on remote | Yes | Origin labels | User’s file stays local; remote sees case/activity/timestamp/work times only | Session clear; server logs may remain | Mapped identifiers after consent; request type/priority excluded |
 | Synthetic fixture | Product | Server fixture | FIT | Lab assumptions checkbox | `synthetic_demonstration` | Research package | N/A | Non-personal |
 | Approved assumptions | User | Session + bound in construct | — | Yes; restore evidence | assumption set | In model identity | Revert | Assumptions |
 | Experiment evidence | User + server signature | Session; signed token for finance | FIT | No (rerun) | experiment id, seed | Existing lab exports | Discard on source change | Metrics |

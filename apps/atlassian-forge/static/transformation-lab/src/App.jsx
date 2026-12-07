@@ -621,11 +621,7 @@ export function App() {
   function updateTransform(patch) {
     sourceEpoch.current += 1;
     setTransform((current) => ({ ...current, ...patch }));
-    setExperiment((previous) =>
-      previous.evidence
-        ? { status: "stale", evidence: previous.evidence, message: "Results are stale because the configuration changed.", requestId: null }
-        : previous,
-    );
+    setExperiment((previous) => invalidateRequest(previous, "Results are stale because the configuration changed."));
     setEconomics((previous) => invalidateRequest(previous, "Economic results are stale because operational inputs changed."));
     setSensitivity((previous) => invalidateRequest(previous, "Sensitivity results are stale because operational inputs changed."));
   }
@@ -1087,8 +1083,8 @@ export function App() {
           ) : null}
           {sourceMode === "jira" || sourceMode === "csv" ? (
           <p className="banner">
-            CSV and Jira imports stay minimized: no descriptions, comments, attachments, or personal names are sent to the simulation remote.
-            CSV files are parsed in the browser; only confirmed mapped columns are transmitted.
+            CSV files are parsed in the browser. After confirmation, only case id, activity, timestamp, and optional recorded-work times are sent.
+            Request type, priority, descriptions, comments, attachments, and unmapped columns are excluded. Residual re-identification risk remains.
           </p>
           ) : null}
           {sourceMode === "csv" ? (
