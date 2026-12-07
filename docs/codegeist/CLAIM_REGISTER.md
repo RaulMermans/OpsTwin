@@ -44,3 +44,6 @@
 | CG-8 Codegeist submission | Unverified | Package drafted; Devpost not submitted |
 | CG-8 demo video | Unverified | Script only |
 | CG-8 Forge production / sharing link | Unverified | Owner-gated |
+| PX-2.1 CSV file import + minimization | Source + unit tests; live hosted picker not run | `csv-import.js`, resolver strip, fixtures `px21-fast/slow`; emails excluded locally |
+| PX-2.1 Excel workbook import | Deferred | No UI control; PX-3 |
+| PX-2.1 live BYOD journeys in OPS | Not claimed | Owner-gated Forge upgrade |

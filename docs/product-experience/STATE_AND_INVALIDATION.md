@@ -2,6 +2,8 @@
 
 Preserve CG-8: `afterSourceModeChange` discards snapshot, mapping, approvals, experiment, economics; in-flight work ignored via `sourceEpoch`.
 
+PX-2.1: `invalidateRequest` clears `requestId` and stops `running` even when there is not yet any evidence (first-run). Financial edits cancel in-flight economics with no prior result. Sensitivity follows operational invalidation. Failed Jira reimport drops the current snapshot and marks the constructed baseline outdated. CSV file replace and mapping edits bump `sourceEpoch`.
+
 ## Objects
 
 | Object | Owner | Invalidated by | Does not invalidate |

@@ -166,6 +166,14 @@ TICKET-9,resolved,2026-02-01T11:00:00.000Z
         parse_csv_event_log("not,a,csv\n1,2,3")
     with pytest.raises(CsvImportError):
         parse_csv_event_log("case_id,activity,timestamp\nX,created,not-a-date")
+    private = """case_id,activity,timestamp,email,comment
+PRIV-1,created,2026-02-01T10:00:00.000Z,a@example.com,do-not-keep
+PRIV-1,resolved,2026-02-01T11:00:00.000Z,a@example.com,do-not-keep
+"""
+    private_snapshot = parse_csv_event_log(private)
+    dumped = __import__("json").dumps(private_snapshot)
+    assert "a@example.com" not in dumped
+    assert "do-not-keep" not in dumped
 
 
 def test_browser_jira_snapshot_is_not_trusted_evidence() -> None:

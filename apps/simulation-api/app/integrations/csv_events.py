@@ -9,6 +9,14 @@ from typing import Any
 from app.calibration.snapshot import content_fingerprint, minutes_between, parse_utc
 
 REQUIRED_COLUMNS = ("case_id", "activity", "timestamp")
+OPTIONAL_COLUMNS = (
+    "work_duration_minutes",
+    "work_started_at",
+    "work_ended_at",
+    "request_type",
+    "priority",
+)
+ALLOWED_COLUMNS = (*REQUIRED_COLUMNS, *OPTIONAL_COLUMNS)
 SUPPORTED_ACTIVITIES = {
     "created": "case_created",
     "case_created": "case_created",
@@ -96,7 +104,11 @@ def parse_csv_event_log(raw: str, *, timezone_name: str = "UTC") -> dict[str, An
     for index, row in enumerate(reader, start=2):
         if index - 1 > MAX_ROWS:
             raise CsvImportError("payload_too_large", f"CSV exceeds {MAX_ROWS} data rows.")
-        cleaned = {key: _sanitize_cell(str(value or "")) for key, value in row.items() if key}
+        cleaned = {
+            key: _sanitize_cell(str(value or ""))
+            for key, value in row.items()
+            if key in ALLOWED_COLUMNS
+        }
         if not any(cleaned.values()):
             continue
         rows.append(cleaned)

@@ -161,6 +161,8 @@ test("custom UI exposes product-max execution volume", () => {
   assert.match(app, /sourceEpoch/);
   assert.match(app, /My Operation/);
   assert.match(app, /view.theme/);
+  assert.match(app, /CsvImportPanel/);
+  assert.match(app, /invalidateRequest/);
 });
 
 test("source changes discard incompatible operational evidence and keep financial preferences", () => {
