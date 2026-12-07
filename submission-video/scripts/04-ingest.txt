@@ -1,0 +1,1 @@
+Authorized, read-only ingest from this project. This laboratory has five synthetic requests. That is enough to prove the path, not enough to claim history.

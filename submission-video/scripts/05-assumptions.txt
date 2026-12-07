@@ -1,0 +1,1 @@
+Capacity and processing times are explicit analyst assumptions. Status residence is not service time. Holdout can fail — and the product says so.

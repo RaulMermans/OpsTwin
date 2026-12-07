@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --mineral: #e9efed;
+        --paper: #f8faf9;
+        --graphite: #172320;
+        --teal: #0a5248;
+        --amber: #a76216;
+        --rule: #b9c7c2;
+        --font-display: Georgia, "Times New Roman", serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--mineral);
+      }
+      #root {
+        width: 1920px;
+        height: 1080px;
+        position: relative;
+        background: var(--mineral);
+      }
+      .scene {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #scene2,
+      #scene3,
+      #scene4,
+      #scene5 {
+        opacity: 0;
+      }
+      .scene-content {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        padding: 72px 120px;
+        gap: 28px;
+        box-sizing: border-box;
+      }
+      .glow {
+        position: absolute;
+        width: 920px;
+        height: 920px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(15, 107, 93, 0.14) 0%, rgba(233, 239, 237, 0) 68%);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .ghost {
+        position: absolute;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 280px;
+        letter-spacing: -0.06em;
+        color: #172320;
+        opacity: 0.04;
+        pointer-events: none;
+        z-index: 0;
+        white-space: nowrap;
+      }
+      .rule {
+        position: absolute;
+        left: 120px;
+        right: 120px;
+        top: 96px;
+        height: 1px;
+        background: var(--rule);
+        z-index: 1;
+      }
+      .mast {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        z-index: 2;
+      }
+      .wordmark {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 36px;
+        letter-spacing: -0.04em;
+        color: var(--graphite);
+      }
+      .edition {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--teal);
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--teal);
+        z-index: 2;
+      }
+      .hero {
+        font-family: var(--font-display);
+        font-weight: 650;
+        font-size: 96px;
+        line-height: 0.96;
+        letter-spacing: -0.045em;
+        color: var(--graphite);
+        max-width: 1480px;
+        z-index: 2;
+      }
+      .hero-lg {
+        font-size: 108px;
+        max-width: 1600px;
+      }
+      .shot-wrap {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        border: 1px solid var(--rule);
+        background: var(--paper);
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(23, 35, 32, 0.08);
+        z-index: 2;
+      }
+      .shot-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        display: block;
+      }
+      .cards {
+        display: flex;
+        gap: 28px;
+        z-index: 2;
+        flex: 1;
+        min-height: 0;
+        align-items: stretch;
+      }
+      .card {
+        flex: 1;
+        background: #ffffff;
+        border: 1px solid var(--rule);
+        padding: 40px 44px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .card h3 {
+        font-family: var(--font-display);
+        font-size: 48px;
+        font-weight: 650;
+        letter-spacing: -0.04em;
+        color: var(--graphite);
+      }
+      .card p {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 1.35;
+        color: var(--graphite);
+      }
+      .card .metric {
+        font-family: var(--font-mono);
+        font-size: 32px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--graphite);
+      }
+      .note {
+        font-family: var(--font-display);
+        font-size: 32px;
+        line-height: 1.3;
+        color: var(--graphite);
+        max-width: 1600px;
+        z-index: 2;
+      }
+      .outro-wrap {
+        justify-content: center;
+        padding: 120px 160px;
+      }
+      .amber-bar {
+        width: 88px;
+        height: 6px;
+        background: var(--amber);
+        z-index: 2;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="21"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene1" class="clip scene" data-start="0" data-duration="4.4" data-track-index="0">
+        <div class="glow" id="s1-glow" style="top: -220px; right: -80px" data-layout-ignore></div>
+        <div class="ghost" id="s1-ghost" style="left: 80px; top: 420px">OpsTwin</div>
+        <div class="rule" id="s1-rule"></div>
+        <div class="scene-content">
+          <div class="mast" id="s1-mast">
+            <span class="wordmark">OpsTwin</span>
+            <span class="edition">Support operations</span>
+          </div>
+          <p class="eyebrow" id="s1-eye" data-layout-allow-overlap>AI Transformation Lab</p>
+          <h1 class="hero hero-lg" id="s1-hero" data-layout-allow-overlap>Simulate before you automate.</h1>
+        </div>
+      </div>
+
+      <div id="scene2" class="clip scene" data-start="3.7" data-duration="5.96" data-track-index="1">
+        <div class="glow" id="s2-glow" style="top: 120px; left: -200px" data-layout-ignore></div>
+        <div class="scene-content">
+          <p class="eyebrow" id="s2-eye" data-layout-allow-overlap>A fictional support-team scenario</p>
+          <h1 class="hero" id="s2-hero" data-layout-allow-overlap>Customers are waiting too long for support.</h1>
+          <div class="shot-wrap" id="s2-shot" data-hold>
+            <img src="assets/ui/standalone-landing.png" alt="OpsTwin landing page" data-layout-allow-overflow />
+          </div>
+        </div>
+      </div>
+
+      <div id="scene3" class="clip scene" data-start="8.96" data-duration="5.44" data-track-index="0">
+        <div class="glow" id="s3-glow" style="bottom: -280px; right: 120px" data-layout-ignore></div>
+        <div class="scene-content">
+          <p class="eyebrow" id="s3-eye" data-layout-allow-overlap>Observed result</p>
+          <h1 class="hero" id="s3-hero" style="font-size: 72px">Two possible fixes. One comparison.</h1>
+          <div class="cards">
+            <article class="card" id="s3-c1">
+              <h3>Add one Level 1 agent</h3>
+              <p class="metric">Average change: 0.52 min.</p>
+              <p>Better in 24 of 50 matched tests (48%).</p>
+            </article>
+            <article class="card" id="s3-c2">
+              <h3>Faster triage</h3>
+              <p class="metric">Average change: −0.73 min.</p>
+              <p>Better in 24 of 50 matched tests (48%).</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene4" class="clip scene" data-start="13.7" data-duration="4.91" data-track-index="1">
+        <div class="scene-content">
+          <p class="eyebrow" id="s4-eye" data-layout-allow-overlap>Guided comparison</p>
+          <div class="shot-wrap" id="s4-shot">
+            <img src="assets/ui/standalone-guided-result.png" alt="Guided comparison result" />
+          </div>
+          <p class="note" id="s4-note">This is comparative simulation evidence, not a recommendation.</p>
+        </div>
+      </div>
+
+      <div id="scene5" class="clip scene" data-start="17.91" data-duration="3.09" data-track-index="0">
+        <div class="glow" id="s5-glow" style="top: -160px; left: 240px" data-layout-ignore></div>
+        <div class="scene-content outro-wrap">
+          <div class="amber-bar" id="s5-bar"></div>
+          <h1 class="hero hero-lg" id="s5-mark">OpsTwin</h1>
+          <p class="note" id="s5-line">The current operation is still a valid alternative.</p>
+        </div>
+      </div>
+
+      <audio
+        id="music"
+        data-start="0"
+        data-duration="21"
+        data-track-index="4"
+        data-volume="0.22"
+        src="assets/music/happy-beats-business-moves-vol-11-by-ende-dot-app.mp3"
+      ></audio>
+      <audio
+        id="sfx-hook"
+        data-start="1.6"
+        data-duration="0.2"
+        data-track-index="5"
+        data-volume="0.35"
+        src="assets/sfx/impact/impactSoft_medium_001.ogg"
+      ></audio>
+      <audio
+        id="sfx-cards"
+        data-start="8.96"
+        data-duration="0.12"
+        data-track-index="6"
+        data-volume="0.3"
+        src="assets/sfx/impact/impactSoft_medium_000.ogg"
+      ></audio>
+      <audio
+        id="sfx-c1"
+        data-start="9.5"
+        data-duration="0.35"
+        data-track-index="7"
+        data-volume="0.28"
+        src="assets/sfx/casino/card-slide-1.ogg"
+      ></audio>
+      <audio
+        id="sfx-c2"
+        data-start="10.54"
+        data-duration="0.35"
+        data-track-index="8"
+        data-volume="0.28"
+        src="assets/sfx/casino/card-slide-1.ogg"
+      ></audio>
+      <audio
+        id="sfx-out"
+        data-start="17.91"
+        data-duration="0.15"
+        data-track-index="9"
+        data-volume="0.32"
+        src="assets/sfx/interface/bong_001.ogg"
+      ></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      tl.from("#s1-glow", { opacity: 0, duration: 1.2, ease: "sine.out" }, 0.12);
+      tl.from("#s1-ghost", { x: 40, duration: 1.4, ease: "power1.out" }, 0.18);
+      tl.from("#s1-rule", { scaleX: 0, transformOrigin: "0% 50%", duration: 0.7, ease: "power2.out" }, 0.22);
+      tl.from("#s1-eye", { y: 12, opacity: 0, duration: 0.45, ease: "power2.out" }, 0.42);
+      // beat-locked: 1.60s
+      tl.from("#s1-hero", { y: 36, opacity: 0, filter: "blur(8px)", duration: 0.7, ease: "power3.out" }, 1.6);
+      tl.to("#scene1", { filter: "blur(12px)", scale: 1.03, opacity: 0, duration: 0.7, ease: "power2.inOut" }, 3.7);
+
+      tl.fromTo(
+        "#scene2",
+        { opacity: 0, filter: "blur(12px)", scale: 0.97 },
+        { opacity: 1, filter: "blur(0px)", scale: 1, duration: 0.7, ease: "power2.inOut" },
+        3.7
+      );
+      tl.from("#s2-glow", { opacity: 0, duration: 0.8, ease: "sine.out" }, 3.78);
+      tl.from("#s2-eye", { y: 16, opacity: 0, duration: 0.5, ease: "power2.out" }, 3.82);
+      tl.from("#s2-hero", { y: 28, opacity: 0, duration: 0.65, ease: "power3.out" }, 3.95);
+      tl.from("#s2-shot", { y: 40, opacity: 0, duration: 0.75, ease: "expo.out" }, 4.15);
+      tl.to("#s2-shot img", { scale: 1.04, duration: 4.6, ease: "sine.inOut" }, 4.2);
+      tl.to("#scene2", { filter: "blur(12px)", scale: 1.02, opacity: 0, duration: 0.7, ease: "power2.inOut" }, 8.96);
+
+      // beat-locked: 8.96s
+      tl.fromTo(
+        "#scene3",
+        { opacity: 0, filter: "blur(12px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.7, ease: "power2.inOut" },
+        8.96
+      );
+      tl.from("#s3-eye", { y: 14, opacity: 0, duration: 0.45, ease: "power2.out" }, 9.05);
+      tl.from("#s3-hero", { y: 22, opacity: 0, duration: 0.55, ease: "power3.out" }, 9.18);
+      // beat-grid: card 1 at 9.50s, card 2 at 10.54s
+      tl.from("#s3-c1", { y: 48, opacity: 0, duration: 0.55, ease: "power3.out" }, 9.5);
+      tl.from("#s3-c2", { y: 48, opacity: 0, duration: 0.55, ease: "expo.out" }, 10.54);
+      tl.to("#scene3", { filter: "blur(12px)", opacity: 0, duration: 0.65, ease: "power2.inOut" }, 13.7);
+
+      tl.fromTo(
+        "#scene4",
+        { opacity: 0, filter: "blur(12px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.65, ease: "power2.inOut" },
+        13.7
+      );
+      tl.from("#s4-eye", { y: 12, opacity: 0, duration: 0.4, ease: "power2.out" }, 13.82);
+      tl.from("#s4-shot", { y: 30, opacity: 0, duration: 0.7, ease: "power3.out" }, 13.92);
+      tl.from("#s4-note", { y: 18, opacity: 0, duration: 0.55, ease: "sine.out" }, 14.2);
+      tl.to("#scene4", { filter: "blur(10px)", opacity: 0, duration: 0.65, ease: "power2.inOut" }, 17.91);
+
+      // beat-locked: 17.91s
+      tl.fromTo(
+        "#scene5",
+        { opacity: 0, filter: "blur(10px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.65, ease: "power2.inOut" },
+        17.91
+      );
+      tl.from("#s5-glow", { opacity: 0, duration: 0.9, ease: "sine.out" }, 17.95);
+      tl.from("#s5-bar", { scaleX: 0, transformOrigin: "0% 50%", duration: 0.45, ease: "power2.out" }, 18.0);
+      tl.from("#s5-mark", { y: 28, opacity: 0, duration: 0.65, ease: "power3.out" }, 18.08);
+      tl.from("#s5-line", { y: 16, opacity: 0, duration: 0.55, ease: "power2.out" }, 18.28);
+      tl.to("#s5-mark", { opacity: 0.92, duration: 0.4, ease: "sine.inOut" }, 20.55);
+
+      tl.to("#s1-glow", { scale: 1.06, duration: 4.2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.3);
+      tl.to("#s5-glow", { scale: 1.05, duration: 1.4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 18.1);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

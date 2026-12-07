@@ -1,0 +1,1 @@
+Resolution wait dominates. Speeding triage feeds a full resolver. That is why task-level ROI is the wrong instrument.

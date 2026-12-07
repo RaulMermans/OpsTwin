@@ -1,0 +1,1 @@
+On a congested operation — one triage, one resolver, eight hundred requests in thirty days — hiring at the bottleneck drops mean cycle from seven hundred thirty-four minutes to one hundred thirty-eight. AI on triage only reaches six hundred forty-one. Hybrid lands at three hundred two. The queue, not the task, decided.

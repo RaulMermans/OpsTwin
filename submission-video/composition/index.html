@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --mineral: #e9efed;
+        --paper: #f8faf9;
+        --graphite: #172320;
+        --teal: #0a5248;
+        --amber: #a76216;
+        --rule: #b9c7c2;
+        --font-display: Georgia, "Times New Roman", serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        margin: 0; width: 1920px; height: 1080px; overflow: hidden;
+        background: var(--mineral);
+      }
+      #root { width: 1920px; height: 1080px; position: relative; background: var(--mineral); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      #scene2, #scene3, #scene4, #scene5, #scene6, #scene7, #scene8, #scene9 { opacity: 0; }
+      .scene-content {
+        display: flex; flex-direction: column; width: 100%; height: 100%;
+        padding: 64px 110px 140px; gap: 22px; box-sizing: border-box;
+      }
+      [data-hold] { }
+      .glow {
+        position: absolute; width: 900px; height: 900px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(15,107,93,0.14) 0%, rgba(233,239,237,0) 68%);
+        pointer-events: none;
+      }
+      .mast { display: flex; justify-content: space-between; align-items: baseline; z-index: 2; }
+      .wordmark { font-family: var(--font-display); font-weight: 700; font-size: 36px; letter-spacing: -0.04em; color: var(--graphite); }
+      .edition { font-family: var(--font-mono); font-size: 28px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+      .eyebrow { font-family: var(--font-mono); font-size: 28px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+      .hero { font-family: var(--font-display); font-weight: 650; font-size: 72px; line-height: 1.02; letter-spacing: -0.04em; color: var(--graphite); max-width: 1680px; }
+      .hero-lg { font-size: 88px; }
+      .lede { font-family: var(--font-display); font-size: 32px; line-height: 1.4; color: var(--graphite); max-width: 1400px; }
+      .grid3, .grid4, .grid2 { display: flex; gap: 22px; z-index: 2; }
+      .card {
+        flex: 1; background: #fff; border: 1px solid var(--rule); padding: 28px 32px;
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .card h3 { font-family: var(--font-display); font-size: 36px; font-weight: 650; color: var(--graphite); }
+      .card p, .card li { font-family: var(--font-display); font-size: 28px; line-height: 1.35; color: var(--graphite); }
+      .metric { font-family: var(--font-mono); font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--graphite); }
+      .shot-wrap {
+        flex: 1; min-height: 0; border: 1px solid var(--rule); background: var(--paper);
+        overflow: hidden; z-index: 2;
+      }
+      .shot-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+      .bars { display: flex; flex-direction: column; gap: 18px; z-index: 2; }
+      .bar-row { display: grid; grid-template-columns: 280px 1fr 160px; gap: 18px; align-items: center; }
+      .bar-row span { font-family: var(--font-display); font-size: 28px; color: var(--graphite); }
+      .bar-row strong { font-family: var(--font-mono); font-size: 28px; text-align: right; font-variant-numeric: tabular-nums; }
+      .track { height: 28px; background: #d7e0dc; position: relative; }
+      .fill { height: 100%; background: var(--teal); }
+      .fill.muted { background: #7a8b86; }
+      .fill.amber { background: var(--amber); }
+      .caption {
+        position: absolute; left: 110px; right: 110px; bottom: 36px;
+        background: rgba(248,250,249,0.94); border-top: 4px solid var(--teal);
+        padding: 16px 22px; font-family: var(--font-display); font-size: 32px;
+        line-height: 1.3; color: var(--graphite); z-index: 20;
+      }
+      .amber-bar { width: 88px; height: 6px; background: var(--amber); }
+      .fine { font-family: var(--font-mono); font-size: 28px; color: var(--graphite); }
+      ul.plain { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="265" data-width="1920" data-height="1080">
+
+      <div id="scene1" class="clip scene" data-start="0" data-duration="20.7" data-track-index="0">
+        <div class="glow" style="top:-200px;right:-40px" data-layout-ignore></div>
+        <div class="scene-content" data-hold>
+          <div class="mast">
+            <span class="wordmark">OpsTwin for Jira</span>
+            <span class="edition">Codegeist 2026</span>
+          </div>
+          <p class="eyebrow">Apps for Business Teams</p>
+          <h1 class="hero hero-lg">Simulate before you automate.</h1>
+          <p class="lede">A decision laboratory for hire, AI-assisted processing, and hybrid automation — before anyone changes live work.</p>
+        </div>
+      </div>
+
+      <div id="scene2" class="clip scene" data-start="20" data-duration="25.7" data-track-index="1">
+        <div class="scene-content" data-hold>
+          <p class="eyebrow">The decision</p>
+          <h1 class="hero">Three options. One queue.</h1>
+          <div class="grid3">
+            <article class="card" id="opt1"><h3>Hire</h3><p>Add people at triage and resolution.</p></article>
+            <article class="card" id="opt2"><h3>AI-assist</h3><p>Speed processing on every ticket the model can touch.</p></article>
+            <article class="card" id="opt3"><h3>Hybrid</h3><p>Automate a fraction of requests, keep a completion path.</p></article>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene3" class="clip scene" data-start="45" data-duration="20.7" data-track-index="0">
+        <div class="scene-content" data-hold>
+          <p class="eyebrow">Native on the service project</p>
+          <h1 class="hero" style="font-size:64px">OpsTwin for Jira is a laboratory, not a bot.</h1>
+          <div class="shot-wrap" data-hold>
+            <img src="assets/ui/jira-overview.png" alt="OpsTwin for Jira overview" data-layout-allow-overflow />
+          </div>
+        </div>
+      </div>
+
+      <div id="scene4" class="clip scene" data-start="65" data-duration="35.7" data-track-index="1">
+        <div class="scene-content" data-hold>
+          <p class="eyebrow">Operational data</p>
+          <h1 class="hero" style="font-size:64px">Authorized, read-only ingest. History is not assumed.</h1>
+          <div class="grid4">
+            <article class="card"><h3>Jira</h3><p>asUser, this project only.</p></article>
+            <article class="card"><h3>CSV</h3><p>Bring your own event log.</p></article>
+            <article class="card"><h3>Manual</h3><p>Declare demand and staff.</p></article>
+            <article class="card"><h3>Synthetic</h3><p>Server-controlled fixture. Optional.</p></article>
+          </div>
+          <p class="fine">This laboratory path uses five synthetic requests — enough to prove ingest, not enough to claim history.</p>
+        </div>
+      </div>
+
+      <div id="scene5" class="clip scene" data-start="100" data-duration="30.7" data-track-index="0">
+        <div class="scene-content" data-hold>
+          <p class="eyebrow">Assumptions stay visible</p>
+          <h1 class="hero" style="font-size:64px">Status residence is not service time.</h1>
+          <div class="grid2">
+            <article class="card"><h3>Explicit</h3><p>Capacity and processing times are analyst assumptions, not inferred from a Jira column.</p></article>
+            <article class="card"><h3>Honest holdout</h3><p>If holdout fails, the product says so. Template defaults are not substitutes for missing evidence.</p></article>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene6" class="clip scene" data-start="130" data-duration="40.7" data-track-index="1">
+        <div class="scene-content" data-hold>
+          <p class="eyebrow">Congested reference — 800 requests / 30 days · 80×8 · seed 20261127</p>
+          <h1 class="hero" style="font-size:56px">The queue, not the task, decided.</h1>
+          <div class="bars">
+            <div class="bar-row"><span>Baseline</span><div class="track"><div class="fill muted" style="width:100%"></div></div><strong>733.9 min</strong></div>
+            <div class="bar-row"><span>Hire +1/+1</span><div class="track"><div class="fill" style="width:18.9%"></div></div><strong>138.4 min</strong></div>
+            <div class="bar-row"><span>AI on triage</span><div class="track"><div class="fill amber" style="width:87.3%"></div></div><strong>640.9 min</strong></div>
+            <div class="bar-row"><span>Hybrid 25%</span><div class="track"><div class="fill" style="width:41.2%"></div></div><strong>302.3 min</strong></div>
+          </div>
+          <p class="fine">User-defined exploratory model. Not historical validation. Not a live-deployment forecast.</p>
+        </div>
+      </div>
+
+      <div id="scene7" class="clip scene" data-start="170" data-duration="30.7" data-track-index="0">
+        <div class="scene-content" data-hold>
+          <p class="eyebrow">Where time actually sits</p>
+          <h1 class="hero" style="font-size:64px">Resolution wait dominates.</h1>
+          <div class="grid2">
+            <article class="card"><h3>732 min waiting</h3><p>On the 80×8 confirmation, almost all cycle time is resolution queue time.</p></article>
+            <article class="card"><h3>Triage util. ~0.32</h3><p>Speeding triage feeds a full resolver. Task-level ROI is the wrong instrument.</p></article>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene8" class="clip scene" data-start="200" data-duration="40.7" data-track-index="1">
+        <div class="scene-content" data-hold>
+          <p class="eyebrow">Investment decision</p>
+          <h1 class="hero" style="font-size:64px">Operationally strongest is not automatically fundable.</h1>
+          <div class="grid3">
+            <article class="card"><h3>Released hours ≠ payroll</h3><p>Illustrative costs only. EUR 6,500 / FTE-month, AI EUR 800 / month, implementation EUR 12,000.</p></article>
+            <article class="card"><h3>ROI withheld</h3><p>Fixed workload has no period basis for ROI or payback.</p></article>
+            <article class="card"><h3>Break-even none</h3><p>Subscription break-even is not in range under these inputs.</p></article>
+          </div>
+        </div>
+      </div>
+
+      <div id="scene9" class="clip scene" data-start="240" data-duration="25" data-track-index="0">
+        <div class="glow" style="top:-120px;left:200px" data-layout-ignore></div>
+        <div class="scene-content" style="justify-content:center;padding:100px 140px">
+          <div class="amber-bar"></div>
+          <h1 class="hero hero-lg">Simulate before you automate.</h1>
+          <p class="lede">This is decision support, not a guarantee.</p>
+          <p class="fine" style="margin-top:28px">ops-twin.vercel.app · github.com/RaulMermans/OpsTwin</p>
+        </div>
+      </div>
+
+      <!-- Captions: DEMO_SCRIPT narration, English -->
+      <div class="clip caption" data-start="0.8" data-duration="3.71" data-track-index="3" data-layout-allow-overlap>A support team is about to spend money on AI.</div>
+      <div class="clip caption" data-start="4.51" data-duration="3.71" data-track-index="3" data-layout-allow-overlap>They do not know whether AI hits the actual constraint.</div>
+      <div class="clip caption" data-start="8.22" data-duration="2.37" data-track-index="3" data-layout-allow-overlap>OpsTwin lets them simulate before they automate.</div>
+
+      <div class="clip caption" data-start="20.8" data-duration="3.2" data-track-index="3" data-layout-allow-overlap>Hire, assist every ticket with AI, or automate a fraction of requests.</div>
+      <div class="clip caption" data-start="24.0" data-duration="3.1" data-track-index="3" data-layout-allow-overlap>Each option looks plausible in a spreadsheet.</div>
+      <div class="clip caption" data-start="27.1" data-duration="3.68" data-track-index="3" data-layout-allow-overlap>None of those spreadsheets is the queue.</div>
+
+      <div class="clip caption" data-start="45.6" data-duration="3.2" data-track-index="3" data-layout-allow-overlap>OpsTwin for Jira sits on the service project.</div>
+      <div class="clip caption" data-start="48.8" data-duration="4.03" data-track-index="3" data-layout-allow-overlap>It is a decision laboratory, not a bot that changes live work.</div>
+
+      <div class="clip caption" data-start="65.6" data-duration="3.4" data-track-index="3" data-layout-allow-overlap>Authorized, read-only ingest from this project.</div>
+      <div class="clip caption" data-start="69.0" data-duration="3.4" data-track-index="3" data-layout-allow-overlap>This laboratory has five synthetic requests.</div>
+      <div class="clip caption" data-start="72.4" data-duration="3.59" data-track-index="3" data-layout-allow-overlap>That is enough to prove the path, not enough to claim history.</div>
+
+      <div class="clip caption" data-start="100.6" data-duration="3.4" data-track-index="3" data-layout-allow-overlap>Capacity and processing times are explicit analyst assumptions.</div>
+      <div class="clip caption" data-start="104.0" data-duration="2.6" data-track-index="3" data-layout-allow-overlap>Status residence is not service time.</div>
+      <div class="clip caption" data-start="106.6" data-duration="3.9" data-track-index="3" data-layout-allow-overlap>Holdout can fail — and the product says so.</div>
+
+      <div class="clip caption" data-start="130.6" data-duration="6.2" data-track-index="3" data-layout-allow-overlap>On a congested operation — one triage, one resolver, 800 requests in 30 days —</div>
+      <div class="clip caption" data-start="136.8" data-duration="6.0" data-track-index="3" data-layout-allow-overlap>hiring at the bottleneck drops mean cycle from 734 minutes to 138.</div>
+      <div class="clip caption" data-start="142.8" data-duration="4.2" data-track-index="3" data-layout-allow-overlap>AI on triage only reaches 641. Hybrid lands at 302.</div>
+      <div class="clip caption" data-start="147.0" data-duration="4.7" data-track-index="3" data-layout-allow-overlap>The queue, not the task, decided.</div>
+
+      <div class="clip caption" data-start="170.6" data-duration="2.4" data-track-index="3" data-layout-allow-overlap>Resolution wait dominates.</div>
+      <div class="clip caption" data-start="173.0" data-duration="2.7" data-track-index="3" data-layout-allow-overlap>Speeding triage feeds a full resolver.</div>
+      <div class="clip caption" data-start="175.7" data-duration="3.41" data-track-index="3" data-layout-allow-overlap>That is why task-level ROI is the wrong instrument.</div>
+
+      <div class="clip caption" data-start="200.6" data-duration="2.6" data-track-index="3" data-layout-allow-overlap>Released hours are not payroll.</div>
+      <div class="clip caption" data-start="203.2" data-duration="6.2" data-track-index="3" data-layout-allow-overlap>Under these illustrative costs, ROI stays withheld on a fixed workload, and subscription break-even is not in range.</div>
+      <div class="clip caption" data-start="209.4" data-duration="5.32" data-track-index="3" data-layout-allow-overlap>Operationally strongest is not automatically fundable.</div>
+
+      <div class="clip caption" data-start="240.6" data-duration="2.2" data-track-index="3" data-layout-allow-overlap>This is decision support, not a guarantee.</div>
+      <div class="clip caption" data-start="242.8" data-duration="2.26" data-track-index="3" data-layout-allow-overlap>Simulate before you automate.</div>
+
+      <audio id="vo1" data-start="0.8" data-duration="9.792" data-track-index="4" data-volume="1" src="assets/voice/01-hook.wav"></audio>
+      <audio id="vo2" data-start="20.8" data-duration="9.984" data-track-index="5" data-volume="1" src="assets/voice/02-options.wav"></audio>
+      <audio id="vo3" data-start="45.6" data-duration="7.232" data-track-index="6" data-volume="1" src="assets/voice/03-jira.wav"></audio>
+      <audio id="vo4" data-start="65.6" data-duration="10.389" data-track-index="7" data-volume="1" src="assets/voice/04-ingest.wav"></audio>
+      <audio id="vo5" data-start="100.6" data-duration="9.899" data-track-index="8" data-volume="1" src="assets/voice/05-assumptions.wav"></audio>
+      <audio id="vo6" data-start="130.6" data-duration="21.099" data-track-index="9" data-volume="1" src="assets/voice/06-results.wav"></audio>
+      <audio id="vo7" data-start="170.6" data-duration="8.512" data-track-index="10" data-volume="1" src="assets/voice/07-wait.wav"></audio>
+      <audio id="vo8" data-start="200.6" data-duration="14.123" data-track-index="11" data-volume="1" src="assets/voice/08-economics.wav"></audio>
+      <audio id="vo9" data-start="240.6" data-duration="4.459" data-track-index="12" data-volume="1" src="assets/voice/09-close.wav"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      function fade(oldSel, newSel, t, d) {
+        if (oldSel) tl.to(oldSel, { filter: "blur(10px)", opacity: 0, duration: d, ease: "power2.inOut" }, t);
+        if (newSel) tl.fromTo(newSel, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: d, ease: "power2.inOut" }, t);
+      }
+      tl.from("#scene1 .lede", { y: 16, opacity: 0, duration: 0.55, ease: "power2.out" }, 0.28);
+      tl.from("#scene1 .eyebrow", { y: 10, opacity: 0, duration: 0.4, ease: "power2.out" }, 0.18);
+      fade("#scene1", "#scene2", 20.0, 0.7);
+      tl.from("#opt1", { y: 36, opacity: 0, duration: 0.5, ease: "power3.out" }, 20.5);
+      tl.from("#opt2", { y: 36, opacity: 0, duration: 0.5, ease: "expo.out" }, 20.7);
+      tl.from("#opt3", { y: 36, opacity: 0, duration: 0.5, ease: "power2.out" }, 20.9);
+      fade("#scene2", "#scene3", 45.0, 0.7);
+      tl.from("#scene3 .shot-wrap", { y: 28, opacity: 0, duration: 0.7, ease: "power3.out" }, 45.5);
+      fade("#scene3", "#scene4", 65.0, 0.7);
+      fade("#scene4", "#scene5", 100.0, 0.7);
+      fade("#scene5", "#scene6", 130.0, 0.7);
+      tl.from("#scene6 .bar-row", { x: -24, opacity: 0, duration: 0.45, stagger: 0.12, ease: "power2.out" }, 131.0);
+      fade("#scene6", "#scene7", 170.0, 0.7);
+      fade("#scene7", "#scene8", 200.0, 0.7);
+      fade("#scene8", "#scene9", 240.0, 0.7);
+      tl.from("#scene9 .hero", { y: 20, opacity: 0, duration: 0.65, ease: "power3.out" }, 240.3);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

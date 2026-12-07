@@ -23,7 +23,7 @@ OpsTwin is an operational transformation laboratory for Jira that helps teams co
 **Native Jira (owner lab, not a public install link):**  
 https://opstwin-dev.atlassian.net/jira/servicedesk/projects/OPS/queues/apps/73670daa-a329-4491-8a96-89bf239b203b/4b3fdf0a-e3f3-4589-a7ce-97b7098982db
 
-**Demo video URL:** _pending owner recording_ (`docs/codegeist/DEMO_SCRIPT.md`)
+**Demo video URL:** _pending public YouTube_ — local master `submission-video/opstwin-codegeist-demo.mp4` (4:25; upload notes in `submission-video/YOUTUBE.md`)
 
 **Canonical SHA:** `33d8cb5391420279b4a5021a58121ecd9a124132`
 

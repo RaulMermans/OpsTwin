@@ -1,0 +1,1 @@
+OpsTwin for Jira sits on the service project. It is a decision laboratory, not a bot that changes live work.

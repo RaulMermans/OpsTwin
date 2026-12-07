@@ -1,6 +1,8 @@
 # Demo video — production inputs
 
-Official limit: **under 5 minutes**. Judges need not watch beyond 5:00. Public YouTube. No third-party music. **Video has not been produced.**
+Official limit: **under 5 minutes**. Judges need not watch beyond 5:00. Public YouTube. No third-party music.
+
+Produced file: `submission-video/opstwin-codegeist-demo.mp4` (4:25, Kokoro `af_heart`, English captions, no music). YouTube upload and Devpost paste remain owner-gated. See `submission-video/YOUTUBE.md`.
 
 ## Shot list and narration
 
@@ -35,6 +37,6 @@ Official limit: **under 5 minutes**. Judges need not watch beyond 5:00. Public Y
 
 ## Remaining owner actions
 
-1. Record the timeline.
-2. Upload public YouTube.
+1. Watch `submission-video/opstwin-codegeist-demo.mp4` end to end.
+2. Upload public YouTube (title/description/thumbnail in `submission-video/YOUTUBE.md`).
 3. Paste URL into Devpost (not done here).

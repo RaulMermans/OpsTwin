@@ -1,0 +1,103 @@
+1
+00:00:00,800 --> 00:00:04,510
+A support team is about to spend money on AI.
+
+2
+00:00:04,510 --> 00:00:08,220
+They do not know whether AI hits the actual constraint.
+
+3
+00:00:08,220 --> 00:00:10,590
+OpsTwin lets them simulate before they automate.
+
+4
+00:00:20,800 --> 00:00:24,000
+Hire, assist every ticket with AI, or automate a fraction of requests.
+
+5
+00:00:24,000 --> 00:00:27,100
+Each option looks plausible in a spreadsheet.
+
+6
+00:00:27,100 --> 00:00:30,780
+None of those spreadsheets is the queue.
+
+7
+00:00:45,600 --> 00:00:48,800
+OpsTwin for Jira sits on the service project.
+
+8
+00:00:48,800 --> 00:00:52,830
+It is a decision laboratory, not a bot that changes live work.
+
+9
+00:01:05,600 --> 00:01:09,000
+Authorized, read-only ingest from this project.
+
+10
+00:01:09,000 --> 00:01:12,400
+This laboratory has five synthetic requests.
+
+11
+00:01:12,400 --> 00:01:15,990
+That is enough to prove the path, not enough to claim history.
+
+12
+00:01:40,600 --> 00:01:44,000
+Capacity and processing times are explicit analyst assumptions.
+
+13
+00:01:44,000 --> 00:01:46,600
+Status residence is not service time.
+
+14
+00:01:46,600 --> 00:01:50,500
+Holdout can fail — and the product says so.
+
+15
+00:02:10,600 --> 00:02:16,800
+On a congested operation — one triage, one resolver, 800 requests in 30 days —
+
+16
+00:02:16,800 --> 00:02:22,800
+hiring at the bottleneck drops mean cycle from 734 minutes to 138.
+
+17
+00:02:22,800 --> 00:02:27,000
+AI on triage only reaches 641. Hybrid lands at 302.
+
+18
+00:02:27,000 --> 00:02:31,700
+The queue, not the task, decided.
+
+19
+00:02:50,600 --> 00:02:53,000
+Resolution wait dominates.
+
+20
+00:02:53,000 --> 00:02:55,700
+Speeding triage feeds a full resolver.
+
+21
+00:02:55,700 --> 00:02:59,110
+That is why task-level ROI is the wrong instrument.
+
+22
+00:03:20,600 --> 00:03:23,200
+Released hours are not payroll.
+
+23
+00:03:23,200 --> 00:03:29,400
+Under these illustrative costs, ROI stays withheld on a fixed workload, and subscription break-even is not in range.
+
+24
+00:03:29,400 --> 00:03:34,720
+Operationally strongest is not automatically fundable.
+
+25
+00:04:00,600 --> 00:04:02,800
+This is decision support, not a guarantee.
+
+26
+00:04:02,800 --> 00:04:05,060
+Simulate before you automate.
