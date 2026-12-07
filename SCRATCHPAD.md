@@ -2,7 +2,8 @@
 
 ## PX-2 — 2026-12-07
 
-- Branch `feat/px2-decision-intelligence-release` from master `f9b3a33`. Checkpoints: `checkpoint/px1-complete` (PX-1), `checkpoint/px0-start` (CG-8). Not pushed. No Forge/Vercel deploy.
+- Branch `feat/px2-decision-intelligence-release` SHA `39dbcd9`. PR https://github.com/RaulMermans/OpsTwin/pull/20. Checkpoints: `checkpoint/px1-complete` (PX-1), `checkpoint/px0-start` (CG-8).
+- Forge development **3.14.0** deployed 2026-12-07. Install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815` Up-to-date on `opstwin-dev.atlassian.net`. HMAC/Vercel unchanged. Production/Sharing not deployed. Agent cannot see Custom UI inside the Jira iframe; live journeys need owner click-through.
 - Integrity: financial attractiveness ≠ rank; decision stale fail-closed; outdated baseline cannot execute; source-specific My Operation; Decision Workspace A–G; JSON export without tokens.
 - `pnpm verify:forge`: 115 tests + Custom UI production build. `pnpm verify` exit 0 this session.
 - Live Jira journeys, participants, Forge production, Sharing link, Devpost: NOT RUN / owner-gated.
