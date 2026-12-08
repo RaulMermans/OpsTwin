@@ -901,6 +901,15 @@ export function decisionIsStale(record, calibration, experiment, economics) {
   return false;
 }
 
+// Same identities decisionIsStale compares against (cg5 evidence carries both a request label and a hash).
+export function decisionEvidenceBinding(calibration, experiment, economics) {
+  return {
+    baselineFingerprint: calibration?.evidence?.modelFingerprint ?? null,
+    experimentId: experimentIdentityOf(experiment),
+    economicEvaluationId: economicIdentityOf(economics),
+  };
+}
+
 export function decisionLifecycleState(record, calibration, experiment, economics) {
   if (!record || record.decisionState === "no_decision_yet" || record.decisionState === "undecided") return "undecided";
   if (decisionIsStale(record, calibration, experiment, economics)) return "requires_review";
@@ -1005,7 +1014,8 @@ export function declaredDemand({ sourceMode, manualSpec, jiraStaffing, snapshot,
 export function processRepresentation({ sourceMode, manualSpec, jiraStaffing, calibration, snapshot }) {
   const inventory = calibration?.evidence?.baselineInventory;
   const constructed = Boolean(calibration?.evidence?.constructedModel) && calibration?.status === "completed";
-  const draft = sourceMode === "manual" ? manualSpec : jiraStaffing;
+  // Synthetic fixtures have no user draft; never show another source's draft as this operation.
+  const draft = sourceMode === "manual" ? manualSpec : sourceMode === "synthetic" ? null : jiraStaffing;
   const demand = declaredDemand({ sourceMode, manualSpec, jiraStaffing, snapshot, calibration });
   const volume = demand.value;
   const routing = constructed
@@ -1066,6 +1076,13 @@ export function experimentStatusLabel(experiment) {
   return "Ready";
 }
 
+export function constructedModelApproval(calibration) {
+  const draft = calibration?.evidence?.constructedModel ? calibration?.boundDraft : null;
+  if (!draft || draft.mode === "manual") return null;
+  if (draft.mode === "synthetic") return draft.approveLabAssumptions === true;
+  return draft.assumptionsApproved === true;
+}
+
 export function portableAnalysis(bundle) {
   const evidence = bundle.calibration?.evidence;
   const experimentEvidence = bundle.experiment?.evidence;
@@ -1086,7 +1103,8 @@ export function portableAnalysis(bundle) {
     baseline: {
       fingerprint: evidence?.modelFingerprint ?? null,
       status: bundle.calibration?.status ?? null,
-      approved: bundle.assumptionsApproved === true,
+      // Approval that bound the constructed model, per source; manual values are user-defined (no approval step).
+      assumptionsApprovedForConstructedModel: constructedModelApproval(bundle.calibration),
       parameters: (evidence?.parameterEstimates ?? []).map((item) => ({
         parameterId: item.parameterId ?? null,
         value: item.value ?? null,

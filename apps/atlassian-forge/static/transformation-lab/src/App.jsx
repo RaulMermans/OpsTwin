@@ -101,9 +101,9 @@ function OperationSummary({ preferences, sourceMode, calibration, snapshot, manu
             : "unavailable"}
       </dd>
       <dt>Intake staff</dt>
-      <dd>{inventory?.triageCapacity ?? (sourceMode === "manual" ? manualSpec.triageCapacity : jiraStaffing.triageCapacity) ?? "unavailable"}</dd>
+      <dd>{inventory?.triageCapacity ?? process.stages[1].capacity ?? "unavailable"}</dd>
       <dt>Resolution staff</dt>
-      <dd>{inventory?.resolutionCapacity ?? (sourceMode === "manual" ? manualSpec.resolutionCapacity : jiraStaffing.resolutionCapacity) ?? "unavailable"}</dd>
+      <dd>{inventory?.resolutionCapacity ?? process.stages[2].capacity ?? "unavailable"}</dd>
       <dt>Model classification</dt>
       <dd>{evidenceKindLabel({ sourceMode, calibration, importState })}</dd>
       <dt>Historical validation</dt>

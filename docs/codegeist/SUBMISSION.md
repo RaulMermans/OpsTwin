@@ -20,12 +20,9 @@ OpsTwin is an operational transformation laboratory for Jira that helps teams co
 
 **Product URL:** https://ops-twin.vercel.app
 
-**Native Jira (owner lab, not a public install link):**  
-https://opstwin-dev.atlassian.net/jira/servicedesk/projects/OPS/queues/apps/73670daa-a329-4491-8a96-89bf239b203b/4b3fdf0a-e3f3-4589-a7ce-97b7098982db
-
 **Demo video URL:** _pending public YouTube_ — local master `submission-video/opstwin-codegeist-demo.mp4` (4:25; upload notes in `submission-video/YOUTUBE.md`)
 
-**Canonical SHA:** `33d8cb5391420279b4a5021a58121ecd9a124132`
+**Canonical SHA:** `33d8cb5391420279b4a5021a58121ecd9a124132` (Forge production 2.0.0). CE-0 fixes are pending merge and deploy; see `docs/competitive-excellence/CE-0_REPORT.md`.
 
 **Forge production:** 2.0.0 on `opstwin-dev.atlassian.net` (install `edb5513d-7bcd-4130-a790-c2356b2f0b4c`)
 
@@ -93,6 +90,8 @@ The standalone OpsTwin simulation product predates Codegeist. During the competi
 Iframe automation vs Custom UI; five-ticket laboratory vs representative history; 20×2 vs 80×8 ranking instability; withheld ROI when period basis is missing; Git auto-deploy replacing a validated Vercel alias.
 
 ## Privacy and limitations
+
+Privacy notice: `docs/codegeist/PRIVACY.md`. Support: GitHub issues.
 
 Read-only scopes. No comments/descriptions/attachments on the remote. HMAC signing secret is not in the client. Project GET is not issue-level access. See `docs/integrations/atlassian/SECURITY.md`.
 
