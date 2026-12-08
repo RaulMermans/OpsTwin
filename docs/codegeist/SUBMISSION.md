@@ -1,104 +1,55 @@
-# Devpost submission draft — ready to paste, not submitted
+# Codegeist 2026 — Devpost paste draft
 
-Competition: [Codegeist 2026](https://codegeist2026.devpost.com/). Deadline **22 December 2026, 12:00 pm PT**.
+**Status:** copy ready; submission blocked by hosted acceptance, independent installation, exact Sharing URL and public YouTube video. **Category:** Apps for Business Teams. **Bonus prizes:** none claimed. **Deadline:** 22 December 2026, 12:00 pm PST. [Official rules](https://codegeist2026.devpost.com/rules).
 
-## Fields
+## Form fields
 
 **Project name:** OpsTwin for Jira
-
 **Tagline:** Simulate before you automate.
-
-**Category:** Apps for Business Teams
-
-**Bonus prizes:** none (no `rovo:agent`, `rovo:mcp`, or Teamwork Graph modules; Marketplace listing not filed)
-
-**Short description:**
-
-OpsTwin is an operational transformation laboratory for Jira that helps teams compare human, AI-assisted, and hybrid operating models before committing to change. Using discrete-event simulation and economic analysis, it exposes bottlenecks, operational trade-offs, and investment conditions under explicit assumptions.
-
+**Short description:** OpsTwin helps service teams compare staffing, AI assistance and hybrid automation in an explicit operational model, then examine the financial case before a person decides.
 **Repository:** https://github.com/RaulMermans/OpsTwin
-
 **Product URL:** https://ops-twin.vercel.app
+**Installation URL:** [exact owner Sharing URL pending]
+**Public video URL:** [pending hosted footage, final render and owner upload]
+**Setup instructions:** docs/codegeist/REVIEWER.md
+**Built with:** Atlassian Forge Custom UI, Jira/JSM read-only APIs, Forge Remote, FastAPI, SimPy, Pydantic, Next.js and Vercel.
 
-**Demo video URL:** _pending public YouTube_ — local master `submission-video/opstwin-codegeist-demo.mp4` (4:25; upload notes in `submission-video/YOUTUBE.md`)
+## Inspiration
 
-**Canonical SHA:** `33d8cb5391420279b4a5021a58121ecd9a124132` (Forge production 2.0.0). CE-0 fixes are pending merge and deploy; see `docs/competitive-excellence/CE-0_REPORT.md`.
+What if AI isn't the answer? Service teams face pressure to automate, yet a faster task may leave the main queue untouched. Hiring can also add cost without shortening a journey when spare capacity already exists. Teams need a way to test an operating change against the complete service flow before committing resources.
 
-**Forge production:** 2.0.0 on `opstwin-dev.atlassian.net` (install `edb5513d-7bcd-4130-a790-c2356b2f0b4c`)
+## What it does
 
-**Installation link:** _owner copies from_ https://developer.atlassian.com/console/myapps/73670daa-a329-4491-8a96-89bf239b203b/manage/distribution _after setting Distribution = Sharing_
+OpsTwin is operational transformation decision intelligence inside Jira. A user selects an objective and a source: an authorized Jira/JSM project, a mapped CSV event log, a manual operation, or a synthetic demonstration. They inspect evidence, confirm applicable active-work data and assumptions, and construct an exploratory model. The lab compares the current operation with supported staffing, AI-assisted and compatible hybrid alternatives using paired simulation runs. Intelligence presents cycle time, queues and uncertainty. Investment separates operational change from realizable cash under declared costs and period basis. The user selects an option, records a rationale and downloads the analysis. OpsTwin does not change live work.
 
-## Built with
+## How we built it
 
-Atlassian Forge (Custom UI, JSM queue page, Jira project page), Forge Remote, Jira Cloud / JSM REST (read-only), FastAPI, SimPy, Pydantic, Next.js / Vercel (simulation remote).
-
-## How it meets the Forge requirement
-
-OpsTwin for Jira is a Forge app (`apps/atlassian-forge`) with `jiraServiceManagement:queuePage` and `jira:projectPage`. Simulation and economics run on an external remote (`https://ops-twin.vercel.app`) authenticated with Forge Invocation Tokens. This is **not** Runs on Atlassian.
-
-## Full description
-
-Organizations are pressed to put AI into support and back office work. Making a single task faster does not necessarily shorten end-to-end time, raise completions, or repay the spend. Queues, downstream capacity, and whether released hours become cash decide the outcome.
-
-OpsTwin is a **transformation decision laboratory**. Inside Jira, a team can ingest authorized operational evidence (Jira/JSM, CSV, manual configuration, or a synthetic demonstration), review mapping and assumptions, simulate current operations against hiring, AI-assisted processing, and hybrid automation, then evaluate illustrative finances. The product does not execute the transformation against live work.
-
-**Who it is for:** ITSM and operations leaders, service delivery managers, AI transformation teams, consultants. Secondary: finance partners who need explicit assumptions rather than a single ROI number.
-
-**What it demonstrated on the congested reference operation** (800 requests / 30 days, 1+1 staff, 12/40 minutes, 80 items × 8 paired runs, seed 20261127): mean cycle 733.9 min baseline, 138.4 with extra staff at both stages, 640.9 with AI on triage, 302.3 with 25% hybrid auto-complete. Resolution waiting dominates. Speeding the wrong stage does not fix the system. Full package: `research/codegeist/findings.md`.
-
-**What it does not claim:** proven real-world ROI, accurate historical forecasting, enterprise multi-tenant certification, universal Jira workflow coverage, or autonomous optimization.
-
-## Problem
-
-Task-level automation cases ignore bottlenecks, contention, demand, implementation cost, and realization. Teams discover the mistake after they have already deployed.
-
-## Solution
-
-Simulate system-wide operational and financial consequences under declared assumptions, then decide.
-
-## Atlassian integration
-
-Read-only Jira/JSM ingest, project and principal authorization, minimized payloads, signed operational evidence for finance, native lab UX. Four input modes share the same Core model family.
-
-## Architecture
-
-```
-Jira / JSM  →  Forge (asUser, read-only)  →  canonical snapshot
-CSV / manual / synthetic                 →  validated inputs
-        ↓
-Calibration + assumption review
-        ↓
-Simulation engine (external remote, FIT)
-        ↓
-Paired transformation comparison → signed experiment evidence
-        ↓
-Economic evaluation + decision brief
-```
-
-Forge does not host the discrete-event engine.
-
-## Innovation
-
-Workflow tools help teams execute. OpsTwin helps them choose **which** operating model is worth executing. Differentiation is decision support before automation, not a claim that other categories never simulate.
-
-## Competition-period vs pre-existing
-
-The standalone OpsTwin simulation product predates Codegeist. During the competition the team built the isolated Forge app, FIT remote, operational snapshots, calibration, BYOD (Jira/CSV/manual), intervention adapters, native multi-scenario lab, signed evidence, and economic decision overlay. Do not describe the entire engine as a hackathon prototype.
+The Forge app places Custom UI in Jira/JSM project surfaces and uses authorized, read-only project ingestion. Jira records are normalized into a canonical snapshot; CSV, manual and synthetic modes enter the same Core model family. Calibration keeps observed work separate from approved assumptions: status residence is never assumed to be active handling. The pre-existing discrete-event simulation engine runs paired alternatives through an external Forge Remote protected by Forge Invocation Tokens. Signed operational evidence binds the economic evaluation, and freshness checks bind a person's decision to the current experiment. The browser does not author financial evidence.
 
 ## Challenges
 
-Iframe automation vs Custom UI; five-ticket laboratory vs representative history; 20×2 vs 80×8 ranking instability; withheld ROI when period basis is missing; Git auto-deploy replacing a validated Vercel alias.
+The difficult part was preserving what the evidence actually says. Sparse Jira history cannot establish processing time from status duration. A partially extracted dataset cannot become a complete snapshot. A source change must invalidate dependent models and decisions. Paired experiments need a shared identity, while fixed-workload and recurring-period finance require different bases. Released hours do not become payroll savings without a feasible realization mechanism. The UI had to make these limits visible while keeping the first useful path short.
 
-## Privacy and limitations
+## Accomplishments
 
-Privacy notice: `docs/codegeist/PRIVACY.md`. Support: GitHub issues.
+In a controlled congested manual model, resolution carried the queue pressure. Across 80 items and eight paired replications, current mean cycle time was 733.9 minutes; adding one staff member at **each** stage was 138.4, hybrid automation 302.3, and AI-assisted triage 640.9. The AI paired interval crosses zero, so its improvement is inconclusive. In a separate spare-capacity model, adding staff left cycle time unchanged at 17.6 minutes. In controlled CSV fixtures with identical arrivals, explicitly confirmed active-work records changed triage and resolution estimates and the resulting modeled cycle time. These are exploratory or controlled results, not customer outcomes. The eight- and five-run intervals fall below the documented reliable sample-size threshold.
 
-Read-only scopes. No comments/descriptions/attachments on the remote. HMAC signing secret is not in the client. Project GET is not issue-level access. See `docs/integrations/atlassian/SECURITY.md`.
+## What we learned
 
-## Future
+The effect of a proposed intervention depends on demand, routing, queues and capacity across the operation. Speeding triage may feed a constrained resolution stage. Hiring helps a different configuration and does nothing in a spare-capacity example. Even a modeled service improvement does not prove a good investment: recurring costs are illustrative, cash may be infeasible to realize, and ROI must be withheld when its period basis is absent.
 
-Holdout-validated calibration on genuine history; second-site isolation. Not in this freeze: Excel, new topologies, Rovo agents, Marketplace, Devpost click.
+## What's next
 
-## Installation
+Complete hosted CE-1 acceptance, independent installation and consented first-time user research. Future work could validate calibration against genuine holdout history and test decisions with real operators. These are plans, not implemented or validated outcomes.
 
-See `docs/codegeist/REVIEWER.md`.
+## Competition-period disclosure
+
+The standalone OpsTwin Core engine predates Codegeist. During the competition we built the isolated Forge app and remote integration, operational evidence and snapshot pipeline, calibration, Jira/CSV/manual/synthetic source modes, intervention adapters, signed operational evidence, economic overlay and native product experience. This submission does not claim that the entire engine was created during Codegeist.
+
+## Forge requirement and limits
+
+The Forge manifest declares Jira Service Management queue and Jira project pages. The app runs in Forge; simulation and economics run on an external remote authenticated through Forge Invocation Tokens. It is not a Runs on Atlassian submission. No Rovo, MCP, Teamwork Graph or Marketplace bonus eligibility is claimed. The exact Sharing link, production version and independent installation must be verified before submission. See CLAIM_REGISTER.md and PRIVACY.md.
+
+## Release identity at draft time
+
+On 8 December, merged master was b9c5f51564d172a7c20aa9b49fae3482fb85764a; GitHub CI run 48117416714 succeeded, and Vercel production alias pointed to READY deployment dpl_BskaZdC8QrQC81qeyeWHwkksGhqe for that SHA. This establishes remote Git provenance only. Forge development and production versions, CE-1 UI hosting, and end-to-end compatibility are unverified.

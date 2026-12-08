@@ -1,12 +1,14 @@
 # OpsTwin for Jira — reviewer quick start
 
-Target: understand OpsTwin and see a first experiment about three minutes after installing. This is a usability target and has not been measured yet.
+OpsTwin helps you compare operating changes before committing resources. Start with the synthetic demonstration; it needs no historical Jira data. The three-minute first-result target has not been measured.
+
+**Release note (8 December):** The owner supplied a Sharing URL, but independent installation has not been tested. The last documented Forge production 2.0.0 predates the CE-1 interface. Use these instructions after the owner confirms the CE-1 deployments and hosted acceptance.
 
 You do **not** need the Forge CLI, this repository, a local environment, API keys, or access to the owner's site.
 
 ## 1. Install (about 1 minute)
 
-**Installation link:** _pending — the owner pastes the link exactly as shown in Developer console → Distribution after ticking Jira._
+**Installation link:** _owner-supplied; final Devpost field must contain the exact URL after independent installation succeeds. Do not reconstruct its signature._
 
 You need:
 
@@ -21,13 +23,13 @@ Steps:
 ## 2. First experiment (about 2 minutes)
 
 1. **My Operation:** pick the objective _Evaluate AI investment_, then pick _Explore a synthetic demonstration_.
-2. Open **Operation & model**. Tick _I explicitly accept laboratory assumptions_. These are the only assumptions to approve for the demo. Click **Construct baseline**. Expected model fingerprint: `5fd67b9a…eb243`.
+2. Open **Operation & model**. Review the process and tick _I explicitly accept laboratory assumptions_. Click **Construct baseline**. The baseline is exploratory.
 3. **Transformation Lab:** keep human expansion (+1/+1), AI-assisted triage (50% coverage, 40% faster), and hybrid (25% auto-complete) ticked, then **Run multi-scenario experiment**. The default 20 items × 5 paired runs takes a few seconds.
 4. **Intelligence:** mean cycle time is 17.6 min for the current operation and for human expansion, 16.7 for AI-assisted and 14.1 for hybrid.
    - Extra staff changes nothing because nothing is queueing.
    - The AI-assisted interval (−2.0 to +0.2 min) crosses zero, so it is inconclusive.
    - Hybrid is faster in all 5 paired runs (−6.2 to −0.7 min).
-5. **Investment:** click **Evaluate investment**. With a fixed workload, no released hours become cash. The AI options cost 12,000 EUR to implement, so no option is financially attractive. ROI and payback are withheld when no period basis exists. A faster operation is not automatically a good investment.
+5. **Investment:** click **Evaluate investment**. In this fixed-workload illustration, released hours are not realized as cash. ROI and payback are withheld without a valid period basis. A faster operation is not automatically a good investment.
 6. **Decision:** choose any option, including keeping the current operation, and write your reason. Selecting an option records it against the current evidence. Then **Download portable analysis (JSON)** to get `opstwin-analysis.json`. OpsTwin never picks for you.
 
 What this shows: a modeled improvement in operations and a financially attractive investment are separate questions, and OpsTwin keeps them separate.
@@ -62,5 +64,8 @@ Results are exploratory. Synthetic, CSV and manual models are not historically v
 |---|---|
 | App | `ari:cloud:ecosystem::app/73670daa-a329-4491-8a96-89bf239b203b` |
 | Remote | <https://ops-twin.vercel.app> |
-| Forge production | 2.0.0 (7 Dec, from `33d8cb5`). CE-0 fixes are not deployed yet; see `docs/competitive-excellence/CE-0_REPORT.md` |
+| Merged Core/remote source | `b9c5f51564d172a7c20aa9b49fae3482fb85764a` (8 Dec) |
+| Vercel production | `dpl_BskaZdC8QrQC81qeyeWHwkksGhqe`, READY at that SHA |
+| Forge development | Last recorded 3.16.0; current version unverified |
+| Forge production | Last recorded 2.0.0 (7 Dec); current version and CE-1 compatibility unverified |
 | Scopes | `read:jira-work`, `read:servicedesk-request` |

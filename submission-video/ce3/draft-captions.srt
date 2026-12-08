@@ -1,0 +1,167 @@
+1
+00:00:00,000 --> 00:00:06,250
+What if AI isn't the answer?
+
+2
+00:00:06,250 --> 00:00:12,500
+A service team is under pressure to automate.
+
+3
+00:00:12,500 --> 00:00:18,750
+But speeding one task will not necessarily shorten the wait for a customer.
+
+4
+00:00:18,750 --> 00:00:25,000
+Before spending, the team needs to understand the whole operation.
+
+5
+00:00:25,000 --> 00:00:31,667
+OpsTwin is an operational transformation laboratory inside Jira.
+
+6
+00:00:31,667 --> 00:00:38,333
+It lets teams compare staffing, AI assistance and hybrid automation before investing.
+
+7
+00:00:38,333 --> 00:00:45,000
+It does not change live work.
+
+8
+00:00:45,000 --> 00:00:53,750
+The user chooses the question and the evidence source: Jira, a mapped CSV, a manual operation, or a demonstration.
+
+9
+00:00:53,750 --> 00:01:02,500
+For this example, we define a support flow with triage and resolution.
+
+10
+00:01:02,500 --> 00:01:11,250
+We review capacity, handling time, routing and the assumptions we approve.
+
+11
+00:01:11,250 --> 00:01:20,000
+This is an exploratory model, not a forecast of a real team.
+
+12
+00:01:20,000 --> 00:01:27,500
+Here is the decision: for a declared 800 requests in 30 days, should this team add staff, assist triage with AI, or automate a compatible portion of the route?
+
+13
+00:01:27,500 --> 00:01:35,000
+The current model has one triage and one resolution server.
+
+14
+00:01:35,000 --> 00:01:42,500
+We run eighty items across eight paired replications.
+
+15
+00:01:42,500 --> 00:01:50,000
+Current mean cycle time is 734 minutes.
+
+16
+00:01:50,000 --> 00:01:57,500
+Adding one person at each stage brings it to 138.
+
+17
+00:01:57,500 --> 00:02:05,000
+Hybrid reaches 302.
+
+18
+00:02:05,000 --> 00:02:12,500
+AI-assisted triage has a 641-minute point estimate.
+
+19
+00:02:12,500 --> 00:02:20,000
+The numbers are model outputs under declared assumptions.
+
+20
+00:02:20,000 --> 00:02:28,000
+The main pressure is at resolution: roughly 733 minutes of waiting per resolution visit, with 99 percent modeled utilization.
+
+21
+00:02:28,000 --> 00:02:36,000
+Faster triage feeds that queue.
+
+22
+00:02:36,000 --> 00:02:44,000
+AI-assisted triage's paired interval crosses no change, so this comparison is inconclusive.
+
+23
+00:02:44,000 --> 00:02:52,000
+Added staff and hybrid reduce modeled mean cycle time here.
+
+24
+00:02:52,000 --> 00:03:00,000
+But hiring is not always the answer either: in a separate spare-capacity model, adding staff left cycle time at 17.6 minutes.
+
+25
+00:03:00,000 --> 00:03:07,500
+Different evidence can change the model.
+
+26
+00:03:07,500 --> 00:03:15,000
+In two controlled CSV fixtures with identical arrivals, fourteen valid work episodes per stage give triage estimates of 6.4 and 38.1 minutes, and resolution estimates of 15.5 and 93.0.
+
+27
+00:03:15,000 --> 00:03:22,500
+Modeled cycle time changes from 21.9 to 134.1 minutes.
+
+28
+00:03:22,500 --> 00:03:30,000
+The analyst must explicitly confirm that these records represent complete active work before OpsTwin uses them to estimate handling.
+
+29
+00:03:30,000 --> 00:03:35,000
+A better operational result is a different question from an attractive investment.
+
+30
+00:03:35,000 --> 00:03:40,000
+In a recurring-period illustration, an extra person at both stages costs 156,000 euros a year.
+
+31
+00:03:40,000 --> 00:03:45,000
+The AI package adds 21,600 euros.
+
+32
+00:03:45,000 --> 00:03:50,000
+These are declared example costs, not observed spending.
+
+33
+00:03:50,000 --> 00:03:55,000
+Here the busy-hours guard withholds realizable cash and net benefit.
+
+34
+00:03:55,000 --> 00:04:00,000
+For a fixed workload without a valid period basis, ROI and payback are withheld.
+
+35
+00:04:00,000 --> 00:04:05,000
+Released capacity is not automatically cash.
+
+36
+00:04:05,000 --> 00:04:09,286
+The user reviews the trade-offs, chooses whether to keep the current operation or investigate a change, records why, and exports the analysis.
+
+37
+00:04:09,286 --> 00:04:13,571
+OpsTwin does not choose or implement the transformation.
+
+38
+00:04:13,571 --> 00:04:17,857
+Your operation.
+
+39
+00:04:17,857 --> 00:04:22,143
+Your evidence.
+
+40
+00:04:22,143 --> 00:04:26,429
+Your decision.
+
+41
+00:04:26,429 --> 00:04:30,714
+OpsTwin.
+
+42
+00:04:30,714 --> 00:04:35,000
+Simulate before you automate.
