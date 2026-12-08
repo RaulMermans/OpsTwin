@@ -1,0 +1,385 @@
+{
+  "evidenceCategory": "controlled_local_csv_engine_experiment",
+  "execution": {
+    "baseSeed": 20261127,
+    "itemCount": 20,
+    "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+    "runCount": 5
+  },
+  "interventions": [
+    {
+      "alternativeId": "human-expansion",
+      "intervention": {
+        "extraResolutionCapacity": 1,
+        "extraTriageCapacity": 0,
+        "kind": "capacity"
+      }
+    },
+    {
+      "alternativeId": "ai-assisted",
+      "intervention": {
+        "coverage": 0.5,
+        "kind": "ai_assisted",
+        "processingReduction": 0.4,
+        "reviewOverheadMinutes": 0.25,
+        "stageId": "resolution"
+      }
+    }
+  ],
+  "rows": {
+    "fast": {
+      "alternatives": {
+        "ai-assisted": 18.98939309083704,
+        "human-expansion": 21.654944097595102
+      },
+      "baselineCycleMinutes": 21.912144598955052,
+      "experimentIdentity": "2a2281d47738517f6f18f21a75801ee560fb30d6aff28f438f6e704b7f776ff2",
+      "file": "docs/product-experience/fixtures/ce1-fast-recorded-work.csv",
+      "financialIllustration": {
+        "assumptions": {
+          "aiCostPerAutomatedCase": 0,
+          "aiSubscriptionMonthly": 800.0,
+          "baselineResolutionFte": 1.0,
+          "baselineTriageFte": 1.0,
+          "currency": "EUR",
+          "evaluationBasis": "fixed_workload",
+          "evaluationMonths": 12,
+          "expectedDemandPerMonth": 30.0,
+          "implementationCost": 12000.0,
+          "monthlyStaffCostPerFte": 6500.0,
+          "origin": "csv_exploratory",
+          "paidHoursPerMonth": 160,
+          "realizationMechanism": "none",
+          "realizationRate": 0.0,
+          "schemaVersion": "cg7.v1",
+          "valueReleasedCapacity": false
+        },
+        "economicEvaluationIdentity": "ddabacada8bba6374e4ee0d5f21c2f36e6af9db62c5000819ea44fe2d2d82b22",
+        "operationalExperimentIdentity": "2a2281d47738517f6f18f21a75801ee560fb30d6aff28f438f6e704b7f776ff2",
+        "strategies": [
+          {
+            "averageCycleTime": 21.912144598955052,
+            "comparableCompletions": true,
+            "costPerSuccessfulCompletion": 14.599079156620126,
+            "decisionState": "insufficient_evidence_for_a_decision",
+            "durationDependentMetricsComparable": false,
+            "existingOperatingExpenditure": 291.98158313240253,
+            "incrementalAiCost": 0.0,
+            "incrementalInvestment": 0.0,
+            "incrementalStaffingCost": 0.0,
+            "interventionKind": "baseline",
+            "measurementMode": "fixed_workload",
+            "netBenefit": 0.0,
+            "notes": [
+              "Released processing hours are not cash savings unless a realization mechanism is selected.",
+              "Simulated utilization is not treated as payroll expenditure.",
+              "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+              "AI subscription is a period cost and is omitted from fixed-workload totals.",
+              "Period-based ROI is withheld on a fixed-workload measurement basis.",
+              "Payback is withheld unless a recurring-period demand projection is used."
+            ],
+            "oneTimeImplementationExpenditure": 0.0,
+            "paybackMonths": null,
+            "paybackStatus": "not_applicable",
+            "potentialCapacityValue": null,
+            "realizableCashBenefit": 0.0,
+            "recurringOperatingExpenditure": null,
+            "releasedHumanHours": 0.0,
+            "roi": null,
+            "status": "valid",
+            "strategyId": "baseline",
+            "successfulCompletions": 20.0,
+            "totalModeledCost": 291.98158313240253,
+            "unsuccessfulOutcomes": 0.0
+          },
+          {
+            "averageCycleTime": 21.654944097595102,
+            "comparableCompletions": true,
+            "costPerSuccessfulCompletion": 14.599079156620126,
+            "decisionState": "suitable_for_controlled_pilot_evaluation",
+            "durationDependentMetricsComparable": false,
+            "existingOperatingExpenditure": 291.98158313240253,
+            "incrementalAiCost": 0.0,
+            "incrementalInvestment": 0.0,
+            "incrementalStaffingCost": 0.0,
+            "interventionKind": "capacity",
+            "measurementMode": "fixed_workload",
+            "netBenefit": 0.0,
+            "notes": [
+              "Released processing hours are not cash savings unless a realization mechanism is selected.",
+              "Simulated utilization is not treated as payroll expenditure.",
+              "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+              "Extra FTE calendar payroll is omitted in fixed-workload mode. Use recurring_period to cost hiring.",
+              "AI subscription is a period cost and is omitted from fixed-workload totals.",
+              "Period-based ROI is withheld on a fixed-workload measurement basis.",
+              "Payback is withheld unless a recurring-period demand projection is used."
+            ],
+            "oneTimeImplementationExpenditure": 0.0,
+            "paybackMonths": null,
+            "paybackStatus": "not_applicable",
+            "potentialCapacityValue": null,
+            "realizableCashBenefit": 0.0,
+            "recurringOperatingExpenditure": null,
+            "releasedHumanHours": 0.0,
+            "roi": null,
+            "status": "valid",
+            "strategyId": "human-expansion",
+            "successfulCompletions": 20.0,
+            "totalModeledCost": 291.98158313240253,
+            "unsuccessfulOutcomes": 0.0
+          },
+          {
+            "averageCycleTime": 18.98939309083704,
+            "comparableCompletions": true,
+            "costPerSuccessfulCompletion": 12.675398773279355,
+            "decisionState": "suitable_for_controlled_pilot_evaluation",
+            "durationDependentMetricsComparable": false,
+            "existingOperatingExpenditure": 253.5079754655871,
+            "incrementalAiCost": 0.0,
+            "incrementalInvestment": 12000.0,
+            "incrementalStaffingCost": 0.0,
+            "interventionKind": "ai_assisted",
+            "measurementMode": "fixed_workload",
+            "netBenefit": -12000.0,
+            "notes": [
+              "Released processing hours are not cash savings unless a realization mechanism is selected.",
+              "Simulated utilization is not treated as payroll expenditure.",
+              "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+              "AI subscription is a period cost and is omitted from fixed-workload totals.",
+              "Period-based ROI is withheld on a fixed-workload measurement basis.",
+              "Payback is withheld unless a recurring-period demand projection is used."
+            ],
+            "oneTimeImplementationExpenditure": 12000.0,
+            "paybackMonths": null,
+            "paybackStatus": "not_applicable",
+            "potentialCapacityValue": null,
+            "realizableCashBenefit": 0.0,
+            "recurringOperatingExpenditure": null,
+            "releasedHumanHours": 0.9470426502600722,
+            "roi": null,
+            "status": "valid",
+            "strategyId": "ai-assisted",
+            "successfulCompletions": 20.0,
+            "totalModeledCost": 253.5079754655871,
+            "unsuccessfulOutcomes": 0.0
+          }
+        ]
+      },
+      "integrity": "passed",
+      "modelFingerprint": "92e694bf73476ec13f4d43265095f836dd6787a8ea68814f7ec582f8cd17d571",
+      "parameters": [
+        {
+          "id": "arrival.mean_interarrival_time",
+          "method": "homogeneous_poisson_mle",
+          "origin": "empirical_estimate",
+          "sampleSize": 14,
+          "value": 1383.0008333333333
+        },
+        {
+          "id": "triage.processing_time.mean",
+          "method": "worklog_episode_mean_exponential",
+          "origin": "empirical_estimate",
+          "sampleSize": 14,
+          "value": 6.357142857142857
+        },
+        {
+          "id": "resolution.processing_time.mean",
+          "method": "worklog_episode_mean_exponential",
+          "origin": "empirical_estimate",
+          "sampleSize": 14,
+          "value": 15.5
+        }
+      ],
+      "readiness": "model_constructed",
+      "snapshotFingerprint": "c544df9604a3b6652e0f4ef97b53638caad3ec47180a593518b9105fa2e8073b"
+    },
+    "insufficientEvidence": {
+      "caseCount": 7,
+      "resolution": {
+        "method": "approved_assumption",
+        "value": 20.0
+      },
+      "triage": {
+        "method": "approved_assumption",
+        "value": 8.0
+      }
+    },
+    "negativeControl": {
+      "resolution": {
+        "method": "approved_assumption",
+        "value": 20.0
+      },
+      "triage": {
+        "method": "approved_assumption",
+        "value": 8.0
+      }
+    },
+    "slow": {
+      "alternatives": {
+        "ai-assisted": 114.8801253875342,
+        "human-expansion": 129.97347782580928
+      },
+      "baselineCycleMinutes": 134.14436591425462,
+      "experimentIdentity": "dfea9930fdca3e6dd29f853e64e66c6d895aaca36b72fc88e1a3c555ba4d7cab",
+      "file": "docs/product-experience/fixtures/ce1-slow-recorded-work.csv",
+      "financialIllustration": {
+        "assumptions": {
+          "aiCostPerAutomatedCase": 0,
+          "aiSubscriptionMonthly": 800.0,
+          "baselineResolutionFte": 1.0,
+          "baselineTriageFte": 1.0,
+          "currency": "EUR",
+          "evaluationBasis": "fixed_workload",
+          "evaluationMonths": 12,
+          "expectedDemandPerMonth": 30.0,
+          "implementationCost": 12000.0,
+          "monthlyStaffCostPerFte": 6500.0,
+          "origin": "csv_exploratory",
+          "paidHoursPerMonth": 160,
+          "realizationMechanism": "none",
+          "realizationRate": 0.0,
+          "schemaVersion": "cg7.v1",
+          "valueReleasedCapacity": false
+        },
+        "economicEvaluationIdentity": "128b51a194c79f1d1f332a5e89effa9e498a7069d570e7808052e530d6ee478e",
+        "operationalExperimentIdentity": "dfea9930fdca3e6dd29f853e64e66c6d895aaca36b72fc88e1a3c555ba4d7cab",
+        "strategies": [
+          {
+            "averageCycleTime": 134.14436591425462,
+            "comparableCompletions": true,
+            "costPerSuccessfulCompletion": 86.96204482309903,
+            "decisionState": "insufficient_evidence_for_a_decision",
+            "durationDependentMetricsComparable": false,
+            "existingOperatingExpenditure": 1739.2408964619806,
+            "incrementalAiCost": 0.0,
+            "incrementalInvestment": 0.0,
+            "incrementalStaffingCost": 0.0,
+            "interventionKind": "baseline",
+            "measurementMode": "fixed_workload",
+            "netBenefit": 0.0,
+            "notes": [
+              "Released processing hours are not cash savings unless a realization mechanism is selected.",
+              "Simulated utilization is not treated as payroll expenditure.",
+              "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+              "AI subscription is a period cost and is omitted from fixed-workload totals.",
+              "Period-based ROI is withheld on a fixed-workload measurement basis.",
+              "Payback is withheld unless a recurring-period demand projection is used."
+            ],
+            "oneTimeImplementationExpenditure": 0.0,
+            "paybackMonths": null,
+            "paybackStatus": "not_applicable",
+            "potentialCapacityValue": null,
+            "realizableCashBenefit": 0.0,
+            "recurringOperatingExpenditure": null,
+            "releasedHumanHours": 0.0,
+            "roi": null,
+            "status": "valid",
+            "strategyId": "baseline",
+            "successfulCompletions": 20.0,
+            "totalModeledCost": 1739.2408964619806,
+            "unsuccessfulOutcomes": 0.0
+          },
+          {
+            "averageCycleTime": 129.97347782580928,
+            "comparableCompletions": true,
+            "costPerSuccessfulCompletion": 86.96204482309903,
+            "decisionState": "suitable_for_controlled_pilot_evaluation",
+            "durationDependentMetricsComparable": false,
+            "existingOperatingExpenditure": 1739.2408964619806,
+            "incrementalAiCost": 0.0,
+            "incrementalInvestment": 0.0,
+            "incrementalStaffingCost": 0.0,
+            "interventionKind": "capacity",
+            "measurementMode": "fixed_workload",
+            "netBenefit": 0.0,
+            "notes": [
+              "Released processing hours are not cash savings unless a realization mechanism is selected.",
+              "Simulated utilization is not treated as payroll expenditure.",
+              "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+              "Extra FTE calendar payroll is omitted in fixed-workload mode. Use recurring_period to cost hiring.",
+              "AI subscription is a period cost and is omitted from fixed-workload totals.",
+              "Period-based ROI is withheld on a fixed-workload measurement basis.",
+              "Payback is withheld unless a recurring-period demand projection is used."
+            ],
+            "oneTimeImplementationExpenditure": 0.0,
+            "paybackMonths": null,
+            "paybackStatus": "not_applicable",
+            "potentialCapacityValue": null,
+            "realizableCashBenefit": 0.0,
+            "recurringOperatingExpenditure": null,
+            "releasedHumanHours": 0.0,
+            "roi": null,
+            "status": "valid",
+            "strategyId": "human-expansion",
+            "successfulCompletions": 20.0,
+            "totalModeledCost": 1739.2408964619806,
+            "unsuccessfulOutcomes": 0.0
+          },
+          {
+            "averageCycleTime": 114.8801253875342,
+            "comparableCompletions": true,
+            "costPerSuccessfulCompletion": 75.14146397158432,
+            "decisionState": "suitable_for_controlled_pilot_evaluation",
+            "durationDependentMetricsComparable": false,
+            "existingOperatingExpenditure": 1502.8292794316862,
+            "incrementalAiCost": 0.0,
+            "incrementalInvestment": 12000.0,
+            "incrementalStaffingCost": 0.0,
+            "interventionKind": "ai_assisted",
+            "measurementMode": "fixed_workload",
+            "netBenefit": -12000.0,
+            "notes": [
+              "Released processing hours are not cash savings unless a realization mechanism is selected.",
+              "Simulated utilization is not treated as payroll expenditure.",
+              "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+              "AI subscription is a period cost and is omitted from fixed-workload totals.",
+              "Period-based ROI is withheld on a fixed-workload measurement basis.",
+              "Payback is withheld unless a recurring-period demand projection is used."
+            ],
+            "oneTimeImplementationExpenditure": 12000.0,
+            "paybackMonths": null,
+            "paybackStatus": "not_applicable",
+            "potentialCapacityValue": null,
+            "realizableCashBenefit": 0.0,
+            "recurringOperatingExpenditure": null,
+            "releasedHumanHours": 5.819362880745707,
+            "roi": null,
+            "status": "valid",
+            "strategyId": "ai-assisted",
+            "successfulCompletions": 20.0,
+            "totalModeledCost": 1502.8292794316862,
+            "unsuccessfulOutcomes": 0.0
+          }
+        ]
+      },
+      "integrity": "passed",
+      "modelFingerprint": "fca5f55b78a5f6a62e14726f5b54d0ed6e77fa18011feff02a0d1cf8675f783a",
+      "parameters": [
+        {
+          "id": "arrival.mean_interarrival_time",
+          "method": "homogeneous_poisson_mle",
+          "origin": "empirical_estimate",
+          "sampleSize": 14,
+          "value": 1383.0008333333333
+        },
+        {
+          "id": "triage.processing_time.mean",
+          "method": "worklog_episode_mean_exponential",
+          "origin": "empirical_estimate",
+          "sampleSize": 14,
+          "value": 38.142857142857146
+        },
+        {
+          "id": "resolution.processing_time.mean",
+          "method": "worklog_episode_mean_exponential",
+          "origin": "empirical_estimate",
+          "sampleSize": 14,
+          "value": 93.0
+        }
+      ],
+      "readiness": "model_constructed",
+      "snapshotFingerprint": "11d57ffb09fb1d41694ca07bfdbd34158ec7d8d62b7c9b658fce02c5300caac0"
+    }
+  },
+  "sourceRevision": "68bbdb43cf2c4bc667a142dc9d65ab8746fe24ea"
+}

@@ -1,0 +1,1120 @@
+{
+  "evidence": {
+    "alternatives": [
+      {
+        "id": "human-expansion",
+        "kind": "capacity",
+        "message": null,
+        "pImprovement": 0.0,
+        "pairedCycle": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "p50": 0.0,
+          "unit": "minutes",
+          "upper": 0.0
+        },
+        "resources": {
+          "resolution-team": {
+            "busyTime": {
+              "lower": 151.13256727046203,
+              "mean": 185.33416432078462,
+              "p50": 186.38980237306504,
+              "unit": "minutes",
+              "upper": 219.5357613711072
+            },
+            "idleProportion": {
+              "lower": 0.9255432123091346,
+              "mean": 0.9472271015422646,
+              "p50": 0.9591522003236624,
+              "unit": "proportion",
+              "upper": 0.9689109907753947
+            },
+            "meanRequestWait": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "requestCount": {
+              "lower": 12.479635314310284,
+              "mean": 14.4,
+              "p50": 15.0,
+              "unit": "requests",
+              "upper": 16.320364685689714
+            },
+            "utilization": {
+              "lower": 0.03108900922460552,
+              "mean": 0.05277289845773547,
+              "p50": 0.04084779967633761,
+              "unit": "proportion",
+              "upper": 0.07445678769086543
+            }
+          },
+          "triage-team": {
+            "busyTime": {
+              "lower": 131.56531850274592,
+              "mean": 166.8723796022997,
+              "p50": 156.0305868347448,
+              "unit": "minutes",
+              "upper": 202.17944070185348
+            },
+            "idleProportion": {
+              "lower": 0.9055548257085951,
+              "mean": 0.9323205348571793,
+              "p50": 0.9341527354948852,
+              "unit": "proportion",
+              "upper": 0.9590862440057634
+            },
+            "meanRequestWait": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "requestCount": {
+              "lower": 20.0,
+              "mean": 20.0,
+              "p50": 20.0,
+              "unit": "requests",
+              "upper": 20.0
+            },
+            "utilization": {
+              "lower": 0.04091375599423669,
+              "mean": 0.06767946514282083,
+              "p50": 0.06584726450511479,
+              "unit": "proportion",
+              "upper": 0.09444517429140498
+            }
+          }
+        },
+        "stages": {
+          "resolution": {
+            "averageProcessingTime": {
+              "lower": 10.840600875952877,
+              "mean": 12.92785436030568,
+              "p50": 12.425986824871002,
+              "unit": "minutes",
+              "upper": 15.015107844658484
+            },
+            "averageWaitingTime": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "visitCount": {
+              "lower": 12.479635314310284,
+              "mean": 14.4,
+              "p50": 15.0,
+              "unit": "visits",
+              "upper": 16.320364685689714
+            }
+          },
+          "triage": {
+            "averageProcessingTime": {
+              "lower": 6.578265925137296,
+              "mean": 8.343618980114984,
+              "p50": 7.801529341737241,
+              "unit": "minutes",
+              "upper": 10.108972035092673
+            },
+            "averageWaitingTime": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "visitCount": {
+              "lower": 20.0,
+              "mean": 20.0,
+              "p50": 20.0,
+              "unit": "visits",
+              "upper": 20.0
+            }
+          }
+        },
+        "status": "valid",
+        "system": {
+          "averageCycleTime": {
+            "lower": 15.600221091568802,
+            "mean": 17.610327196154216,
+            "p50": 17.121019460390492,
+            "unit": "minutes",
+            "upper": 19.62043330073963
+          },
+          "averageWaitingTime": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "minutes",
+            "upper": 0.0
+          },
+          "completedItems": {
+            "lower": 20.0,
+            "mean": 20.0,
+            "p50": 20.0,
+            "unit": "items",
+            "upper": 20.0
+          },
+          "completionRate": {
+            "lower": 0.02780031725544166,
+            "mean": 0.0397156358506539,
+            "p50": 0.04128545185287418,
+            "unit": "items_per_minute",
+            "upper": 0.05163095444586614
+          },
+          "measurementDuration": {
+            "lower": 375.0264213256132,
+            "mean": 559.9107664861747,
+            "p50": 484.432145039189,
+            "unit": "minutes",
+            "upper": 744.7951116467361
+          },
+          "p95CycleTime": {
+            "lower": 41.22529480089125,
+            "mean": 44.856051904401845,
+            "p50": 44.97952750494994,
+            "unit": "minutes",
+            "upper": 48.48680900791244
+          },
+          "slaAttainment": {
+            "lower": 1.0,
+            "mean": 1.0,
+            "p50": 1.0,
+            "unit": "proportion",
+            "upper": 1.0
+          },
+          "terminallyFailedItems": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "timeWeightedQueueLength": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "timeWeightedWip": {
+            "lower": 0.4454154447103724,
+            "mean": 0.7078076149182525,
+            "p50": 0.7154654187786309,
+            "unit": "items",
+            "upper": 0.9701997851261326
+          }
+        }
+      },
+      {
+        "id": "ai-assisted",
+        "kind": "ai_assisted",
+        "message": null,
+        "pImprovement": 0.8,
+        "pairedCycle": {
+          "lower": -2.0351337249742487,
+          "mean": -0.9031837429641929,
+          "p50": -1.4439474215004928,
+          "unit": "minutes",
+          "upper": 0.22876623904586268
+        },
+        "resources": {
+          "resolution-team": {
+            "busyTime": {
+              "lower": 180.24272067913188,
+              "mean": 202.91037872911755,
+              "p50": 207.1603918856352,
+              "unit": "minutes",
+              "upper": 225.57803677910323
+            },
+            "idleProportion": {
+              "lower": 0.9122527477992223,
+              "mean": 0.937086309707088,
+              "p50": 0.9454707566951107,
+              "unit": "proportion",
+              "upper": 0.9619198716149536
+            },
+            "meanRequestWait": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "requestCount": {
+              "lower": 13.582404159909427,
+              "mean": 15.4,
+              "p50": 15.0,
+              "unit": "requests",
+              "upper": 17.217595840090574
+            },
+            "utilization": {
+              "lower": 0.038080128385046395,
+              "mean": 0.06291369029291206,
+              "p50": 0.0545292433048893,
+              "unit": "proportion",
+              "upper": 0.08774725220077773
+            }
+          },
+          "triage-team": {
+            "busyTime": {
+              "lower": 108.12150822056071,
+              "mean": 131.2324903346829,
+              "p50": 127.15163840473498,
+              "unit": "minutes",
+              "upper": 154.34347244880507
+            },
+            "idleProportion": {
+              "lower": 0.9122964648279313,
+              "mean": 0.9381555656831605,
+              "p50": 0.9529114620959382,
+              "unit": "proportion",
+              "upper": 0.9640146665383897
+            },
+            "meanRequestWait": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "requestCount": {
+              "lower": 20.0,
+              "mean": 20.0,
+              "p50": 20.0,
+              "unit": "requests",
+              "upper": 20.0
+            },
+            "utilization": {
+              "lower": 0.035985333461610286,
+              "mean": 0.061844434316839544,
+              "p50": 0.04708853790406181,
+              "unit": "proportion",
+              "upper": 0.0877035351720688
+            }
+          }
+        },
+        "stages": {
+          "resolution": {
+            "averageProcessingTime": {
+              "lower": 11.487117702286236,
+              "mean": 13.299908996355052,
+              "p50": 12.425986824871002,
+              "unit": "minutes",
+              "upper": 15.112700290423868
+            },
+            "averageWaitingTime": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "visitCount": {
+              "lower": 13.582404159909427,
+              "mean": 15.4,
+              "p50": 15.0,
+              "unit": "visits",
+              "upper": 17.217595840090574
+            }
+          },
+          "triage": {
+            "averageProcessingTime": {
+              "lower": 5.406075411028035,
+              "mean": 6.5616245167341445,
+              "p50": 6.357581920236749,
+              "unit": "minutes",
+              "upper": 7.717173622440254
+            },
+            "averageWaitingTime": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "visitCount": {
+              "lower": 20.0,
+              "mean": 20.0,
+              "p50": 20.0,
+              "unit": "visits",
+              "upper": 20.0
+            }
+          }
+        },
+        "status": "valid",
+        "system": {
+          "averageCycleTime": {
+            "lower": 15.410637877764199,
+            "mean": 16.70714345319002,
+            "p50": 15.996351230239663,
+            "unit": "minutes",
+            "upper": 18.003649028615843
+          },
+          "averageWaitingTime": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "minutes",
+            "upper": 0.0
+          },
+          "completedItems": {
+            "lower": 20.0,
+            "mean": 20.0,
+            "p50": 20.0,
+            "unit": "items",
+            "upper": 20.0
+          },
+          "completionRate": {
+            "lower": 0.025614360056606722,
+            "mean": 0.03655986723496043,
+            "p50": 0.035680779519299766,
+            "unit": "items_per_minute",
+            "upper": 0.047505374413314136
+          },
+          "measurementDuration": {
+            "lower": 430.33037076574595,
+            "mean": 596.6340110453662,
+            "p50": 560.5258704951214,
+            "unit": "minutes",
+            "upper": 762.9376513249863
+          },
+          "p95CycleTime": {
+            "lower": 37.50933774210219,
+            "mean": 42.67191498045359,
+            "p50": 42.11807202143956,
+            "unit": "minutes",
+            "upper": 47.834492218804996
+          },
+          "slaAttainment": {
+            "lower": 1.0,
+            "mean": 1.0,
+            "p50": 1.0,
+            "unit": "proportion",
+            "upper": 1.0
+          },
+          "terminallyFailedItems": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "timeWeightedQueueLength": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "timeWeightedWip": {
+            "lower": 0.38251027624332834,
+            "mean": 0.6248598790248305,
+            "p50": 0.5707622813594609,
+            "unit": "items",
+            "upper": 0.8672094818063327
+          }
+        }
+      },
+      {
+        "id": "hybrid",
+        "kind": "hybrid",
+        "message": null,
+        "pImprovement": 1.0,
+        "pairedCycle": {
+          "lower": -6.202837322347368,
+          "mean": -3.471704861013303,
+          "p50": -2.1357311814290387,
+          "unit": "minutes",
+          "upper": -0.7405723996792375
+        },
+        "resources": {
+          "resolution-team": {
+            "busyTime": {
+              "lower": 95.60550055062305,
+              "mean": 122.49717978153892,
+              "p50": 132.77583888451417,
+              "unit": "minutes",
+              "upper": 149.3888590124548
+            },
+            "idleProportion": {
+              "lower": 0.9579790946123998,
+              "mean": 0.9664544504175303,
+              "p50": 0.9668150797556792,
+              "unit": "proportion",
+              "upper": 0.9749298062226608
+            },
+            "meanRequestWait": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "requestCount": {
+              "lower": 8.80771771922961,
+              "mean": 10.4,
+              "p50": 11.0,
+              "unit": "requests",
+              "upper": 11.992282280770391
+            },
+            "utilization": {
+              "lower": 0.02507019377733915,
+              "mean": 0.03354554958246968,
+              "p50": 0.0331849202443209,
+              "unit": "proportion",
+              "upper": 0.042020905387600206
+            }
+          },
+          "triage-team": {
+            "busyTime": {
+              "lower": 123.33308008653816,
+              "mean": 160.27526692127933,
+              "p50": 149.4881216312415,
+              "unit": "minutes",
+              "upper": 197.2174537560205
+            },
+            "idleProportion": {
+              "lower": 0.9216413182085547,
+              "mean": 0.9349174103771047,
+              "p50": 0.9376408609145932,
+              "unit": "proportion",
+              "upper": 0.9481935025456548
+            },
+            "meanRequestWait": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "requestCount": {
+              "lower": 20.0,
+              "mean": 20.0,
+              "p50": 20.0,
+              "unit": "requests",
+              "upper": 20.0
+            },
+            "utilization": {
+              "lower": 0.051806497454345186,
+              "mean": 0.06508258962289531,
+              "p50": 0.06235913908540679,
+              "unit": "proportion",
+              "upper": 0.07835868179144544
+            }
+          }
+        },
+        "stages": {
+          "resolution": {
+            "averageProcessingTime": {
+              "lower": 9.149904846152838,
+              "mean": 11.882831523410808,
+              "p50": 12.171464402363766,
+              "unit": "minutes",
+              "upper": 14.615758200668777
+            },
+            "averageWaitingTime": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "visitCount": {
+              "lower": 8.80771771922961,
+              "mean": 10.4,
+              "p50": 11.0,
+              "unit": "visits",
+              "upper": 11.992282280770391
+            }
+          },
+          "triage": {
+            "averageProcessingTime": {
+              "lower": 6.166654004326908,
+              "mean": 8.013763346063966,
+              "p50": 7.474406081562075,
+              "unit": "minutes",
+              "upper": 9.860872687801024
+            },
+            "averageWaitingTime": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "minutes",
+              "upper": 0.0
+            },
+            "timeWeightedQueueLength": {
+              "lower": 0.0,
+              "mean": 0.0,
+              "p50": 0.0,
+              "unit": "items",
+              "upper": 0.0
+            },
+            "visitCount": {
+              "lower": 20.0,
+              "mean": 20.0,
+              "p50": 20.0,
+              "unit": "visits",
+              "upper": 20.0
+            }
+          }
+        },
+        "status": "valid",
+        "system": {
+          "averageCycleTime": {
+            "lower": 11.64176792329861,
+            "mean": 14.138622335140912,
+            "p50": 14.015577198658622,
+            "unit": "minutes",
+            "upper": 16.635476746983212
+          },
+          "averageWaitingTime": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "minutes",
+            "upper": 0.0
+          },
+          "completedItems": {
+            "lower": 20.0,
+            "mean": 20.0,
+            "p50": 20.0,
+            "unit": "items",
+            "upper": 20.0
+          },
+          "completionRate": {
+            "lower": 0.028997818873527165,
+            "mean": 0.03281508544673085,
+            "p50": 0.031947964108577795,
+            "unit": "items_per_minute",
+            "upper": 0.03663235201993453
+          },
+          "measurementDuration": {
+            "lower": 554.1658030755414,
+            "mean": 617.0757597208599,
+            "p50": 626.0179813658344,
+            "unit": "minutes",
+            "upper": 679.9857163661784
+          },
+          "p95CycleTime": {
+            "lower": 34.101564415098906,
+            "mean": 41.90895835194881,
+            "p50": 46.93155027913792,
+            "unit": "minutes",
+            "upper": 49.71635228879872
+          },
+          "slaAttainment": {
+            "lower": 1.0,
+            "mean": 1.0,
+            "p50": 1.0,
+            "unit": "proportion",
+            "upper": 1.0
+          },
+          "terminallyFailedItems": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "timeWeightedQueueLength": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "timeWeightedWip": {
+            "lower": 0.3783731638195314,
+            "mean": 0.46160365598639935,
+            "p50": 0.4478380573336749,
+            "unit": "items",
+            "upper": 0.5448341481532673
+          }
+        }
+      }
+    ],
+    "baseline": {
+      "resources": {
+        "resolution-team": {
+          "busyTime": {
+            "lower": 151.13256727046203,
+            "mean": 185.33416432078462,
+            "p50": 186.38980237306504,
+            "unit": "minutes",
+            "upper": 219.5357613711072
+          },
+          "idleProportion": {
+            "lower": 0.9131337476939904,
+            "mean": 0.9384316184659753,
+            "p50": 0.9523442337109395,
+            "unit": "proportion",
+            "upper": 0.9637294892379603
+          },
+          "meanRequestWait": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "minutes",
+            "upper": 0.0
+          },
+          "requestCount": {
+            "lower": 12.479635314310284,
+            "mean": 14.4,
+            "p50": 15.0,
+            "unit": "requests",
+            "upper": 16.320364685689714
+          },
+          "utilization": {
+            "lower": 0.03627051076203978,
+            "mean": 0.061568381534024726,
+            "p50": 0.04765576628906054,
+            "unit": "proportion",
+            "upper": 0.08686625230600967
+          }
+        },
+        "triage-team": {
+          "busyTime": {
+            "lower": 131.56531850274592,
+            "mean": 166.8723796022997,
+            "p50": 156.0305868347448,
+            "unit": "minutes",
+            "upper": 202.17944070185348
+          },
+          "idleProportion": {
+            "lower": 0.8819435321357437,
+            "mean": 0.915400668571474,
+            "p50": 0.9176909193686065,
+            "unit": "proportion",
+            "upper": 0.9488578050072042
+          },
+          "meanRequestWait": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "minutes",
+            "upper": 0.0
+          },
+          "requestCount": {
+            "lower": 20.0,
+            "mean": 20.0,
+            "p50": 20.0,
+            "unit": "requests",
+            "upper": 20.0
+          },
+          "utilization": {
+            "lower": 0.05114219499279587,
+            "mean": 0.08459933142852605,
+            "p50": 0.08230908063139349,
+            "unit": "proportion",
+            "upper": 0.11805646786425622
+          }
+        }
+      },
+      "stages": {
+        "resolution": {
+          "averageProcessingTime": {
+            "lower": 10.840600875952877,
+            "mean": 12.92785436030568,
+            "p50": 12.425986824871002,
+            "unit": "minutes",
+            "upper": 15.015107844658484
+          },
+          "averageWaitingTime": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "minutes",
+            "upper": 0.0
+          },
+          "timeWeightedQueueLength": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "visitCount": {
+            "lower": 12.479635314310284,
+            "mean": 14.4,
+            "p50": 15.0,
+            "unit": "visits",
+            "upper": 16.320364685689714
+          }
+        },
+        "triage": {
+          "averageProcessingTime": {
+            "lower": 6.578265925137296,
+            "mean": 8.343618980114984,
+            "p50": 7.801529341737241,
+            "unit": "minutes",
+            "upper": 10.108972035092673
+          },
+          "averageWaitingTime": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "minutes",
+            "upper": 0.0
+          },
+          "timeWeightedQueueLength": {
+            "lower": 0.0,
+            "mean": 0.0,
+            "p50": 0.0,
+            "unit": "items",
+            "upper": 0.0
+          },
+          "visitCount": {
+            "lower": 20.0,
+            "mean": 20.0,
+            "p50": 20.0,
+            "unit": "visits",
+            "upper": 20.0
+          }
+        }
+      },
+      "system": {
+        "averageCycleTime": {
+          "lower": 15.600221091568802,
+          "mean": 17.610327196154216,
+          "p50": 17.121019460390492,
+          "unit": "minutes",
+          "upper": 19.62043330073963
+        },
+        "averageWaitingTime": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "p50": 0.0,
+          "unit": "minutes",
+          "upper": 0.0
+        },
+        "completedItems": {
+          "lower": 20.0,
+          "mean": 20.0,
+          "p50": 20.0,
+          "unit": "items",
+          "upper": 20.0
+        },
+        "completionRate": {
+          "lower": 0.02780031725544166,
+          "mean": 0.0397156358506539,
+          "p50": 0.04128545185287418,
+          "unit": "items_per_minute",
+          "upper": 0.05163095444586614
+        },
+        "measurementDuration": {
+          "lower": 375.0264213256132,
+          "mean": 559.9107664861747,
+          "p50": 484.432145039189,
+          "unit": "minutes",
+          "upper": 744.7951116467361
+        },
+        "p95CycleTime": {
+          "lower": 41.22529480089125,
+          "mean": 44.856051904401845,
+          "p50": 44.97952750494994,
+          "unit": "minutes",
+          "upper": 48.48680900791244
+        },
+        "slaAttainment": {
+          "lower": 1.0,
+          "mean": 1.0,
+          "p50": 1.0,
+          "unit": "proportion",
+          "upper": 1.0
+        },
+        "terminallyFailedItems": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "p50": 0.0,
+          "unit": "items",
+          "upper": 0.0
+        },
+        "timeWeightedQueueLength": {
+          "lower": 0.0,
+          "mean": 0.0,
+          "p50": 0.0,
+          "unit": "items",
+          "upper": 0.0
+        },
+        "timeWeightedWip": {
+          "lower": 0.4454154447103724,
+          "mean": 0.7078076149182525,
+          "p50": 0.7154654187786309,
+          "unit": "items",
+          "upper": 0.9701997851261326
+        }
+      }
+    },
+    "execution": {
+      "baseSeed": 20261127,
+      "itemCount": 20,
+      "justification": "Finite Poisson arrivals for a comparative lab run. This is not the calibrated model's placeholder itemCount and is not a historical case volume.",
+      "runCount": 5
+    },
+    "experimentId": "ce2-unnecessary-hire",
+    "experimentIdentity": "c9791a3ee4484e1cd5839953501e54d0d2370e697a68e6ee32a3a298f5161250",
+    "exploratory": true,
+    "historicallyAdequate": false,
+    "hybridCompatible": true,
+    "integrity": "passed",
+    "inventory": {
+      "arrivalProcess": "poisson",
+      "canonicalItemCount": 1,
+      "hybridCompatible": true,
+      "processingFamily": "exponential",
+      "queuePolicy": "fifo",
+      "resolutionCapacity": 6,
+      "resolutionMean": 12.09287037037037,
+      "routingTriageToResolution": 0.743801652892562,
+      "template": "support-triage-resolution.1",
+      "triageCapacity": 4,
+      "triageMean": 8.380922865013774
+    },
+    "measurementMode": "fixed_workload",
+    "modelFingerprint": "5fd67b9a486b82cb75c608a98526d86e9356d1c5ae34616ada1e170c8e9eb243",
+    "sourceMode": "synthetic",
+    "status": "complete"
+  },
+  "evidenceCategory": "controlled_synthetic_experiment",
+  "financialIllustration": {
+    "assumptions": {
+      "aiCostPerAutomatedCase": 0,
+      "aiSubscriptionMonthly": 800.0,
+      "baselineResolutionFte": 6.0,
+      "baselineTriageFte": 4.0,
+      "currency": "EUR",
+      "evaluationBasis": "fixed_workload",
+      "evaluationMonths": 12,
+      "expectedDemandPerMonth": 20.0,
+      "implementationCost": 12000.0,
+      "monthlyStaffCostPerFte": 6500.0,
+      "origin": "synthetic_demonstration",
+      "paidHoursPerMonth": 160,
+      "realizationMechanism": "none",
+      "realizationRate": 0.0,
+      "schemaVersion": "cg7.v1",
+      "valueReleasedCapacity": false
+    },
+    "economicEvaluationIdentity": "bfc4c4f2e2432f9b69b5e694b65c549c94cd339cd50a971502aa663a2dfbb5cb",
+    "operationalExperimentIdentity": "c9791a3ee4484e1cd5839953501e54d0d2370e697a68e6ee32a3a298f5161250",
+    "strategies": [
+      {
+        "averageCycleTime": 17.610327196154216,
+        "comparableCompletions": true,
+        "costPerSuccessfulCompletion": 11.923659039062752,
+        "decisionState": "insufficient_evidence_for_a_decision",
+        "durationDependentMetricsComparable": false,
+        "existingOperatingExpenditure": 238.47318078125502,
+        "incrementalAiCost": 0.0,
+        "incrementalInvestment": 0.0,
+        "incrementalStaffingCost": 0.0,
+        "interventionKind": "baseline",
+        "measurementMode": "fixed_workload",
+        "netBenefit": 0.0,
+        "notes": [
+          "Released processing hours are not cash savings unless a realization mechanism is selected.",
+          "Simulated utilization is not treated as payroll expenditure.",
+          "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+          "AI subscription is a period cost and is omitted from fixed-workload totals.",
+          "Period-based ROI is withheld on a fixed-workload measurement basis.",
+          "Payback is withheld unless a recurring-period demand projection is used."
+        ],
+        "oneTimeImplementationExpenditure": 0.0,
+        "paybackMonths": null,
+        "paybackStatus": "not_applicable",
+        "potentialCapacityValue": null,
+        "realizableCashBenefit": 0.0,
+        "recurringOperatingExpenditure": null,
+        "releasedHumanHours": 0.0,
+        "roi": null,
+        "status": "valid",
+        "strategyId": "baseline",
+        "successfulCompletions": 20.0,
+        "totalModeledCost": 238.47318078125502,
+        "unsuccessfulOutcomes": 0.0
+      },
+      {
+        "averageCycleTime": 17.610327196154216,
+        "comparableCompletions": true,
+        "costPerSuccessfulCompletion": 11.923659039062752,
+        "decisionState": "insufficient_evidence_for_a_decision",
+        "durationDependentMetricsComparable": false,
+        "existingOperatingExpenditure": 238.47318078125502,
+        "incrementalAiCost": 0.0,
+        "incrementalInvestment": 0.0,
+        "incrementalStaffingCost": 0.0,
+        "interventionKind": "capacity",
+        "measurementMode": "fixed_workload",
+        "netBenefit": 0.0,
+        "notes": [
+          "Released processing hours are not cash savings unless a realization mechanism is selected.",
+          "Simulated utilization is not treated as payroll expenditure.",
+          "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+          "Extra FTE calendar payroll is omitted in fixed-workload mode. Use recurring_period to cost hiring.",
+          "AI subscription is a period cost and is omitted from fixed-workload totals.",
+          "Period-based ROI is withheld on a fixed-workload measurement basis.",
+          "Payback is withheld unless a recurring-period demand projection is used."
+        ],
+        "oneTimeImplementationExpenditure": 0.0,
+        "paybackMonths": null,
+        "paybackStatus": "not_applicable",
+        "potentialCapacityValue": null,
+        "realizableCashBenefit": 0.0,
+        "recurringOperatingExpenditure": null,
+        "releasedHumanHours": 0.0,
+        "roi": null,
+        "status": "valid",
+        "strategyId": "human-expansion",
+        "successfulCompletions": 20.0,
+        "totalModeledCost": 238.47318078125502,
+        "unsuccessfulOutcomes": 0.0
+      },
+      {
+        "averageCycleTime": 16.70714345319002,
+        "comparableCompletions": true,
+        "costPerSuccessfulCompletion": 11.31212837976408,
+        "decisionState": "dominated_by_another_modeled_strategy",
+        "durationDependentMetricsComparable": false,
+        "existingOperatingExpenditure": 226.24256759528157,
+        "incrementalAiCost": 0.0,
+        "incrementalInvestment": 12000.0,
+        "incrementalStaffingCost": 0.0,
+        "interventionKind": "ai_assisted",
+        "measurementMode": "fixed_workload",
+        "netBenefit": -12000.0,
+        "notes": [
+          "Released processing hours are not cash savings unless a realization mechanism is selected.",
+          "Simulated utilization is not treated as payroll expenditure.",
+          "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+          "AI subscription is a period cost and is omitted from fixed-workload totals.",
+          "Period-based ROI is withheld on a fixed-workload measurement basis.",
+          "Payback is withheld unless a recurring-period demand projection is used."
+        ],
+        "oneTimeImplementationExpenditure": 12000.0,
+        "paybackMonths": null,
+        "paybackStatus": "not_applicable",
+        "potentialCapacityValue": null,
+        "realizableCashBenefit": 0.0,
+        "recurringOperatingExpenditure": null,
+        "releasedHumanHours": 0.3010612476547312,
+        "roi": null,
+        "status": "valid",
+        "strategyId": "ai-assisted",
+        "successfulCompletions": 20.0,
+        "totalModeledCost": 226.24256759528157,
+        "unsuccessfulOutcomes": 0.0
+      },
+      {
+        "averageCycleTime": 14.138622335140912,
+        "comparableCompletions": true,
+        "costPerSuccessfulCompletion": 9.573025539418325,
+        "decisionState": "suitable_for_controlled_pilot_evaluation",
+        "durationDependentMetricsComparable": false,
+        "existingOperatingExpenditure": 191.4605107883665,
+        "incrementalAiCost": 0.0,
+        "incrementalInvestment": 12000.0,
+        "incrementalStaffingCost": 0.0,
+        "interventionKind": "hybrid",
+        "measurementMode": "fixed_workload",
+        "netBenefit": -12000.0,
+        "notes": [
+          "Released processing hours are not cash savings unless a realization mechanism is selected.",
+          "Simulated utilization is not treated as payroll expenditure.",
+          "Fixed-workload staffing is the loaded cost of simulated busy hours for this demand, not calendar FTE payroll.",
+          "AI subscription is a period cost and is omitted from fixed-workload totals.",
+          "Period-based ROI is withheld on a fixed-workload measurement basis.",
+          "Payback is withheld unless a recurring-period demand projection is used."
+        ],
+        "oneTimeImplementationExpenditure": 12000.0,
+        "paybackMonths": null,
+        "paybackStatus": "not_applicable",
+        "potentialCapacityValue": null,
+        "realizableCashBenefit": 0.0,
+        "recurringOperatingExpenditure": null,
+        "releasedHumanHours": 1.157234953671102,
+        "roi": null,
+        "status": "valid",
+        "strategyId": "hybrid",
+        "successfulCompletions": 20.0,
+        "totalModeledCost": 191.4605107883665,
+        "unsuccessfulOutcomes": 0.0
+      }
+    ]
+  },
+  "fixtureId": "cg5-hybrid-support",
+  "fixtureSeed": 20260327,
+  "interventions": [
+    {
+      "alternativeId": "human-expansion",
+      "intervention": {
+        "extraResolutionCapacity": 1,
+        "extraTriageCapacity": 1,
+        "kind": "capacity"
+      }
+    },
+    {
+      "alternativeId": "ai-assisted",
+      "intervention": {
+        "coverage": 0.5,
+        "kind": "ai_assisted",
+        "processingReduction": 0.4,
+        "reviewOverheadMinutes": 0.25,
+        "stageId": "triage"
+      }
+    },
+    {
+      "alternativeId": "hybrid",
+      "intervention": {
+        "autoCompleteFraction": 0.25,
+        "coverage": 0,
+        "kind": "hybrid",
+        "processingReduction": 0,
+        "reviewOverheadMinutes": 0
+      }
+    }
+  ],
+  "modelFingerprint": "5fd67b9a486b82cb75c608a98526d86e9356d1c5ae34616ada1e170c8e9eb243",
+  "snapshotFingerprint": "9d8fec9a398857797538f4597c5a9e94a2a128b58d711148879408e071bb70ea",
+  "sourceRevision": "68bbdb43cf2c4bc667a142dc9d65ab8746fe24ea"
+}

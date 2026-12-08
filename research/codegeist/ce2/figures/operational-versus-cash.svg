@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" role="img" aria-labelledby="title desc">
+<title id="title">Operational speed and cash are different evidence</title><desc id="desc">The same fixed-workload synthetic experiment has modeled cycle improvements, zero realized cash benefit and withheld ROI.</desc>
+<rect width="920" height="390" fill="#f7f8fa"/>
+<text x="36" y="42" font-size="23" font-weight="700" fill="#172b4d">Operational speed ≠ cash return</text>
+<text x="36" y="68" font-size="13" fill="#44546f">One 20-item fixed-workload experiment · same operational identity for finance</text>
+<text x="300" y="112" font-size="13" fill="#44546f">Cycle time</text><text x="510" y="112" font-size="13" fill="#44546f">Realized cash</text><text x="690" y="112" font-size="13" fill="#44546f">ROI</text>
+<rect x="36" y="125" width="850" height="44" rx="6" fill="#e9edf2"/>
+<rect x="48" y="138" width="8" height="18" fill="#44546f"/>
+<text x="69" y="154" font-size="15" fill="#172b4d">Current</text>
+<text x="300" y="154" font-size="15" fill="#172b4d">17.6 min</text>
+<text x="510" y="154" font-size="15" fill="#172b4d">€0</text>
+<text x="690" y="154" font-size="15" fill="#172b4d">Withheld</text>
+<rect x="36" y="178" width="850" height="44" rx="6" fill="#ffffff"/>
+<rect x="48" y="191" width="8" height="18" fill="#0c66e4"/>
+<text x="69" y="207" font-size="15" fill="#172b4d">Add staff</text>
+<text x="300" y="207" font-size="15" fill="#172b4d">17.6 min</text>
+<text x="510" y="207" font-size="15" fill="#172b4d">€0</text>
+<text x="690" y="207" font-size="15" fill="#172b4d">Withheld</text>
+<rect x="36" y="231" width="850" height="44" rx="6" fill="#e9edf2"/>
+<rect x="48" y="244" width="8" height="18" fill="#5e4db2"/>
+<text x="69" y="260" font-size="15" fill="#172b4d">AI at triage</text>
+<text x="300" y="260" font-size="15" fill="#172b4d">16.7 min</text>
+<text x="510" y="260" font-size="15" fill="#172b4d">€0</text>
+<text x="690" y="260" font-size="15" fill="#172b4d">Withheld</text>
+<rect x="36" y="284" width="850" height="44" rx="6" fill="#ffffff"/>
+<rect x="48" y="297" width="8" height="18" fill="#e56910"/>
+<text x="69" y="313" font-size="15" fill="#172b4d">Hybrid</text>
+<text x="300" y="313" font-size="15" fill="#172b4d">14.1 min</text>
+<text x="510" y="313" font-size="15" fill="#172b4d">€0</text>
+<text x="690" y="313" font-size="15" fill="#172b4d">Withheld</text>
+<text x="36" y="365" font-size="12" fill="#44546f">Illustrative costs · no realization mechanism · fixed workload has no validated period ROI</text>
+</svg>

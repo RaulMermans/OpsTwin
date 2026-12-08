@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" role="img" aria-labelledby="title desc">
+<title id="title">The wrong AI investment</title><desc id="desc">80 items × 8 paired runs · resolution queue dominates</desc>
+<rect width="920" height="390" fill="#f7f8fa"/>
+<text x="36" y="42" font-size="24" font-weight="700" fill="#172b4d">The wrong AI investment</text>
+<text x="36" y="68" font-size="13" fill="#44546f">80 items × 8 paired runs · resolution queue dominates</text>
+<text x="340" y="99" font-size="12" fill="#44546f">Mean cycle time · minutes</text>
+<text x="36" y="146" font-size="15" fill="#172b4d">Current</text>
+<rect x="340" y="124" width="422.0" height="28" rx="4" fill="#44546f"/>
+<text x="777.0" y="144" font-size="15" fill="#172b4d">733.9</text>
+<text x="36" y="204" font-size="15" fill="#172b4d">Add staff</text>
+<rect x="340" y="182" width="79.6" height="28" rx="4" fill="#0c66e4"/>
+<text x="434.6" y="202" font-size="15" fill="#172b4d">138.4</text>
+<text x="340" y="227" font-size="11" fill="#44546f">Paired difference: -595.6 min · interval -743.2 to -447.9</text>
+<text x="36" y="262" font-size="15" fill="#172b4d">AI at triage</text>
+<rect x="340" y="240" width="368.5" height="28" rx="4" fill="#5e4db2"/>
+<text x="723.5" y="260" font-size="15" fill="#172b4d">640.9</text>
+<text x="340" y="285" font-size="11" fill="#44546f">Paired difference: -93.0 min · interval -275.9 to +89.9</text>
+<text x="36" y="320" font-size="15" fill="#172b4d">Hybrid</text>
+<rect x="340" y="298" width="173.8" height="28" rx="4" fill="#e56910"/>
+<text x="528.8" y="318" font-size="15" fill="#172b4d">302.3</text>
+<text x="340" y="343" font-size="11" fill="#44546f">Paired difference: -431.6 min · interval -620.6 to -242.6</text>
+<text x="36" y="365" font-size="12" fill="#44546f">Controlled model · fixed workload · paired intervals are normal approximations; n &lt; 30</text>
+</svg>
