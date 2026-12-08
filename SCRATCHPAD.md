@@ -1,5 +1,15 @@
 # OpsTwin Scratchpad
 
+## CE-1 — 2026-12-08
+
+- Branch `feat/ce1-product-design-excellence` from master `55ec15d`; tag `ce1-start-checkpoint`. Report `docs/competitive-excellence/CE-1_REPORT.md`; owner session at top of `LIVE_ACCEPTANCE.md`.
+- Preflight `ffb179a`: package excludes 2 rendered MP4s (manifest `excludedPresentationMedia`); ADR-031 CSV recorded work (opt-in `worklog.completeness=1`, CSV only, server `_check_recorded_work_use`; fixtures `ce1-*-recorded-work.csv`, slow/fast cycle 134.1/21.9 min); PRIVACY.md narrowed.
+- UI redesign: `ui.jsx` components, ADS-token `styles.css` (light/dark), App/results/decision rewritten. Engine/economics payloads unchanged. Constructed CSV evidence keeps the reviewed snapshot client-side (server drops it).
+- Design bench: `scripts/forge-preview-remote.py` + `VITE_PREVIEW_REMOTE=http://127.0.0.1:8768 npm run preview:local`. Not hosted evidence.
+- axe 4.12 WCAG 2.2 AA rules: 0 violations at 1440/760/390, light/dark, CSV. 390 px scrollWidth = 390.
+- Gates: `pnpm verify` 0, `verify:forge` 131, isolation OK.
+- NOT done: forge login/deploy, hosted screenshots, Sharing link (not recoverable, ask owner), console privacy/support fields, independent install. CE-2 not started.
+
 ## CE-0 — 2026-12-08
 
 - Branch `fix/ce0-live-product-acceptance` from `6c4669a`; tag `checkpoint/ce0-start`. Report `docs/competitive-excellence/CE-0_REPORT.md`.

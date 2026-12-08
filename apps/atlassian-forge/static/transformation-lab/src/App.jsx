@@ -4,6 +4,29 @@ import { DecisionPanel, DecisionWorkspace } from "./decision.jsx";
 import { ResultsPanel } from "./results.jsx";
 import { CsvImportPanel } from "./csvPanel.jsx";
 import {
+  Busy,
+  Callout,
+  Disclosure,
+  Empty,
+  NumberField,
+  Origin,
+  PARAMETER_INFO,
+  Pill,
+  STRATEGY_LABELS,
+  Segmented,
+  SpaceHead,
+  Stat,
+  Swatch,
+  fmtCount,
+  fmtMinutes,
+  fmtNumber,
+  fmtParameter,
+  fmtPercent,
+  identifiabilityLabel,
+  isNum,
+  parameterLabel,
+} from "./ui.jsx";
+import {
   INTERVENTIONS,
   OBJECTIVES,
   SECTIONS,
@@ -50,6 +73,8 @@ import {
   invalidateRequest,
   metricById,
   formatMetric,
+  hasRecordedWork,
+  recordedWorkExplanation,
   selectedAlternatives,
   sensitivityPayload,
   sourceSemantics,
@@ -73,63 +98,191 @@ function newRequestId() {
   return `req-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
 }
 
-function OperationSummary({ preferences, sourceMode, calibration, snapshot, manualSpec, jiraStaffing, importState }) {
-  const process = processRepresentation({ sourceMode, manualSpec, jiraStaffing, calibration, snapshot });
-  const inventory = calibration?.evidence?.baselineInventory;
+const SOURCE_UI = {
+  jira: { glyph: "J", short: "Read-only import of this project's request history.", meta: "Up to 40 recent cases · no descriptions, comments or attachments" },
+  csv: { glyph: "↑", short: "Upload an event log exported from Jira or any other tool.", meta: "Mapped and minimized in your browser · up to 400 rows" },
+  manual: { glyph: "✎", short: "Describe volume, staffing, and handling times yourself.", meta: "No upload · user-defined exploratory model" },
+  synthetic: { glyph: "◇", short: "Learn the lab on a demonstration operation.", meta: "Not your operation · never replaces your data" },
+};
+
+const SOURCE_NAME = { jira: "Jira project", csv: "CSV event log", manual: "Manual model", synthetic: "Synthetic demo" };
+
+const READINESS_TEXT = { ready: "Ready", blocked: "Needs earlier step", complete: "Complete", stale: "Outdated", failed: "Failed" };
+
+const MANUAL_UNITS = {
+  expectedVolume: "requests",
+  observationDays: "days",
+  operatingHoursPerDay: "h / day",
+  triageCapacity: "people",
+  resolutionCapacity: "people",
+  triageMeanMinutes: "min",
+  resolutionMeanMinutes: "min",
+  triageToResolutionProbability: "%",
+  slaMinutes: "min",
+};
+
+const MANUAL_GROUPS = [
+  ["Demand", ["expectedVolume", "observationDays", "operatingHoursPerDay"]],
+  ["Intake", ["triageCapacity", "triageMeanMinutes"]],
+  ["Specialist resolution", ["triageToResolutionProbability", "resolutionCapacity", "resolutionMeanMinutes"]],
+  ["Service target", ["slaMinutes"]],
+];
+
+function modelState(calibration) {
+  if (calibration.status === "running") return { tone: "information", text: "Constructing model…" };
+  if (calibration.status === "outdated") return { tone: "warning", text: "Model outdated — reconstruct" };
+  if (calibration.evidence?.constructedModel) return { tone: "success", text: "Model constructed" };
+  if (calibration.status === "failed") return { tone: "danger", text: "Construction failed" };
+  return { tone: "neutral", text: "Draft — not constructed" };
+}
+
+const STAGE_NAMES = { triage: "Intake", resolution: "Specialist resolution" };
+
+function ProcessFlow({ process, state, guided, workload, arrivalMinutes }) {
+  const [, triageRaw, resolutionRaw] = process.stages;
+  const triage = { ...triageRaw, label: STAGE_NAMES.triage };
+  const resolution = { ...resolutionRaw, label: STAGE_NAMES.resolution };
+  const routing = resolution.routing;
+  const demandText = process.volume == null ? "Unknown" : fmtNumber(process.volume, 1);
+  const demandOrigin = {
+    declared: "declared by you",
+    assumed_from_observation_window: "assumed from the observation window",
+    estimated_from_arrival_assumption: "from the arrival assumption",
+    unknown: "not available — not assumed",
+  }[process.demandOrigin] ?? process.demandOrigin.replaceAll("_", " ");
+  const node = (stage, extra) => (
+    <div className="flow-node" key={stage.id}>
+      <h4>{stage.label}</h4>
+      <span className="flow-figure">
+        {stage.capacity ?? "—"} <small>{stage.capacity === 1 ? "person" : "people"}</small>
+      </span>
+      <span className="flow-meta">{guided ? "Handling time" : "Service-time mean"} {fmtMinutes(stage.meanMinutes)}</span>
+      {extra}
+    </div>
+  );
   return (
-    <dl>
-      <dt>Objective</dt>
-      <dd>{preferences.objective ?? "not selected"}</dd>
-      <dt>Active source</dt>
-      <dd>{sourceMode}</dd>
-      <dt>Declared or assumed demand</dt>
-      <dd>
-        {process.volume == null
-          ? "unavailable"
-          : `${formatMetric(process.volume, 1)} (${process.demandOrigin.replaceAll("_", " ")})`}
-      </dd>
-      <dt>Observed cases</dt>
-      <dd>{process.observedCases == null ? "unavailable" : process.observedCases}</dd>
-      <dt>Canonical model item count</dt>
-      <dd>{process.canonicalItemCount == null ? "unavailable — not demand" : process.canonicalItemCount}</dd>
-      <dt>Observation period</dt>
-      <dd>
-        {snapshot?.observationWindow
-          ? `${snapshot.observationWindow.start} → ${snapshot.observationWindow.end}`
-          : sourceMode === "manual"
-            ? `${manualSpec.observationDays} days`
-            : "unavailable"}
-      </dd>
-      <dt>Intake staff</dt>
-      <dd>{inventory?.triageCapacity ?? process.stages[1].capacity ?? "unavailable"}</dd>
-      <dt>Resolution staff</dt>
-      <dd>{inventory?.resolutionCapacity ?? process.stages[2].capacity ?? "unavailable"}</dd>
-      <dt>Model classification</dt>
-      <dd>{evidenceKindLabel({ sourceMode, calibration, importState })}</dd>
-      <dt>Historical validation</dt>
-      <dd>{calibration?.evidence?.validationReport?.overallOutcome ?? "not validated"}</dd>
-      <dt>Model readiness</dt>
-      <dd>{calibration?.status === "outdated" ? "Outdated — reconstruct" : baselineStatusLabel(calibration?.evidence)}</dd>
-    </dl>
+    <section className="panel stack" aria-label={state.text}>
+      <header>
+        <h3>How your operation works</h3>
+        <Pill tone={state.tone}>{state.text}</Pill>
+        <p>The only route this template supports: requests arrive, intake handles them, and a share goes on to specialist resolution.</p>
+      </header>
+      <div className="flow" tabIndex={0} role="region" aria-label="Process steps">
+        <div className="flow-node" data-kind="terminal">
+          <h4>Incoming requests</h4>
+          {process.volume == null && isNum(arrivalMinutes) ? (
+            <>
+              <span className="flow-figure">1 <small>every {fmtMinutes(arrivalMinutes)}</small></span>
+              <span className="flow-meta">mean time between requests in the model</span>
+            </>
+          ) : (
+            <>
+              <span className="flow-figure">{demandText}</span>
+              <span className="flow-meta">{demandOrigin}</span>
+            </>
+          )}
+        </div>
+        <div className="flow-edge"><span>all</span></div>
+        {node(triage, routing != null && routing < 1 ? <span className="flow-branch">{fmtPercent(1 - routing, 0)} complete at intake</span> : null)}
+        <div className="flow-edge"><span>{routing == null ? "share unknown" : fmtPercent(routing, 0)}</span></div>
+        {node(resolution)}
+        <div className="flow-edge"><span>done</span></div>
+        <div className="flow-node" data-kind="terminal">
+          <h4>Completed</h4>
+          <span className="flow-meta">Requests leave the model here.</span>
+        </div>
+      </div>
+      <dl className="facts">
+        <dt>Demand for the period</dt>
+        <dd>{process.volume == null ? "Unknown — not assumed" : `${fmtNumber(process.volume, 1)} requests (${demandOrigin})`}</dd>
+        <dt>Observed cases</dt>
+        <dd>{process.observedCases == null ? "No records imported" : `${fmtCount(process.observedCases)} cases in the snapshot`}</dd>
+        <dt>Experiment workload</dt>
+        <dd>{workload} — a Lab setting, not demand</dd>
+      </dl>
+    </section>
   );
 }
 
-function ProcessStrip({ sourceMode, manualSpec, jiraStaffing, calibration, snapshot, guided }) {
-  const process = processRepresentation({ sourceMode, manualSpec, jiraStaffing, calibration, snapshot });
+function AssumptionReview({ evidence, guided, recordedWork }) {
+  const rows = evidence.parameterEstimates ?? [];
+  const explanation = evidence.sourceMode === "csv" ? recordedWorkExplanation(evidence, recordedWork) : null;
   return (
-    <div className="pipeline" aria-label={process.kind === "constructed" ? "Constructed process" : "Proposed draft process"}>
-      {process.stages.map((stage) => (
-        <div className="stage" key={stage.id}>
-          <strong>{stage.label}</strong>
-          <p>{process.kind === "constructed" ? "Constructed model" : "Proposed draft — not a validated model"}</p>
-          <p>Demand at stage: {stage.volume == null ? "unavailable" : formatMetric(stage.volume, 1)}</p>
-          {stage.capacity != null ? <p>Staff: {stage.capacity}</p> : null}
-          {stage.meanMinutes != null ? <p>{guided ? "Average handling time" : "Service-time mean"}: {formatMetric(stage.meanMinutes, 1)} min</p> : null}
-          {stage.routing != null ? <p>Specialist routing: {formatMetric(stage.routing * 100, 1)}%</p> : null}
-          {stage.directCompletion != null ? <p>Supported direct completion: {formatMetric(stage.directCompletion * 100, 1)}%</p> : null}
+    <section className="section">
+      <header>
+        <h3>Assumptions in the constructed model</h3>
+        <p>Nothing is auto-approved. Values without evidence stay unknown until you supply them; OpsTwin never fills them with a default.</p>
+      </header>
+      {explanation ? (
+        <Callout tone={explanation.some((item) => item.used) ? "information" : "neutral"} title="Recorded work in your CSV">
+          {explanation.map((item) => (
+            <p key={item.stageId}>{item.text}</p>
+          ))}
+        </Callout>
+      ) : null}
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
+        <table className="data">
+          <thead>
+            <tr>
+              <th scope="col">Parameter</th>
+              <th scope="col">Value</th>
+              <th scope="col">Origin</th>
+              <th scope="col">Evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item) => {
+              const info = PARAMETER_INFO[item.parameterId];
+              const shown = fmtParameter(item.parameterId, item.value);
+              return (
+                <tr key={item.parameterId}>
+                  <td className="label">
+                    <span className="lead">{parameterLabel(item.parameterId)}</span>
+                    {guided && info ? <span className="sub">{info.guidance}</span> : null}
+                    <span className="sub code advanced-only">{item.parameterId}</span>
+                  </td>
+                  <td>
+                    {shown ?? <span className="muted">Unknown — not assumed</span>}
+                    {!guided && isNum(item.value) ? <span className="sub code">{String(item.value)} {item.unit ?? ""}</span> : null}
+                  </td>
+                  <td><Origin origin={item.origin} /></td>
+                  <td>
+                    {identifiabilityLabel(item.identifiabilityStatus)}
+                    {isNum(item.sampleSize) && item.sampleSize > 0 && item.identifiabilityStatus === "identifiable" ? <span className="sub">n = {item.sampleSize}</span> : null}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function StrategyPanel({ id, title, active, onToggle, disabled, affects, changes, unchanged, children, note }) {
+  const color = { "human-expansion": "var(--series-human)", "ai-assisted": "var(--series-ai)", hybrid: "var(--series-hybrid)" }[id];
+  return (
+    <section className="strategy" data-active={String(active)} style={{ "--strategy-color": color }} aria-label={title}>
+      <header>
+        <div>
+          <h3>{title}</h3>
+          <span className="hint">Affects: {affects}</span>
         </div>
-      ))}
-    </div>
+        <label className="check">
+          <input type="checkbox" checked={active} onChange={(event) => onToggle(event.target.checked)} disabled={disabled} />
+          <span>Include</span>
+        </label>
+      </header>
+      <dl className="strategy-what">
+        <dt>Changes</dt>
+        <dd>{changes}</dd>
+        <dt>Unchanged</dt>
+        <dd>{unchanged}</dd>
+      </dl>
+      <div className="strategy-controls">{children}</div>
+      {note}
+    </section>
   );
 }
 
@@ -174,6 +327,8 @@ export function App() {
     arrivalMeanMinutes: null,
     routingProbability: 1,
   });
+  const [sourceChosen, setSourceChosen] = useState(false);
+  const [useRecordedWork, setUseRecordedWork] = useState(false);
   const [mappingReviewed, setMappingReviewed] = useState(false);
   const [assumptionsApproved, setAssumptionsApproved] = useState(false);
   const [statusMapping, setStatusMapping] = useState([]);
@@ -369,7 +524,9 @@ export function App() {
   function selectSource(id) {
     setSection("operation");
     setOperationPane(id === "manual" || id === "synthetic" ? "baseline" : "data");
+    setSourceChosen(true);
     if (id === sourceMode) return;
+    setUseRecordedWork(false);
     sourceEpoch.current += 1;
     const next = afterSourceModeChange(id, assumptions);
     setSourceMode(id);
@@ -596,14 +753,20 @@ export function App() {
               statusMapping,
               csvPreview?.snapshot,
               assumptionsApproved,
+              useRecordedWork,
             )
           : undefined,
       });
+      // The server drops the snapshot from a constructed model; keep the reviewed one for display.
+      const kept =
+        construct && result?.evidence && !result.evidence.snapshot && csvPreview?.snapshot
+          ? { ...result, evidence: { ...result.evidence, snapshot: csvPreview.snapshot } }
+          : result;
       applyBaselineResult(
-        result,
+        kept,
         "csv",
         epoch,
-        boundDraftFor("csv", { staffing: jiraStaffing, mappingReviewed, assumptionsApproved, statusMapping }),
+        boundDraftFor("csv", { staffing: jiraStaffing, mappingReviewed, assumptionsApproved, statusMapping, useRecordedWork }),
       );
     } catch (caught) {
       if (epoch !== sourceEpoch.current) return;
@@ -775,7 +938,7 @@ export function App() {
       setEconomics((current) => {
         if (current.requestId !== requestId || epoch !== sourceEpoch.current) return current;
         if (result?.status === "ok" && result.evidence) {
-          return { status: "completed", evidence: result.evidence, message: null, requestId };
+          return { status: "completed", evidence: result.evidence, message: null, requestId, explore: explore ?? null };
         }
         return {
           status: "failed",
@@ -802,7 +965,6 @@ export function App() {
 
   const intervention = INTERVENTIONS[config.intervention];
   const projectOk = project?.classification === "ok";
-  const jiraStatus = projectOk ? "connected" : phase === "loading-project" ? "checking" : "blocked";
   const parameterValue =
     config.intervention === "add-capacity" ? config.extraCapacity : config.triageReductionPercent;
   const snapshot = activeSnapshot(sourceMode, importState, calibration);
@@ -812,1022 +974,1059 @@ export function App() {
   const hybridOk = hybridSupported(calibration);
   const guided = preferences.experienceLevel === "guided";
   const readiness = spaceReadiness({ phase, calibration, experiment, economics });
+  const constructed = Boolean(calibration.evidence?.constructedModel);
+  const state = modelState(calibration);
+  const process = processRepresentation({ sourceMode, manualSpec, jiraStaffing, calibration, snapshot });
+  const workload = `${transform.itemCount} requests × ${transform.runCount} paired runs`;
+  const busy = experiment.status === "running";
+  const alternativesSelected = selectedAlternatives(transform, calibration);
+  const csvHasRecordedWork = hasRecordedWork(calibration.sourceMode === "csv" ? calibration.evidence?.snapshot : null);
+  const attention = [
+    !preferences.objective && !preferences.dismissedSuggestions ? "Choose a question to tailor suggestions (optional)." : null,
+    !sourceChosen ? "Choose how to bring your operation." : null,
+    sourceChosen && sourceMode === "jira" && !importState.snapshot ? "Import this project's records." : null,
+    sourceChosen && sourceMode === "csv" && !csvDraft?.confirmed ? "Upload, map and confirm a CSV event log." : null,
+    sourceChosen && (sourceMode === "jira" || sourceMode === "csv") && !assumptionsApproved ? "Review and approve staffing and handling-time assumptions." : null,
+    sourceChosen && sourceMode === "synthetic" && !calibration.approveLabAssumptions ? "Accept the laboratory assumptions." : null,
+    sourceChosen && !constructed ? "Construct the model." : null,
+    calibration.status === "outdated" ? "Reconstruct — the draft changed after construction." : null,
+  ].filter(Boolean);
   const nextAction =
     phase !== "ready"
       ? "Resolve project access."
-      : !preferences.objective
-        ? "Choose an objective. This orders suggestions and does not change numbers."
-        : !calibration.evidence?.constructedModel
-          ? "Choose a data source, construct a baseline, and review assumptions."
+      : !sourceChosen
+        ? "Choose a data source."
+        : !constructed
+          ? "Review assumptions and construct the model."
           : experiment.status !== "completed" && experiment.status !== "partial"
-            ? "Configure alternatives in Transformation Lab and run the comparison."
+            ? "Configure alternatives and run the experiment."
             : economics.status === "completed"
               ? "Record your decision. OpsTwin does not choose for you."
-              : "Inspect Intelligence, then evaluate investment assumptions.";
+              : "Read the findings, then evaluate the investment.";
+
+  function continueFromOperation() {
+    if (!sourceChosen) return;
+    if (!constructed) {
+      setOperationPane(sourceMode === "manual" || sourceMode === "synthetic" ? "baseline" : "data");
+      return;
+    }
+    goTo("lab");
+  }
+
+  const operationPanes = [
+    ["start", "Question & source"],
+    ["data", "Data"],
+    ["baseline", "Model & assumptions"],
+  ];
 
   return (
-    <main className={`lab ${guided ? "guided" : "advanced"}`}>
-      <p className="eyebrow">Development integration — Codegeist 2026 · CG-8 · PX-2.1</p>
-      <h1>OpsTwin for Jira</h1>
-      <h2>Simulate before you automate</h2>
-      <p>
-        Your operation. Your data. Your assumptions. Your experiments. Your decision. Compare human capacity, AI-assisted
-        processing, and hybrid automation against one constructed baseline. User-defined models are exploratory unless
-        independent historical validation is shown. Synthetic demonstration is optional and is not substituted when your
-        data fails validation.
-      </p>
-      <div className="toolbar">
-        <button
-          type="button"
-          aria-pressed={guided}
-          onClick={() => setPreferences((current) => ({ ...current, experienceLevel: "guided" }))}
-        >
-          Guided
-        </button>
-        <button
-          type="button"
-          aria-pressed={!guided}
-          onClick={() => setPreferences((current) => ({ ...current, experienceLevel: "advanced" }))}
-        >
-          Advanced
-        </button>
-        <span className="hint">Same analytical state. Changing mode does not reset parameters or results.</span>
-      </div>
-
-      <nav className="sections" aria-label="Workspace">
-        {SECTIONS.map((item) => (
-          <button key={item.id} type="button" onClick={() => goTo(item.id)} aria-current={section === item.id ? "page" : undefined}>
-            {item.label}
-            <small>{readiness[item.id]}</small>
-          </button>
-        ))}
-      </nav>
-      {navNotice ? <p className="status" role="status">{navNotice}</p> : null}
-
-      {phase === "loading-project" ? <p>Loading project…</p> : null}
-      {phase === "project-denied" ? <p className="alert" role="alert">{project?.message ?? "This user cannot access the current project."}</p> : null}
-      {phase === "failed" ? <p className="alert" role="alert">{run.message}</p> : null}
-
-      {section === "operation" && operationPane === "start" ? (
-        <section>
-          <div className="grid">
-            <div className="card">
-              <strong>Project</strong>
-              {projectOk ? `${project.name} (${project.projectKey})` : identity?.projectKey ?? "not provided"}
-            </div>
-            <div className="card">
-              <strong>Jira connection</strong>
-              {jiraStatus}
-            </div>
-            <div className="card">
-              <strong>Operational snapshot</strong>
-              {importState.status === "none"
-                ? "no live import"
-                : `${importState.status}${importState.mode === "synthetic-demo" ? " (synthetic demonstration)" : ""}`}
-            </div>
-            <div className="card">
-              <strong>Source</strong>
-              {sourceMode} · {evidenceKindLabel({ sourceMode, calibration, importState })}
-            </div>
-            <div className="card">
-              <strong>Baseline</strong>
-              {baselineStatusLabel(calibration.evidence)}
-            </div>
-            <div className="card">
-              <strong>Latest experiment</strong>
-              {experiment.status === "completed" || experiment.status === "partial" ? experiment.status : "none in this session"}
-            </div>
+    <div className={`lab-root ${guided ? "guided" : "advanced"}`}>
+      <div className="shell">
+        <header className="shell-header">
+          <div className="brand">
+            <h1>OpsTwin</h1>
+            <span className="tagline">Simulate before you automate</span>
           </div>
-          {importState.mode !== "synthetic-demo" && snapshot && !liveEmpty ? (
-            <dl>
-              <dt>Cases observed</dt>
-              <dd>{cases?.value ?? snapshot.cases.length}</dd>
-              <dt>Cycle time p50 (minutes)</dt>
-              <dd>{cycle?.value?.p50 ?? "unavailable"}</dd>
-              <dt>Open at window end</dt>
-              <dd>{metricById(snapshot, "open_cases_at_window_end")?.value ?? "unavailable"}</dd>
-              <dt>Resolved</dt>
-              <dd>{metricById(snapshot, "resolution_count")?.value ?? "unavailable"}</dd>
-            </dl>
-          ) : (
-            <p className="banner">
-              {liveEmpty
-                ? "The authorized query succeeded and observed no cases. Synthetic numbers are not substituted into this overview."
-                : "No live operational history is shown here. Import this project's records, describe a user-defined model, or load a synthetic demonstration. Synthetic numbers are never substituted into an empty Jira snapshot."}
-            </p>
-          )}
-          {(snapshot?.dataQuality ?? []).filter((item) => item.status === "fail" || item.status === "warning").length ? (
-            <div className="status">
-              {(snapshot.dataQuality ?? [])
-                .filter((item) => item.status === "fail" || item.status === "warning")
-                .map((item) => (
-                  <p key={item.metricId}>{qualityLine(item)}</p>
-                ))}
-            </div>
-          ) : null}
-          <h3>What do you need to decide?</h3>
-          <p>This choice orders suggested experiments, metric emphasis, and guidance. It does not change simulation math or hide an unfavorable result. AI is not auto-selected.</p>
-          <div className="grid">
-            {OBJECTIVES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="card"
-                aria-pressed={preferences.objective === item.id}
-                onClick={() => {
-                  setPreferences((current) => ({
-                    ...current,
-                    objective: item.id,
-                    dismissedSuggestions: false,
-                    onboardingCompleted: true,
-                  }));
-                  setDecision((current) =>
-                    current.decisionState === "no_decision_yet" || current.decisionState === "undecided"
-                      ? current
-                      : { ...current, decisionState: "requires_review" },
-                  );
-                }}
-              >
-                <strong>{item.label}</strong>
-                {item.detail}
-              </button>
-            ))}
+          <div className="context" aria-label="Operation context">
+            <Pill tone="information" plain>{sourceChosen ? SOURCE_NAME[sourceMode] : "No source chosen"}</Pill>
+            <Pill tone={state.tone}>{state.text}</Pill>
+            {projectOk ? <span className="hint">{project.name} ({project.projectKey})</span> : null}
+            {constructed ? <span className="code advanced-only">model {String(calibration.evidence.modelFingerprint).slice(0, 12)}</span> : null}
           </div>
-          {preferences.objective ? (
-            <p className="banner">{suggestionCopy(preferences.objective, hybridOk, Boolean(calibration.evidence?.constructedModel))}</p>
-          ) : (
-            <p className="banner">You can skip this. Suggestions stay off until you pick an objective.</p>
-          )}
-          <button
-            className="secondary"
-            type="button"
-            onClick={() =>
-              setPreferences((current) => ({ ...current, objective: null, dismissedSuggestions: true, onboardingCompleted: true }))
-            }
-          >
-            Skip objective
-          </button>
-          <label className="stack">
-            Decision emphasis
-            <select
-              value={preferences.decisionPriority}
-              onChange={(event) => {
-                setPreferences((current) => ({ ...current, decisionPriority: event.target.value }));
-                setDecision((current) =>
-                  current.decisionState === "no_decision_yet" || current.decisionState === "undecided"
-                    ? current
-                    : { ...current, decisionState: "requires_review" },
-                );
-              }}
-            >
-              <option value="balanced">Balanced — operational and financial cards</option>
-              <option value="operational">Operational first</option>
-              <option value="financial">Financial first</option>
-            </select>
-          </label>
-          <h3>Which operation is this?</h3>
-          <div className="grid">
-            {SOURCE_CARDS.map(([id, title, detail]) => (
-              <button
-                key={id}
-                type="button"
-                className="card"
-                aria-pressed={sourceMode === id}
-                onClick={() => selectSource(id)}
-              >
-                <strong>{title}</strong>
-                {detail}
-              </button>
-            ))}
-          </div>
-          <p className="banner">{sourceSemantics(sourceMode)}</p>
-          <OperationSummary
-            preferences={preferences}
-            sourceMode={sourceMode}
-            calibration={calibration}
-            snapshot={snapshot}
-            manualSpec={manualSpec}
-            jiraStaffing={jiraStaffing}
-            importState={importState}
-          />
-          <p className="next">
-            <strong>Next:</strong> {nextAction}
-          </p>
-          <button
-            className="primary"
-            type="button"
-            onClick={() => {
-              if (!calibration.evidence?.constructedModel) {
-                setOperationPane(sourceMode === "manual" || sourceMode === "synthetic" ? "baseline" : "data");
-                return;
-              }
-              goTo("lab");
-            }}
-          >
-            Continue
-          </button>
-        </section>
-      ) : null}
-
-      {section === "operation" && operationPane !== "start" ? (
-        <nav className="panes" aria-label="My Operation">
-          {[
-            ["start", "Objective & source"],
-            ["data", "Active source"],
-            ["baseline", "Operation & model"],
-          ].map(([id, label]) => (
-            <button key={id} type="button" onClick={() => setOperationPane(id)} aria-current={operationPane === id ? "true" : undefined}>
-              {label}
-            </button>
-          ))}
-        </nav>
-      ) : null}
-
-      {section === "operation" && operationPane === "data" && phase === "ready" ? (
-        <section>
-          <h3>Source evidence: {sourceMode}</h3>
-          {sourceMode === "jira" ? (
-            <>
-          <p>
-            Connected project {project?.name} ({project?.projectKey}). Service desk{" "}
-            {requestTypes?.serviceDeskId ?? "not visible"}. Authorization follows the signed-in Jira user.
-          </p>
-          <p>Read-only import of issue metadata, changelogs, worklogs, and SLA cycles. Descriptions, comments, and attachments are not retrieved. Missing values are not shown as zero. Status residence is not processing time. Assignee counts are not staffing capacity.</p>
-            </>
-          ) : (
-            <p>{sourceSemantics(sourceMode)}</p>
-          )}
-          {sourceMode === "jira" ? (
-            <>
-          <label className="stack">
-            Observation window
-            <select
-              value={importConfig.windowDays}
-              onChange={(event) => {
-                setImportConfig({ windowDays: Number(event.target.value) });
-                applyDraftInvalidation("Observation window changed. Re-import and reconstruct before using previous results.");
-              }}
-              disabled={importState.status === "running"}
-            >
-              {WINDOW_PRESETS.map((days) => (
-                <option key={days} value={days}>
-                  Last {days} days
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="primary" type="button" onClick={runImport} disabled={importState.status === "running"}>
-            {importState.status === "running" ? "Importing…" : "Import operational records"}
-          </button>
-            </>
-          ) : null}
-          {sourceMode === "jira" || sourceMode === "csv" ? (
-          <p className="banner">
-            CSV files are parsed in the browser. After confirmation, only case id, activity, timestamp, and optional recorded-work times are sent.
-            Request type, priority, descriptions, comments, attachments, and unmapped columns are excluded. Residual re-identification risk remains.
-          </p>
-          ) : null}
-          {sourceMode === "csv" ? (
-            <CsvImportPanel
-              draft={csvDraft}
-              consented={csvDraft?.confirmed ? csvDraft : null}
-              busy={calibration.status === "running"}
-              onDraftChange={setCsvDraft}
-              onConsent={(next) => {
-                setCsvDraft(next);
-                setCsvText(next.canonical.csvText);
-              }}
-              onInvalidate={applyDraftInvalidation}
-              onClear={() => {
-                setCsvDraft(null);
-                setCsvText("");
-                applyDraftInvalidation("CSV import cleared. Previous CSV evidence is not current.");
-              }}
-              onValidate={() => runCsvBaseline(false)}
+          <div className="mode-switch">
+            <Segmented
+              legend="Detail level"
+              hideLegend
+              name="experience"
+              value={preferences.experienceLevel}
+              options={[
+                { value: "guided", label: "Guided" },
+                { value: "advanced", label: "Advanced" },
+              ]}
+              onChange={(value) => setPreferences((current) => ({ ...current, experienceLevel: value }))}
             />
-          ) : null}
-          {sourceMode === "synthetic" ? (
-          <button className="secondary" type="button" onClick={runSyntheticDemo} disabled={importState.status === "running"}>
-            Load synthetic demonstration data
-          </button>
-          ) : null}
-          {sourceMode === "manual" ? (
-            <p>Configure demand and staffing under Assumptions &amp; model. This page does not reuse Jira or CSV evidence.</p>
-          ) : null}
-          {importState.status === "running" ? <p>Import in progress{importState.stage ? `: ${importState.stage}` : ""}.</p> : null}
-          {importState.status === "failed" || importState.status === "rate_limited" || importState.status === "timeout" ? (
-            <p className="alert" role="alert">
-              {importState.status}: {importState.message}
-              {importState.stale ? " The previous snapshot is not shown as current." : ""}
-            </p>
-          ) : null}
-          {snapshot ? (
-            <>
-              {importState.mode === "synthetic-demo" ? (
-                <p className="status" role="status">Synthetic demonstration. These records are not this project&apos;s live history.</p>
-              ) : null}
-              {snapshot.completenessStatus === "empty" ? <p>Valid empty dataset: the query succeeded and observed no cases.</p> : null}
-              {importState.status === "partial" ? <p className="status" role="status">Partial import. Extraction was truncated. This is not a complete dataset.</p> : null}
-              {sourceMode === "jira" ? (
-                <dl>
-                  <dt>Import status</dt>
-                  <dd>
-                    {importState.status}
-                    {importState.stage ? ` (${importState.stage})` : ""}
-                  </dd>
-                  <dt>Last successful import this session</dt>
-                  <dd>
-                    {importState.status === "completed" || importState.status === "partial"
-                      ? `${snapshot.importCompletedAt ?? snapshot.importTimestamp ?? "recorded"} · ${snapshot.cases.length} cases retrieved`
-                      : "none in this session"}
-                  </dd>
-                  <dt>Record limit</dt>
-                  <dd>{snapshot.importConfiguration?.recordLimit ?? 40} eligible issues in the observation window, newest first. Truncation is not a full-month census.</dd>
-                  <dt>Window represented</dt>
-                  <dd>
-                    {snapshot.extraction?.complete
-                      ? "Extraction completed for the authorized query."
-                      : `Incomplete (${snapshot.extraction?.truncatedReason ?? "truncated"}). Do not treat this sample as exhaustive demand.`}
-                  </dd>
-                  <dt>Enrichment</dt>
-                  <dd>
-                    changelog {snapshot.extraction?.changelogCompleteness ?? "unknown"}; worklog{" "}
-                    {snapshot.extraction?.worklogCompleteness ?? "unknown"}; SLA {snapshot.extraction?.slaCompleteness ?? "unknown"}
-                  </dd>
-                </dl>
-              ) : null}
-              <h3>Descriptive evidence</h3>
-              <dl>
-                <dt>Cases observed</dt>
-                <dd>{cases?.value ?? snapshot.cases.length}</dd>
-                <dt>Lifecycle events</dt>
-                <dd>{snapshot.events.length}</dd>
-                <dt>Observation window</dt>
-                <dd>
-                  {snapshot.observationWindow.start} → {snapshot.observationWindow.end}
-                </dd>
-                <dt>Request-type mix</dt>
-                <dd>{JSON.stringify(metricById(snapshot, "request_type_distribution")?.value ?? [])}</dd>
-                <dt>Cycle time (p50 minutes)</dt>
-                <dd>{cycle?.value?.p50 ?? "unavailable"}</dd>
-                <dt>Open at window end</dt>
-                <dd>{metricById(snapshot, "open_cases_at_window_end")?.value ?? "unavailable"}</dd>
-                <dt>Resolved</dt>
-                <dd>{metricById(snapshot, "resolution_count")?.value ?? "unavailable"}</dd>
-                <dt>Worklog coverage</dt>
-                <dd>{snapshot.extraction?.worklogCompleteness ?? "unavailable"}</dd>
-                <dt>SLA evidence</dt>
-                <dd>{snapshot.extraction?.slaCompleteness ?? "unavailable"}</dd>
-              </dl>
-              <h3>Data quality</h3>
-              <ul>
-                {snapshot.dataQuality.map((item) => (
-                  <li key={item.metricId}>{qualityLine(item)}</li>
-                ))}
-              </ul>
-              <p>{snapshot.limitations.join(" ")}</p>
-              {snapshot.readiness === "insufficient_for_calibration" ? (
-                <p>Evidence is insufficient for calibration: required process observations are missing or incomplete, so parameters cannot be estimated from this snapshot.</p>
-              ) : null}
-              <p className="banner">
-                Live Jira records are minimized before remote calibration. Status residence is not processing time. A successful import is not historical validation.
-              </p>
-              {sourceMode === "jira" ? (
-              <button className="primary" type="button" onClick={() => runJiraBaseline(false)} disabled={calibration.status === "running"}>
-                Inspect source-linked mapping
-              </button>
-              ) : null}
-            </>
-          ) : (
-            <p>No data imported.</p>
-          )}
-        </section>
-      ) : null}
-
-      {section === "operation" && operationPane === "baseline" && phase === "ready" ? (
-        <section>
-          <h3>Process representation</h3>
-          <p>{calibration.status === "outdated" ? "Draft changed. The previous constructed baseline is outdated." : processRepresentation({ sourceMode, manualSpec, jiraStaffing, calibration, snapshot }).kind === "constructed" ? "Constructed model values." : "Proposed draft. This is not a validated model."}</p>
-          <ProcessStrip
-            sourceMode={sourceMode}
-            manualSpec={manualSpec}
-            jiraStaffing={jiraStaffing}
-            calibration={calibration}
-            snapshot={snapshot}
-            guided={guided}
-          />
-          <p className="hint">
-            Demand is declared or assumed for the observation period. Observed cases and canonical model item count are separate.
-            Experiment workload is the Lab execution setting, not demand.
-          </p>
-          {calibration.status === "outdated" ? (
-            <p className="status" role="status">
-              Reconstruct the model before running experiments. Previous results remain visible as outdated evidence, not as the current operation.
-            </p>
-          ) : null}
-          {sourceMode === "manual" ? (
-            <>
-          <h3>Operational parameters</h3>
-          <p className="banner">User-defined exploratory model. Not observed history. Original source evidence is not overwritten when you change these values.</p>
-          <div className="grid">
-            {(guided ? GUIDED_MANUAL_FIELDS : ADVANCED_MANUAL_FIELDS.map(([key, id]) => [key, id])).map(([key, label, , kind]) => {
-              const percent = kind === "percent";
-              const display = percent ? (manualSpec[key] ?? 0) * 100 : manualSpec[key];
-              return (
-              <label key={key} className="stack">
-                {label}
-                <input
-                  type="number"
-                  step="any"
-                  value={display}
-                  onChange={(event) => {
-                    const raw = Number(event.target.value);
-                    const nextValue = percent ? raw / 100 : raw;
-                    setManualSpec((current) => ({ ...current, [key]: nextValue }));
-                    applyDraftInvalidation("Manual parameters changed. Reconstruct the model before running experiments.");
-                  }}
-                />
-                {percent ? <span className="hint">Stored as probability {formatMetric(manualSpec[key], 4)} over {manualSpec.observationDays} days.</span> : null}
-                {key === "expectedVolume" ? <span className="hint">Period remains {manualSpec.observationDays} days. Volume is not rounded into a different arrival mean here.</span> : null}
-              </label>
-              );
-            })}
           </div>
-          <button className="primary" type="button" onClick={runManualBaseline} disabled={calibration.status === "running"}>
-            {calibration.status === "outdated" ? "Reconstruct user-defined baseline" : "Construct user-defined baseline"}
-          </button>
-            </>
-          ) : null}
-          {(sourceMode === "jira" || sourceMode === "csv") && calibration.sourceMode === sourceMode && (calibration.evidence?.suggestedMapping || (sourceMode === "jira" && importState.snapshot)) ? (
-            <>
-              <h3>Source-linked assumptions</h3>
-              <p>Capacity, processing times, arrival, and routing are not inferred from assignees or status residence. Mapping review does not approve these values.</p>
-              {(() => {
-                const reviewed = sourceMode === "jira" ? importState.snapshot : calibration.evidence?.snapshot;
-                const proposed = proposedArrivalMeanMinutes(reviewed);
-                const demand = expectedDemandForWindow(jiraStaffing.arrivalMeanMinutes, reviewed);
-                const proposedDemand = expectedDemandForWindow(proposed, reviewed);
-                const estimated = Number.isFinite(jiraStaffing.arrivalMeanMinutes) && jiraStaffing.arrivalMeanMinutes === proposed;
-                return (
-                  <p>
-                    Proposed interarrival from {reviewed?.cases?.length ?? 0} cases over the reviewed window:
-                    {" "}
-                    {proposed == null ? "unavailable (no silent default)" : `${proposed.toFixed(1)} minutes`}
-                    {proposedDemand != null ? ` (${proposedDemand.toFixed(2)} expected requests in the window).` : "."}
-                    {" "}
-                    Current value is {estimated ? "the snapshot proposal (assumed, not an empirical rate)" : "a manual assumption"}
-                    {demand != null ? ` implying ${demand.toFixed(2)} requests in the window.` : "."}
-                  </p>
-                );
-              })()}
-              <div className="grid">
-                {[
-                  ["arrivalMeanMinutes", guided ? "How many minutes typically pass between incoming requests?" : "Mean interarrival minutes"],
-                  ["triageCapacity", guided ? "Available staff on intake" : "Triage staff"],
-                  ["resolutionCapacity", guided ? "Available staff on specialist resolution" : "Resolution staff"],
-                  ["triageMeanMinutes", guided ? "Average handling time at intake (minutes)" : "Triage minutes"],
-                  ["resolutionMeanMinutes", guided ? "Average handling time at resolution (minutes)" : "Resolution minutes"],
-                  ["routingProbability", guided ? "What percentage of requests needs specialist support?" : "P(triage → resolution)"],
-                ].map(([key, label]) => (
-                  <label key={key} className="stack">
-                    {label}
-                    <input
-                      type="number"
-                      step="any"
-                      value={key === "routingProbability" && guided && jiraStaffing[key] != null ? jiraStaffing[key] * 100 : (jiraStaffing[key] ?? "")}
-                      onChange={(event) => {
-                        const raw = event.target.value === "" ? null : Number(event.target.value);
-                        const value = key === "routingProbability" && guided && raw != null ? raw / 100 : raw;
-                        setJiraStaffing((current) => ({ ...current, [key]: value }));
-                        setAssumptionsApproved(false);
-                        applyDraftInvalidation("Assumptions changed. Reconstruct the baseline before using results.");
-                      }}
-                    />
-                  </label>
-                ))}
-              </div>
-              <label className="inline">
-                <input
-                  type="checkbox"
-                  checked={assumptionsApproved}
-                  onChange={(event) => {
-                    setAssumptionsApproved(event.target.checked);
-                    applyDraftInvalidation("Assumption approval changed. Reconstruct the baseline before using results.");
-                  }}
-                />
-                I approve these arrival, staffing, processing, and routing values as analyst assumptions for an exploratory model.
-              </label>
-              <h3>Operational mapping</h3>
-              <p>Suggested mappings are not approved facts. Status residence is not processing time.</p>
-              {(statusMapping.length ? statusMapping : calibration.evidence?.suggestedMapping?.statuses ?? []).map((item) => (
-                <div className="grid" key={item.statusId}>
-                  <span>{item.displayName || item.statusId}</span>
-                  <label className="stack">
-                    Role
-                    <select
-                      value={item.role}
-                      onChange={(event) => {
-                        const role = event.target.value;
-                        setStatusMapping((current) => {
-                          const base = current.length ? current : calibration.evidence?.suggestedMapping?.statuses ?? [];
-                          return base.map((row) =>
-                            row.statusId === item.statusId
-                              ? {
-                                  ...row,
-                                  role,
-                                  stageId: role === "processing" ? row.stageId || "triage" : null,
-                                  reviewed: false,
-                                }
-                              : row,
-                          );
-                        });
-                        setMappingReviewed(false);
-                        applyDraftInvalidation("Mapping changed. Reconstruct the baseline before using results.");
-                      }}
-                    >
-                      <option value="queue">Waiting</option>
-                      <option value="processing">Processing</option>
-                      <option value="completed">Completed</option>
-                      <option value="excluded">Excluded</option>
-                      <option value="unknown">Unknown</option>
-                    </select>
-                  </label>
-                  {item.role === "processing" ? (
-                    <label className="stack">
-                      Stage
-                      <select
-                        value={item.stageId || "triage"}
-                        onChange={(event) => {
-                          const stageId = event.target.value;
-                          setStatusMapping((current) => {
-                            const base = current.length ? current : calibration.evidence?.suggestedMapping?.statuses ?? [];
-                            return base.map((row) => (row.statusId === item.statusId ? { ...row, stageId, reviewed: false } : row));
-                          });
-                          setMappingReviewed(false);
-                          applyDraftInvalidation("Processing-stage mapping changed. Reconstruct the baseline before using results.");
-                        }}
-                      >
-                        <option value="triage">Triage processing</option>
-                        <option value="resolution">Resolution processing</option>
-                      </select>
-                    </label>
-                  ) : null}
-                </div>
-              ))}
-              <label className="inline">
-                <input
-                  type="checkbox"
-                  checked={mappingReviewed}
-                  onChange={(event) => {
-                    setMappingReviewed(event.target.checked);
-                    if (!event.target.checked) {
-                      applyDraftInvalidation("Mapping review was withdrawn. Reconstruct the baseline before using results.");
-                    }
-                  }}
-                />
-                I reviewed the operational mapping. Status residence is not processing time.
-              </label>
-              <button className="primary" type="button" onClick={() => (sourceMode === "csv" ? runCsvBaseline(true) : runJiraBaseline(true))} disabled={calibration.status === "running" || !mappingReviewed || !assumptionsApproved}>
-                Construct source-linked baseline
-              </button>
-            </>
-          ) : null}
-          {sourceMode === "synthetic" ? (
-            <>
-          <h3>Demonstration fixture</h3>
-          <label className="stack">
-            Synthetic demonstration baseline
-            <select
-              value={calibration.fixtureId}
-              onChange={(event) => {
-                setCalibration((current) => afterCalibrationChange({ ...current, fixtureId: event.target.value }));
-                setExperiment({ status: "ready", evidence: null, message: "Calibration changed. Previous experiment results are stale.", requestId: null });
-              }}
-              disabled={calibration.status === "running"}
-            >
-              <option value="cg5-hybrid-support">Hybrid-capable support operation (synthetic)</option>
-              <option value="cg3-golden-analytical">Golden analytical (synthetic, no auto-complete route)</option>
-              <option value="cg3-partially-observable">Partially observable (assumptions required)</option>
-            </select>
-          </label>
-          <p>
-            {calibration.fixtureId === "cg5-hybrid-support"
-              ? "This template includes an existing triage route to both resolution and completion, so hybrid automation can shift that route."
-              : calibration.fixtureId === "cg3-golden-analytical"
-                ? "Golden routing completes only through resolution. Hybrid automation is structurally unavailable."
-                : "This fixture cannot construct a model until laboratory assumptions are explicitly accepted."}
-          </p>
-          <label className="inline">
-            <input
-              type="checkbox"
-              checked={calibration.approveLabAssumptions}
-              onChange={(event) => {
-                setCalibration((current) =>
-                  afterCalibrationChange({ ...current, approveLabAssumptions: event.target.checked }),
-                );
-                setExperiment({ status: "ready", evidence: null, message: "Calibration changed. Previous experiment results are stale.", requestId: null });
-              }}
-              disabled={calibration.status === "running"}
-            />
-            I explicitly accept laboratory assumptions for this synthetic fixture
-          </label>
-          <button className="primary" type="button" onClick={runCalibration} disabled={calibration.status === "running"}>
-            {calibration.status === "running" ? "Constructing baseline…" : "Construct baseline"}
-          </button>
-            </>
-          ) : null}
-          {calibration.status === "failed" ? <p className="alert" role="alert">{calibration.message}</p> : null}
-          {calibration.evidence ? (
-            <>
-              <h3>Baseline status</h3>
-              <dl>
-                <dt>Status</dt>
-                <dd>{baselineStatusLabel(calibration.evidence)}</dd>
-                <dt>Readiness</dt>
-                <dd>{calibration.evidence.readinessStatus}</dd>
-                <dt>Failure class</dt>
-                <dd>{calibration.evidence.failureClass ?? "none"}</dd>
-                <dt>Blocked reason</dt>
-                <dd>{calibration.evidence.blockedReason ?? "none"}</dd>
-                <dt>Hybrid compatible</dt>
-                <dd>{calibration.evidence.hybridCompatible ? "yes" : "no"}</dd>
-                <dt>Model fingerprint</dt>
-                <dd>{calibration.evidence.modelFingerprint ?? "none"}</dd>
-              </dl>
-              <h3>Assumption review</h3>
-              <p>
-                Assumptions are not auto-approved. Unknown parameters stay unknown until evidence supports an estimate or you supply a value.
-                {guided ? " We can often observe when work enters and leaves a stage without knowing how much active staff time each request requires." : ""}
-              </p>
-              <table className="compare">
-                <thead>
-                  <tr>
-                    <th>Parameter</th>
-                    <th>Value</th>
-                    <th>Unit</th>
-                    <th>Origin</th>
-                    <th>Identifiability</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(calibration.evidence.parameterEstimates ?? []).map((item) => (
-                    <tr key={item.parameterId}>
-                      <td>{item.parameterId}</td>
-                      <td>{item.value == null ? "unknown" : String(item.value)}</td>
-                      <td>{item.unit ?? "—"}</td>
-                      <td><span className="chip">{originChipLabel(item.origin)}</span></td>
-                      <td>{item.identifiabilityStatus}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <h3>Historical validation</h3>
-              <p>
-                {calibration.evidence.validationReport
-                  ? `${calibration.evidence.validationReport.overallOutcome} (${calibration.evidence.validationReport.validationClass ?? calibration.evidence.validationReport.mode})`
-                  : "No independent holdout report."}
-              </p>
-              {calibration.evidence.constructedModel ? (
-                <button className="primary" type="button" onClick={() => goTo("lab")}>
-                  Configure transformation experiment
+        </header>
+
+        <nav className="shell-nav" aria-label="Workspace">
+          <ol>
+            {SECTIONS.map((item, index) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className="nav-item"
+                  onClick={() => goTo(item.id)}
+                  aria-current={section === item.id ? "page" : undefined}
+                >
+                  <span className="nav-step" data-state={readiness[item.id]} aria-hidden="true">
+                    {readiness[item.id] === "complete" ? "✓" : index + 1}
+                  </span>
+                  <span className="nav-label">{item.label}</span>
+                  <span className="nav-state" data-state={readiness[item.id]}>{READINESS_TEXT[readiness[item.id]] ?? readiness[item.id]}</span>
                 </button>
-              ) : (
-                <p>{calibration.evidence.blockedReason ?? "No model was constructed."}</p>
-              )}
-            </>
-          ) : null}
-        </section>
-      ) : null}
+              </li>
+            ))}
+          </ol>
+        </nav>
 
-      {section === "lab" && phase === "ready" ? (
-        <section>
-          {!calibration.evidence?.constructedModel ? (
-            <p className="status" role="status">Construct a baseline first. The lab compares alternatives against one immutable constructed model.</p>
-          ) : (
-            <>
-              <dl>
-                <dt>Shared baseline</dt>
-                <dd>{baselineStatusLabel(calibration.evidence)}</dd>
-                <dt>Fingerprint</dt>
-                <dd>{calibration.evidence.modelFingerprint}</dd>
-                <dt>Evidence kind</dt>
-                <dd>{evidenceKindLabel({ sourceMode, calibration, importState })}</dd>
-              </dl>
-              <p className="banner">
-                Experimental overrides live only on this comparison. Original source evidence and the constructed baseline stay intact until you reconstruct.
-              </p>
-              {preferences.objective && !preferences.dismissedSuggestions ? (
-                <div className="status" role="status">
-                  <p>{suggestionCopy(preferences.objective, hybridOk, Boolean(calibration.evidence?.constructedModel))}</p>
-                  <button
-                    className="secondary"
-                    type="button"
-                    onClick={() => {
-                      const patch = suggestedTransformPatch(preferences.objective, hybridOk);
-                      if (patch) updateTransform(patch);
-                    }}
-                  >
-                    Apply suggestion
-                  </button>
-                  <button
-                    className="secondary"
-                    type="button"
-                    onClick={() => setPreferences((current) => ({ ...current, dismissedSuggestions: true }))}
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              ) : null}
-              <p role="status">Experiment status: {experimentStatusLabel(experiment)}{calibration.status === "outdated" ? " — baseline outdated" : ""}</p>
-              <h3>What changes</h3>
-              <table className="compare">
-                <thead>
-                  <tr>
-                    <th>Strategy</th>
-                    <th>Intake staff</th>
-                    <th>Resolution staff</th>
-                    <th>AI coverage</th>
-                    <th>Hybrid auto-complete</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {scenarioComparisonRows(calibration.evidence.baselineInventory, transform).map((row) => (
-                    <tr key={row.id}>
-                      <td>{row.label}</td>
-                      <td>{row.triageCapacity ?? "unavailable"}</td>
-                      <td>{row.resolutionCapacity ?? "unavailable"}</td>
-                      <td>{row.coverage == null ? "unchanged" : `${Math.round(row.coverage * 100)}%`}</td>
-                      <td>{row.autoComplete == null ? "unchanged" : `${Math.round(row.autoComplete * 100)}%`}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="hint">Unchanged unless listed: demand, triage duration, routing. Values come from the constructed inventory and your selected catalog options.</p>
-              <h3>Alternatives</h3>
-              <label className="inline">
-                <input type="checkbox" checked={transform.includeCapacity} onChange={(event) => updateTransform({ includeCapacity: event.target.checked })} disabled={experiment.status === "running"} />
-                Human capacity expansion
-              </label>
-              {transform.includeCapacity ? (
-                <>
-                  <label className="stack">
-                    Additional triage staff
-                    <select value={transform.extraTriageCapacity} onChange={(event) => updateTransform({ extraTriageCapacity: Number(event.target.value) })} disabled={experiment.status === "running"}>
-                      {[0, 1, 2, 3].map((value) => (
-                        <option key={value} value={value}>+{value}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="stack">
-                    Additional resolution staff
-                    <select value={transform.extraResolutionCapacity} onChange={(event) => updateTransform({ extraResolutionCapacity: Number(event.target.value) })} disabled={experiment.status === "running"}>
-                      {[0, 1, 2, 3].map((value) => (
-                        <option key={value} value={value}>+{value}</option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              ) : null}
-              <label className="inline">
-                <input type="checkbox" checked={transform.includeAssisted} onChange={(event) => updateTransform({ includeAssisted: event.target.checked })} disabled={experiment.status === "running"} />
-                AI-assisted processing (effective-mean model)
-              </label>
-              {transform.includeAssisted ? (
-                <>
-                  <label className="stack">
-                    Stage
-                    <select value={transform.stageId} onChange={(event) => updateTransform({ stageId: event.target.value })} disabled={experiment.status === "running"}>
-                      <option value="triage">Triage</option>
-                      <option value="resolution">Resolution</option>
-                    </select>
-                  </label>
-                  <label className="stack">
-                    Coverage
-                    <select value={transform.coverage} onChange={(event) => updateTransform({ coverage: Number(event.target.value) })} disabled={experiment.status === "running"}>
-                      {[0.25, 0.5, 0.75, 1].map((value) => (
-                        <option key={value} value={value}>{Math.round(value * 100)}%</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="stack">
-                    Processing-time reduction
-                    <select value={transform.processingReduction} onChange={(event) => updateTransform({ processingReduction: Number(event.target.value) })} disabled={experiment.status === "running"}>
-                      {[0.2, 0.4, 0.6].map((value) => (
-                        <option key={value} value={value}>{Math.round(value * 100)}%</option>
-                      ))}
-                    </select>
-                  </label>
-                </>
-              ) : null}
-              <label className="inline">
-                <input
-                  type="checkbox"
-                  checked={transform.includeHybrid && hybridOk}
-                  onChange={(event) => updateTransform({ includeHybrid: event.target.checked })}
-                  disabled={experiment.status === "running" || !hybridOk}
-                />
-                Hybrid automation (existing completion route)
-              </label>
-              {hybridOk ? (
-                transform.includeHybrid ? (
-                  <label className="stack">
-                    Auto-complete fraction of the existing triage completion option
-                    <select value={transform.autoCompleteFraction} onChange={(event) => updateTransform({ autoCompleteFraction: Number(event.target.value) })} disabled={experiment.status === "running"}>
-                      {[0.1, 0.25, 0.4].map((value) => (
-                        <option key={value} value={value}>{Math.round(value * 100)}%</option>
-                      ))}
-                    </select>
-                  </label>
-                ) : null
-              ) : (
-                <p className="status">
-                  This baseline does not support automated resolution. Select the hybrid-capable transformation baseline.
-                  <button className="secondary" type="button" onClick={() => { setSection("operation"); setOperationPane("baseline"); }}>
-                    Open baseline selection
-                  </button>
-                </p>
-              )}
-              <h3>Execution</h3>
-              <p>
-                Shared demand, empty system, seed 20261127. Default analysis precision is 20 items × 5 replications.
-                A larger sample is not automatically more accurate in every context; it costs more execution time and can represent a heavier workload.
-                {transform.runCount < 8 ? " Evidence is exploratory at this replication count." : ""} Session-only: refreshing Jira discards results.
-              </p>
-              {guided ? (
-                <p className="banner">
-                  Guided uses the current item and replication counts ({transform.itemCount} × {transform.runCount}). Switch to Advanced to change volume. Default is not the 80×8 research demonstration.
-                </p>
-              ) : (
-                <>
-              <button
-                className="secondary"
-                type="button"
-                onClick={() => updateTransform(applyCongestedResearchVolume())}
-                disabled={experiment.status === "running"}
-              >
-                Use 80×8 research demonstration volume
-              </button>
-              <p className="hint">Optional reproducible volume from recorded research. Not this project&apos;s observed demand.</p>
-                </>
-              )}
-              <label className={`stack ${guided ? "advanced-only" : ""}`}>
-                Items
-                <select value={transform.itemCount} onChange={(event) => updateTransform({ itemCount: Number(event.target.value) })} disabled={experiment.status === "running"}>
-                  {[20, 40, 80].map((value) => (
-                    <option key={value} value={value}>{value}</option>
-                  ))}
-                </select>
-              </label>
-              <label className={`stack ${guided ? "advanced-only" : ""}`}>
-                Replications
-                <select value={transform.runCount} onChange={(event) => updateTransform({ runCount: Number(event.target.value) })} disabled={experiment.status === "running"}>
-                  {[2, 5, 8].map((value) => (
-                    <option key={value} value={value}>{value}</option>
-                  ))}
-                </select>
-              </label>
-              <button className="primary" type="button" onClick={runExperiment} disabled={experiment.status === "running"}>
-                {experiment.status === "running" ? "Running comparison…" : "Run multi-scenario experiment"}
-              </button>
-              {experiment.status === "running" ? <p className="banner">Simulation is running. The interface is waiting for the remote, not frozen.</p> : null}
-              {experiment.status === "failed" || experiment.status === "timeout" || experiment.status === "invalid" ? (
-                <p className="alert" role="alert">{experiment.message}</p>
-              ) : null}
-              {experiment.status === "stale" ? <p className="status">{experiment.message}</p> : null}
-              <h3 className={guided ? "advanced-only" : undefined}>Assumption sensitivity</h3>
-              <p className={guided ? "advanced-only" : undefined}>One parameter, three catalog values, same comparison engine. Distinct from Monte Carlo variability.</p>
-              <label className={`stack ${guided ? "advanced-only" : ""}`}>
-                Parameter
-                <select value={transform.sensitivityParameter} onChange={(event) => updateTransform({ sensitivityParameter: event.target.value })} disabled={experiment.status === "running"}>
-                  <option value="coverage">AI coverage</option>
-                  <option value="processingReduction">AI processing-time reduction</option>
-                  <option value="autoCompleteFraction">Automated completion fraction</option>
-                  <option value="extraResolutionCapacity">Human resolution capacity</option>
-                </select>
-              </label>
-              <button className={`secondary ${guided ? "advanced-only" : ""}`} type="button" onClick={runSensitivity} disabled={experiment.status === "running" || sensitivity.status === "running"}>
-                {sensitivity.status === "running" ? "Running sensitivity…" : "Run sensitivity experiment"}
-              </button>
-              {sensitivity.status === "failed" || sensitivity.status === "invalid" ? <p className="alert" role="alert">{sensitivity.message}</p> : null}
-              {sensitivity.evidence && !guided ? <ResultsPanel evidence={sensitivity.evidence} transform={transform} objective={preferences.objective} /> : null}
-            </>
-          )}
-          {guided ? null : (
-          <details>
-            <summary>Legacy connectivity comparison (CG-1)</summary>
-            <p>Synthetic Support Operations Product Baseline. This path does not use the calibrated model.</p>
-            <label className="stack">
-              Intervention
-              <select value={config.intervention} onChange={(event) => updateConfig({ intervention: event.target.value })} disabled={run.status === "running"}>
-                {Object.values(INTERVENTIONS).map((item) => (
-                  <option key={item.id} value={item.id}>{item.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="stack">
-              {config.intervention === "add-capacity" ? "Additional Level 1 capacity" : "Triage duration reduction"}
-              <select
-                value={parameterValue}
-                onChange={(event) =>
-                  updateConfig(
-                    config.intervention === "add-capacity"
-                      ? { extraCapacity: Number(event.target.value) }
-                      : { triageReductionPercent: Number(event.target.value) },
-                  )
-                }
-                disabled={run.status === "running"}
-              >
-                {intervention.options.map((option) => (
-                  <option key={option} value={option}>
-                    {config.intervention === "add-capacity" ? `+${option}` : `${option}%`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button className="secondary" type="button" onClick={runComparison} disabled={run.status === "running"}>
-              {run.status === "running" ? "Running comparison…" : "Run connectivity comparison"}
-            </button>
-            {run.status === "completed" && run.evidence ? (
-              <dl>
-                <dt>Baseline cycle time</dt>
-                <dd>{metric(run.evidence.baselineCycleTime?.mean)}</dd>
-                <dt>Intervention cycle time</dt>
-                <dd>{metric(run.evidence.scenarioCycleTime?.mean)}</dd>
-                <dt>Integrity</dt>
-                <dd>{run.evidence.integrityStatus}</dd>
-              </dl>
+        <main className="shell-main">
+          <div className="stack">
+            {navNotice ? <Callout tone="warning" role="status">{navNotice}</Callout> : null}
+            {phase === "loading-project" ? <Busy>Checking your access to this project…</Busy> : null}
+            {phase === "project-denied" ? (
+              <Callout tone="danger" title="Project access is required">{project?.message ?? "This user cannot access the current project."}</Callout>
             ) : null}
-          </details>
-          )}
-        </section>
-      ) : null}
+            {phase === "failed" ? <Callout tone="danger" title="The lab could not load">{run.message}</Callout> : null}
 
-      {section === "intelligence" && phase === "ready" ? (
-        <>
-          {experiment.status === "stale" || calibration.status === "outdated" ? (
-            <p className="status" role="status">
-              These operational results are outdated relative to the current draft or baseline. They are not current evidence.
-            </p>
-          ) : null}
-          <ResultsPanel evidence={experiment.evidence} transform={transform} objective={preferences.objective} />
-        </>
-      ) : null}
+            {section === "operation" ? (
+              <>
+                <SpaceHead eyebrow="My Operation" title="What do you want to decide?">
+                  Pick your question and bring your operation. OpsTwin builds a model of it so you can test changes before you make them.
+                  Your data, assumptions and decision stay yours.
+                </SpaceHead>
+                <div className="row" role="tablist" aria-label="My Operation steps">
+                  {operationPanes.map(([id, label], index) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={operationPane === id}
+                      className={operationPane === id ? "btn btn-primary" : "btn btn-default"}
+                      onClick={() => setOperationPane(id)}
+                      disabled={id !== "start" && !sourceChosen}
+                    >
+                      {index + 1}. {label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
 
-      {section === "investment" && phase === "ready" ? (
-        <DecisionPanel
-          experiment={experiment}
-          economics={economics}
-          assumptions={assumptions}
-          constraints={constraints}
-          exploreParameter={exploreParameter}
-          onAssumptions={updateAssumptions}
-          onConstraints={updateConstraints}
-          onEvaluate={() => runEconomics()}
-          onExplore={() => {
-            const current = Number(assumptions[exploreParameter] ?? 0);
-            const high = exploreParameter === "realizationRate" ? 1 : Math.max(current * 2, current + 1);
-            runEconomics({
-              strategyId: exploreStrategy,
-              parameter: exploreParameter,
-              low: 0,
-              high,
-              pointCount: 7,
-            });
-          }}
-          onExploreParameter={setExploreParameter}
-          exploreStrategy={exploreStrategy}
-          onExploreStrategy={setExploreStrategy}
-          objective={preferences.objective}
-        />
-      ) : null}
+            {section === "operation" && operationPane === "start" ? (
+              <div className="split">
+                <div className="stack-lg">
+                  <section className="section">
+                    <header>
+                      <h3>Your question</h3>
+                      <p>Orders suggestions and which results appear first. It never changes numbers or hides an unfavourable result. AI is not pre-selected.</p>
+                    </header>
+                    <div className="choices" style={{ "--choice-min": "200px" }} role="radiogroup" aria-label="Your question">
+                      {OBJECTIVES.map((item) => (
+                        <label className="choice" key={item.id}>
+                          <input
+                            type="radio"
+                            name="objective"
+                            checked={preferences.objective === item.id}
+                            onChange={() => {
+                              setPreferences((current) => ({ ...current, objective: item.id, dismissedSuggestions: false, onboardingCompleted: true }));
+                              setDecision((current) =>
+                                current.decisionState === "no_decision_yet" || current.decisionState === "undecided"
+                                  ? current
+                                  : { ...current, decisionState: "requires_review" },
+                              );
+                            }}
+                          />
+                          <span className="choice-body">
+                            <span className="choice-title">{item.label}<span className="tick" aria-hidden="true">✓</span></span>
+                            <span className="choice-detail">{item.detail}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    <div className="row">
+                      <span className="hint">
+                        {preferences.objective
+                          ? suggestionCopy(preferences.objective, hybridOk, constructed)
+                          : "Optional. Suggestions stay off until you pick a question."}
+                      </span>
+                      <button
+                        className="btn-subtle"
+                        type="button"
+                        onClick={() => setPreferences((current) => ({ ...current, objective: null, dismissedSuggestions: true, onboardingCompleted: true }))}
+                      >
+                        {preferences.objective ? "Clear question" : "Skip"}
+                      </button>
+                    </div>
+                    <Segmented
+                      legend="Decision emphasis"
+                      name="emphasis"
+                      value={preferences.decisionPriority}
+                      options={[
+                        { value: "balanced", label: "Balanced" },
+                        { value: "operational", label: "Operational first" },
+                        { value: "financial", label: "Financial first" },
+                      ]}
+                      onChange={(value) => {
+                        setPreferences((current) => ({ ...current, decisionPriority: value }));
+                        setDecision((current) =>
+                          current.decisionState === "no_decision_yet" || current.decisionState === "undecided"
+                            ? current
+                            : { ...current, decisionState: "requires_review" },
+                        );
+                      }}
+                      hint="Changes the order of the assessments in Decision. A recorded decision is marked for review."
+                    />
+                  </section>
 
-      {section === "decision" && phase === "ready" ? (
-        <DecisionWorkspace
-          preferences={preferences}
-          decision={decision}
-          calibration={calibration}
-          experiment={experiment}
-          economics={economics}
-          sourceMode={sourceMode}
-          assumptions={assumptions}
-          transform={transform}
-          assumptionsApproved={assumptionsApproved}
-          onDecision={(patch) => setDecision((current) => ({ ...current, ...patch }))}
-          onAcknowledge={(checked) =>
-            setDecision((current) => ({
-              ...current,
-              acknowledgedLimitations: checked ? ["exploratory"] : [],
-            }))
-          }
-        />
-      ) : null}
+                  <section className="section">
+                    <header>
+                      <h3>Your operation’s data</h3>
+                      <p>Your own records come first. The synthetic demonstration is for learning and is never substituted for your data.</p>
+                    </header>
+                    <div className="choices" style={{ "--choice-min": "250px" }} role="radiogroup" aria-label="Data source">
+                      {SOURCE_CARDS.map(([id, title, detail]) => (
+                        <label className="choice choice-lg" key={id} title={detail}>
+                          <input type="radio" name="source" checked={sourceChosen && sourceMode === id} onChange={() => selectSource(id)} />
+                          <span className="choice-body">
+                            <span className="choice-title">
+                              <span className="glyph" aria-hidden="true">{SOURCE_UI[id].glyph}</span>
+                              {title}
+                              <span className="tick" aria-hidden="true">✓</span>
+                            </span>
+                            <span className="choice-detail">{SOURCE_UI[id].short}</span>
+                            <span className="choice-meta">{SOURCE_UI[id].meta}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    {sourceChosen ? (
+                      <Callout tone={sourceMode === "synthetic" ? "discovery" : "information"}>
+                        <p>{sourceSemantics(sourceMode)}</p>
+                      </Callout>
+                    ) : null}
+                  </section>
+                </div>
 
-      <footer>
-        <p>
-          Minimized operational evidence may leave Forge for calibration and simulation. Arbitrary models are rejected.
-          A faster task is not automatically a better operation.
-        </p>
-      </footer>
-    </main>
+                <aside className="panel stack" aria-label="Your operation at a glance">
+                  <header>
+                    <h3>Your operation</h3>
+                    <Pill tone={state.tone}>{state.text}</Pill>
+                  </header>
+                  <dl className="facts">
+                    <dt>Question</dt>
+                    <dd>{OBJECTIVES.find((item) => item.id === preferences.objective)?.label ?? "Not chosen"}</dd>
+                    <dt>Source</dt>
+                    <dd>{sourceChosen ? `${SOURCE_NAME[sourceMode]} · ${evidenceKindLabel({ sourceMode, calibration, importState })}` : "Not chosen"}</dd>
+                    <dt>Demand</dt>
+                    <dd>{process.volume == null ? "Unknown" : `${fmtNumber(process.volume, 1)} requests`}</dd>
+                    <dt>Observed cases</dt>
+                    <dd>{process.observedCases == null ? "None imported" : fmtCount(process.observedCases)}</dd>
+                    <dt>Intake / specialist staff</dt>
+                    <dd>
+                      {sourceChosen
+                        ? `${calibration.evidence?.baselineInventory?.triageCapacity ?? process.stages[1].capacity ?? "—"} / ${calibration.evidence?.baselineInventory?.resolutionCapacity ?? process.stages[2].capacity ?? "—"}`
+                        : "—"}
+                    </dd>
+                    <dt>Historical validation</dt>
+                    <dd>{calibration.evidence?.validationReport?.overallOutcome ? calibration.evidence.validationReport.overallOutcome.replaceAll("_", " ") : "Not validated"}</dd>
+                  </dl>
+                  {attention.length ? (
+                    <div className="stack-sm">
+                      <h4>Needs your attention</h4>
+                      <ul className="hint" style={{ margin: 0, paddingLeft: 18 }}>
+                        {attention.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  <p className="hint"><strong>Next:</strong> {nextAction}</p>
+                  <button className="primary btn-lg" type="button" onClick={continueFromOperation} disabled={!sourceChosen}>
+                    {constructed ? "Continue to Transformation Lab" : "Continue"}
+                  </button>
+                </aside>
+              </div>
+            ) : null}
+
+            {section === "operation" && operationPane === "data" && phase === "ready" ? (
+              <div className="stack">
+                {sourceMode === "jira" ? (
+                  <section className="panel stack">
+                    <header>
+                      <h3>Import from {project?.name ?? "this project"}</h3>
+                      <p>
+                        Reads issue metadata, status history, worklogs and SLA cycles as you. Descriptions, comments and attachments are not retrieved.
+                        Missing values are never shown as zero. Status residence is not processing time, and assignee counts are not staffing.
+                      </p>
+                    </header>
+                    <div className="row">
+                      <Segmented
+                        legend="Observation window"
+                        name="window"
+                        value={importConfig.windowDays}
+                        options={WINDOW_PRESETS.map((days) => ({ value: days, label: `${days} days` }))}
+                        disabled={importState.status === "running"}
+                        onChange={(days) => {
+                          setImportConfig({ windowDays: days });
+                          applyDraftInvalidation("Observation window changed. Re-import and reconstruct before using previous results.");
+                        }}
+                      />
+                      <button className="primary" type="button" onClick={runImport} disabled={importState.status === "running"}>
+                        {importState.status === "running" ? "Importing…" : "Import operational records"}
+                      </button>
+                    </div>
+                    <span className="hint advanced-only">Service desk {requestTypes?.serviceDeskId ?? "not visible"}. Authorization follows the signed-in Jira user.</span>
+                  </section>
+                ) : null}
+                {sourceMode === "csv" ? (
+                  <section className="panel csv-panel">
+                    <header>
+                      <h3>Upload an event log</h3>
+                      <p>
+                        Parsed in your browser. After you confirm, only case id, activity, timestamp and optional recorded-work times are sent.
+                        Other columns stay here. Mapped timestamps can still re-identify people.
+                      </p>
+                    </header>
+                    <CsvImportPanel
+                      draft={csvDraft}
+                      consented={csvDraft?.confirmed ? csvDraft : null}
+                      busy={calibration.status === "running"}
+                      onDraftChange={setCsvDraft}
+                      onConsent={(next) => {
+                        setCsvDraft(next);
+                        setCsvText(next.canonical.csvText);
+                      }}
+                      onInvalidate={applyDraftInvalidation}
+                      onClear={() => {
+                        setCsvDraft(null);
+                        setCsvText("");
+                        setUseRecordedWork(false);
+                        applyDraftInvalidation("CSV import cleared. Previous CSV evidence is not current.");
+                      }}
+                      onValidate={() => runCsvBaseline(false)}
+                    />
+                    {calibration.status === "failed" && calibration.sourceMode === "csv" ? (
+                      <Callout tone="danger" title="OpsTwin could not use this file">{calibration.message}</Callout>
+                    ) : null}
+                  </section>
+                ) : null}
+                {sourceMode === "synthetic" ? (
+                  <section className="panel stack">
+                    <header>
+                      <h3>Synthetic demonstration records</h3>
+                      <p>Optional: load the demonstration event history to see what an import looks like. Not this project’s history.</p>
+                    </header>
+                    <div className="row">
+                      <button className="secondary" type="button" onClick={runSyntheticDemo} disabled={importState.status === "running"}>
+                        Load synthetic demonstration data
+                      </button>
+                      <button className="btn-subtle" type="button" onClick={() => setOperationPane("baseline")}>Go to the model</button>
+                    </div>
+                  </section>
+                ) : null}
+                {sourceMode === "manual" ? (
+                  <Empty title="No data to import" action={<button className="primary" type="button" onClick={() => setOperationPane("baseline")}>Describe the operation</button>}>
+                    A manual model uses the values you enter under Model &amp; assumptions. It does not reuse Jira or CSV evidence.
+                  </Empty>
+                ) : null}
+                {importState.status === "running" ? <Busy>Importing{importState.stage ? ` — ${importState.stage}` : ""}…</Busy> : null}
+                {importState.status === "failed" || importState.status === "rate_limited" || importState.status === "timeout" ? (
+                  <Callout tone="danger" title={`Import ${importState.status.replaceAll("_", " ")}`}>
+                    {importState.message}
+                    {importState.stale ? " The previous snapshot is not shown as current." : ""}
+                  </Callout>
+                ) : null}
+                {snapshot && sourceMode !== "manual" ? (
+                  <section className="panel stack">
+                    <header>
+                      <h3>What the records show</h3>
+                      {importState.mode === "synthetic-demo" ? <Pill tone="discovery">Synthetic demonstration</Pill> : null}
+                      {importState.status === "partial" ? <Pill tone="warning">Partial — extraction truncated</Pill> : null}
+                      <p>Descriptive evidence only. An import is not historical validation.</p>
+                    </header>
+                    {liveEmpty ? <Callout tone="information">The authorized query succeeded and observed no cases. Synthetic numbers are not substituted.</Callout> : null}
+                    <div className="cols" style={{ "--col-min": "150px" }}>
+                      <Stat label="Cases" value={fmtCount(cases?.value ?? snapshot.cases.length)} />
+                      <Stat label="Lifecycle events" value={fmtCount(snapshot.events.length)} />
+                      <Stat label="Median cycle time" value={cycle?.value?.p50 == null ? "—" : fmtMinutes(cycle.value.p50)} />
+                      <Stat label="Resolved" value={fmtCount(metricById(snapshot, "resolution_count")?.value)} sub={`Open at window end: ${fmtCount(metricById(snapshot, "open_cases_at_window_end")?.value)}`} />
+                    </div>
+                    <dl className="facts">
+                      <dt>Observation window</dt>
+                      <dd>{snapshot.observationWindow.start} → {snapshot.observationWindow.end}</dd>
+                      {sourceMode === "jira" ? (
+                        <>
+                          <dt>Completeness</dt>
+                          <dd>
+                            {snapshot.extraction?.complete
+                              ? "Extraction completed for the authorized query."
+                              : `Incomplete (${snapshot.extraction?.truncatedReason ?? "truncated"}). Not exhaustive demand.`}
+                          </dd>
+                          <dt>Record limit</dt>
+                          <dd>{snapshot.importConfiguration?.recordLimit ?? 40} newest eligible issues. Truncation is not a full-period census.</dd>
+                        </>
+                      ) : null}
+                      <dt>Recorded work</dt>
+                      <dd>{snapshot.extraction?.worklogCompleteness ?? "unavailable"}</dd>
+                      <dt>SLA evidence</dt>
+                      <dd>{snapshot.extraction?.slaCompleteness ?? "unavailable"}</dd>
+                      <dt className="advanced-only">Request-type mix</dt>
+                      <dd className="advanced-only code">{JSON.stringify(metricById(snapshot, "request_type_distribution")?.value ?? [])}</dd>
+                    </dl>
+                    {(snapshot.dataQuality ?? []).some((item) => item.status === "fail" || item.status === "warning") ? (
+                      <Callout tone="warning" title="Data quality">
+                        <ul style={{ margin: 0, paddingLeft: 18 }}>
+                          {snapshot.dataQuality
+                            .filter((item) => item.status === "fail" || item.status === "warning")
+                            .map((item) => (
+                              <li key={item.metricId}>{qualityLine(item)}</li>
+                            ))}
+                        </ul>
+                      </Callout>
+                    ) : null}
+                    {snapshot.readiness === "insufficient_for_calibration" ? (
+                      <Callout tone="warning">Evidence is insufficient for calibration: required process observations are missing or incomplete.</Callout>
+                    ) : null}
+                    <Disclosure summary="All quality checks and limitations">
+                      <ul style={{ margin: 0, paddingLeft: 18 }} className="hint">
+                        {(snapshot.dataQuality ?? []).map((item) => (
+                          <li key={item.metricId}>{qualityLine(item)}</li>
+                        ))}
+                      </ul>
+                      <p className="hint">{(snapshot.limitations ?? []).join(" ")}</p>
+                    </Disclosure>
+                    {sourceMode === "jira" ? (
+                      <div className="row">
+                        <button className="primary" type="button" onClick={() => runJiraBaseline(false).then(() => setOperationPane("baseline"))} disabled={calibration.status === "running"}>
+                          Review mapping and assumptions
+                        </button>
+                      </div>
+                    ) : null}
+                  </section>
+                ) : null}
+                {sourceMode === "csv" && calibration.sourceMode === "csv" && calibration.evidence ? (
+                  <div className="row">
+                    <button className="primary" type="button" onClick={() => setOperationPane("baseline")}>Review mapping and assumptions</button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+
+            {section === "operation" && operationPane === "baseline" && phase === "ready" ? (
+              <div className="stack-lg">
+                <ProcessFlow
+                  process={process}
+                  state={state}
+                  guided={guided}
+                  workload={workload}
+                  arrivalMinutes={
+                    constructed
+                      ? calibration.evidence.parameterEstimates?.find((item) => item.parameterId === "arrival.mean_interarrival_time")?.value
+                      : sourceMode === "jira" || sourceMode === "csv"
+                        ? jiraStaffing.arrivalMeanMinutes
+                        : null
+                  }
+                />
+                {calibration.status === "outdated" ? (
+                  <Callout tone="warning" title="The model is outdated">
+                    Your draft changed after construction. Reconstruct before running experiments. Earlier results stay visible as outdated evidence.
+                  </Callout>
+                ) : null}
+
+                {sourceMode === "manual" ? (
+                  <section className="panel stack">
+                    <header>
+                      <h3>Describe your operation</h3>
+                      <Pill tone="neutral" plain>User-defined · exploratory</Pill>
+                      <p>These are your declared values, not observed history. Changing them never overwrites source evidence.</p>
+                    </header>
+                    {MANUAL_GROUPS.map(([group, keys]) => (
+                      <fieldset key={group} className="stack-sm" style={{ border: 0, padding: 0, margin: 0 }}>
+                        <legend className="eyebrow">{group}</legend>
+                        <div className="cols" style={{ "--col-min": "210px" }}>
+                          {keys.map((key) => {
+                            const guidedField = GUIDED_MANUAL_FIELDS.find(([fieldKey]) => fieldKey === key);
+                            const percent = guidedField?.[3] === "percent";
+                            const display = percent ? (manualSpec[key] ?? 0) * 100 : manualSpec[key];
+                            return (
+                              <NumberField
+                                key={key}
+                                id={`manual-${key}`}
+                                label={guided ? guidedField?.[1] ?? key : key}
+                                unit={MANUAL_UNITS[key]}
+                                value={display}
+                                onChange={(raw) => {
+                                  const nextValue = raw == null ? null : percent ? raw / 100 : raw;
+                                  setManualSpec((current) => ({ ...current, [key]: nextValue }));
+                                  applyDraftInvalidation("Manual parameters changed. Reconstruct the model before running experiments.");
+                                }}
+                                hint={key === "expectedVolume" ? `Counted over ${manualSpec.observationDays} days.` : null}
+                              />
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    ))}
+                    <div className="row">
+                      <button className="primary" type="button" onClick={runManualBaseline} disabled={calibration.status === "running"}>
+                        {calibration.status === "running" ? "Constructing…" : calibration.status === "outdated" ? "Reconstruct model" : "Construct model"}
+                      </button>
+                    </div>
+                  </section>
+                ) : null}
+
+                {(sourceMode === "jira" || sourceMode === "csv") && calibration.sourceMode === sourceMode && (calibration.evidence?.suggestedMapping || (sourceMode === "jira" && importState.snapshot)) ? (
+                  <section className="panel stack">
+                    <header>
+                      <h3>Your assumptions</h3>
+                      <p>Staffing and handling times are never inferred from assignees or from time spent in a status. You set them; approval binds them to the model.</p>
+                    </header>
+                    {(() => {
+                      const reviewed = sourceMode === "jira" ? importState.snapshot : calibration.evidence?.snapshot;
+                      const proposed = proposedArrivalMeanMinutes(reviewed);
+                      const proposedDemand = expectedDemandForWindow(proposed, reviewed);
+                      return (
+                        <p className="hint">
+                          Proposed time between requests from {reviewed?.cases?.length ?? 0} cases over the reviewed window:{" "}
+                          {proposed == null ? "unavailable (no silent default; the server estimates it from the records if they allow)" : `${fmtMinutes(proposed)} (${fmtNumber(proposedDemand, 1)} requests in the window)`}.
+                        </p>
+                      );
+                    })()}
+                    <div className="cols" style={{ "--col-min": "210px" }}>
+                      {[
+                        ["arrivalMeanMinutes", "Time between incoming requests", "Mean interarrival minutes", "min"],
+                        ["triageCapacity", "Intake staff", "Triage staff", "people"],
+                        ["triageMeanMinutes", "Intake handling time", "Triage minutes", "min"],
+                        ["routingProbability", "Share needing a specialist", "P(triage → resolution)", guided ? "%" : "p"],
+                        ["resolutionCapacity", "Specialist staff", "Resolution staff", "people"],
+                        ["resolutionMeanMinutes", "Specialist handling time", "Resolution minutes", "min"],
+                      ].map(([key, guidedLabel, advancedLabel, unit]) => (
+                        <NumberField
+                          key={key}
+                          id={`staffing-${key}`}
+                          label={guided ? guidedLabel : advancedLabel}
+                          unit={unit}
+                          value={key === "routingProbability" && guided && jiraStaffing[key] != null ? jiraStaffing[key] * 100 : jiraStaffing[key]}
+                          hint={
+                            key === "arrivalMeanMinutes" && jiraStaffing[key] == null
+                              ? "Empty: estimated from your records when they support it."
+                              : (key === "triageMeanMinutes" || key === "resolutionMeanMinutes") && useRecordedWork
+                                ? "Fallback if recorded work is insufficient."
+                                : null
+                          }
+                          onChange={(raw) => {
+                            const value = key === "routingProbability" && guided && raw != null ? raw / 100 : raw;
+                            setJiraStaffing((current) => ({ ...current, [key]: value }));
+                            setAssumptionsApproved(false);
+                            applyDraftInvalidation("Assumptions changed. Reconstruct the baseline before using results.");
+                          }}
+                        />
+                      ))}
+                    </div>
+                    {sourceMode === "csv" && csvHasRecordedWork ? (
+                      <label className="check check-panel">
+                        <input
+                          type="checkbox"
+                          checked={useRecordedWork}
+                          onChange={(event) => {
+                            setUseRecordedWork(event.target.checked);
+                            applyDraftInvalidation("Recorded-work use changed. Reconstruct the baseline before using results.");
+                          }}
+                        />
+                        <span>
+                          <strong>Use recorded work to estimate handling times.</strong> I confirm the recorded work in this file is complete,
+                          active handling time, logged against the stage where it happened. Stages with fewer than 8 valid episodes, or with
+                          overlapping or invalid intervals, keep the values above.
+                        </span>
+                      </label>
+                    ) : null}
+                    <label className="check check-panel">
+                      <input
+                        type="checkbox"
+                        checked={assumptionsApproved}
+                        onChange={(event) => {
+                          setAssumptionsApproved(event.target.checked);
+                          applyDraftInvalidation("Assumption approval changed. Reconstruct the baseline before using results.");
+                        }}
+                      />
+                      <span>I approve these arrival, staffing, handling-time and routing values as my assumptions for an exploratory model.</span>
+                    </label>
+
+                    <hr className="divider" />
+                    <header>
+                      <h4>Status mapping</h4>
+                      <p>Suggested, not approved. Tell OpsTwin which statuses mean waiting, active processing, or done.</p>
+                    </header>
+                    <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
+                      <table className="data">
+                        <thead>
+                          <tr>
+                            <th scope="col">Status</th>
+                            <th scope="col">Meaning</th>
+                            <th scope="col">Stage</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(statusMapping.length ? statusMapping : calibration.evidence?.suggestedMapping?.statuses ?? []).map((item) => (
+                            <tr key={item.statusId}>
+                              <td className="label">{item.displayName || item.statusId}</td>
+                              <td>
+                                <select
+                                  aria-label={`Meaning of ${item.displayName || item.statusId}`}
+                                  value={item.role}
+                                  onChange={(event) => {
+                                    const role = event.target.value;
+                                    setStatusMapping((current) => {
+                                      const base = current.length ? current : calibration.evidence?.suggestedMapping?.statuses ?? [];
+                                      return base.map((row) =>
+                                        row.statusId === item.statusId
+                                          ? { ...row, role, stageId: role === "processing" ? row.stageId || "triage" : null, reviewed: false }
+                                          : row,
+                                      );
+                                    });
+                                    setMappingReviewed(false);
+                                    applyDraftInvalidation("Mapping changed. Reconstruct the baseline before using results.");
+                                  }}
+                                >
+                                  <option value="queue">Waiting</option>
+                                  <option value="processing">Processing</option>
+                                  <option value="completed">Completed</option>
+                                  <option value="excluded">Excluded</option>
+                                  <option value="unknown">Unknown</option>
+                                </select>
+                              </td>
+                              <td>
+                                {item.role === "processing" ? (
+                                  <select
+                                    aria-label={`Stage for ${item.displayName || item.statusId}`}
+                                    value={item.stageId || "triage"}
+                                    onChange={(event) => {
+                                      const stageId = event.target.value;
+                                      setStatusMapping((current) => {
+                                        const base = current.length ? current : calibration.evidence?.suggestedMapping?.statuses ?? [];
+                                        return base.map((row) => (row.statusId === item.statusId ? { ...row, stageId, reviewed: false } : row));
+                                      });
+                                      setMappingReviewed(false);
+                                      applyDraftInvalidation("Processing-stage mapping changed. Reconstruct the baseline before using results.");
+                                    }}
+                                  >
+                                    <option value="triage">Intake</option>
+                                    <option value="resolution">Specialist resolution</option>
+                                  </select>
+                                ) : (
+                                  <span className="muted">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <label className="check check-panel">
+                      <input
+                        type="checkbox"
+                        checked={mappingReviewed}
+                        onChange={(event) => {
+                          setMappingReviewed(event.target.checked);
+                          if (!event.target.checked) applyDraftInvalidation("Mapping review was withdrawn. Reconstruct the baseline before using results.");
+                        }}
+                      />
+                      <span>I reviewed the status mapping. Time spent in a status is not processing time.</span>
+                    </label>
+                    <div className="row">
+                      <button
+                        className="primary"
+                        type="button"
+                        onClick={() => (sourceMode === "csv" ? runCsvBaseline(true) : runJiraBaseline(true))}
+                        disabled={calibration.status === "running" || !mappingReviewed || !assumptionsApproved}
+                      >
+                        {calibration.status === "running" ? "Constructing…" : "Construct source-linked baseline"}
+                      </button>
+                      {!mappingReviewed || !assumptionsApproved ? <span className="hint">Approve your assumptions and review the mapping first.</span> : null}
+                    </div>
+                  </section>
+                ) : null}
+                {(sourceMode === "jira" || sourceMode === "csv") && !(calibration.sourceMode === sourceMode && (calibration.evidence?.suggestedMapping || (sourceMode === "jira" && importState.snapshot))) ? (
+                  <Empty title="Bring your records first" action={<button className="primary" type="button" onClick={() => setOperationPane("data")}>Go to data</button>}>
+                    {sourceMode === "jira" ? "Import this project's records" : "Upload, confirm and validate a CSV event log"} to review the mapping and assumptions.
+                  </Empty>
+                ) : null}
+
+                {sourceMode === "synthetic" ? (
+                  <section className="panel stack">
+                    <header>
+                      <h3>Demonstration operation</h3>
+                      <Pill tone="discovery">Synthetic</Pill>
+                      <p>A server-controlled fixture for learning the lab. Not your operation.</p>
+                    </header>
+                    <div className="choices" style={{ "--choice-min": "220px" }} role="radiogroup" aria-label="Demonstration operation">
+                      {[
+                        ["cg5-hybrid-support", "Hybrid-capable support", "Intake can route to resolution or straight to completion, so hybrid automation can be tested."],
+                        ["cg3-golden-analytical", "Golden analytical", "Everything completes through resolution. Hybrid automation is structurally unavailable."],
+                        ["cg3-partially-observable", "Partially observable", "Cannot construct until laboratory assumptions are accepted."],
+                      ].map(([id, title, detail]) => (
+                        <label className="choice" key={id}>
+                          <input
+                            type="radio"
+                            name="fixture"
+                            checked={calibration.fixtureId === id}
+                            disabled={calibration.status === "running"}
+                            onChange={() => {
+                              setCalibration((current) => afterCalibrationChange({ ...current, fixtureId: id }));
+                              setExperiment({ status: "ready", evidence: null, message: "Calibration changed. Previous experiment results are stale.", requestId: null });
+                            }}
+                          />
+                          <span className="choice-body">
+                            <span className="choice-title">{title}<span className="tick" aria-hidden="true">✓</span></span>
+                            <span className="choice-detail">{detail}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                    <label className="check check-panel">
+                      <input
+                        type="checkbox"
+                        checked={calibration.approveLabAssumptions}
+                        onChange={(event) => {
+                          setCalibration((current) => afterCalibrationChange({ ...current, approveLabAssumptions: event.target.checked }));
+                          setExperiment({ status: "ready", evidence: null, message: "Calibration changed. Previous experiment results are stale.", requestId: null });
+                        }}
+                        disabled={calibration.status === "running"}
+                      />
+                      <span>I explicitly accept laboratory assumptions for this synthetic fixture</span>
+                    </label>
+                    <div className="row">
+                      <button className="primary" type="button" onClick={runCalibration} disabled={calibration.status === "running"}>
+                        {calibration.status === "running" ? "Constructing baseline…" : "Construct baseline"}
+                      </button>
+                    </div>
+                  </section>
+                ) : null}
+
+                {calibration.status === "running" ? <Busy>Constructing the model on the OpsTwin remote…</Busy> : null}
+                {calibration.status === "failed" ? <Callout tone="danger" title="The model was not constructed">{calibration.message}</Callout> : null}
+
+                {calibration.evidence && calibration.evidence.parameterEstimates ? (
+                  <section className="panel stack">
+                    <header>
+                      <h3>Constructed model</h3>
+                      <Pill tone={!calibration.evidence.constructedModel ? "warning" : calibration.evidence.historicallyValidated ? "success" : "information"}>{baselineStatusLabel(calibration.evidence)}</Pill>
+                      <p>
+                        Historical validation:{" "}
+                        {calibration.evidence.validationReport
+                          ? `${calibration.evidence.validationReport.overallOutcome.replaceAll("_", " ")}. A constructed model is exploratory unless validation passes.`
+                          : "no independent holdout report."}
+                      </p>
+                    </header>
+                    <AssumptionReview evidence={calibration.evidence} guided={guided} recordedWork={calibration.boundDraft?.useRecordedWork === true} />
+                    <Disclosure summary="Technical details" meta="identities and readiness">
+                      <dl className="facts">
+                        <dt>Readiness</dt>
+                        <dd>{calibration.evidence.readinessStatus}</dd>
+                        <dt>Failure class</dt>
+                        <dd>{calibration.evidence.failureClass ?? "none"}</dd>
+                        <dt>Blocked reason</dt>
+                        <dd>{calibration.evidence.blockedReason ?? "none"}</dd>
+                        <dt>Hybrid compatible</dt>
+                        <dd>{calibration.evidence.hybridCompatible ? "yes" : "no"}</dd>
+                        <dt>Model fingerprint</dt>
+                        <dd className="code">{calibration.evidence.modelFingerprint ?? "none"}</dd>
+                      </dl>
+                    </Disclosure>
+                    {calibration.evidence.constructedModel ? (
+                      <div className="row">
+                        <button className="primary btn-lg" type="button" onClick={() => goTo("lab")}>Continue to Transformation Lab</button>
+                      </div>
+                    ) : (
+                      <Callout tone="warning">{calibration.evidence.blockedReason ?? "No model was constructed."}</Callout>
+                    )}
+                  </section>
+                ) : null}
+              </div>
+            ) : null}
+
+            {section === "lab" && phase === "ready" ? (
+              <div className="stack-lg">
+                <SpaceHead eyebrow="Transformation Lab" title="Which changes do you want to test?">
+                  Every alternative runs against the same model, demand and random seed as your current operation, so differences come from the change alone.
+                </SpaceHead>
+                {!constructed ? (
+                  <Empty title="Construct a model first" action={<button className="primary" type="button" onClick={() => { setSection("operation"); setOperationPane(sourceChosen ? "baseline" : "start"); }}>Go to My Operation</button>}>
+                    The lab compares alternatives against one constructed model of your operation.
+                  </Empty>
+                ) : (
+                  <>
+                    <div className="row">
+                      <Pill tone="information" plain>{evidenceKindLabel({ sourceMode, calibration, importState })}</Pill>
+                      <Pill tone={state.tone}>{state.text}</Pill>
+                      <span className="hint">Overrides live only in this comparison. Your source evidence and model stay intact.</span>
+                    </div>
+                    {preferences.objective && !preferences.dismissedSuggestions ? (
+                      <Callout
+                        tone="discovery"
+                        title="Suggestion for your question"
+                        actions={
+                          <>
+                            <button className="secondary" type="button" onClick={() => { const patch = suggestedTransformPatch(preferences.objective, hybridOk); if (patch) updateTransform(patch); }}>
+                              Apply suggestion
+                            </button>
+                            <button className="btn-subtle" type="button" onClick={() => setPreferences((current) => ({ ...current, dismissedSuggestions: true }))}>
+                              Dismiss
+                            </button>
+                          </>
+                        }
+                      >
+                        <p>{suggestionCopy(preferences.objective, hybridOk, constructed)}</p>
+                      </Callout>
+                    ) : null}
+
+                    <div className="cols" style={{ "--col-min": "290px" }}>
+                      <StrategyPanel
+                        id="human-expansion"
+                        title="Human capacity"
+                        active={transform.includeCapacity}
+                        onToggle={(value) => updateTransform({ includeCapacity: value })}
+                        disabled={busy}
+                        affects="intake and specialist staffing"
+                        changes={`Intake ${calibration.evidence.baselineInventory?.triageCapacity ?? "—"} → ${(calibration.evidence.baselineInventory?.triageCapacity ?? 0) + transform.extraTriageCapacity}, specialists ${calibration.evidence.baselineInventory?.resolutionCapacity ?? "—"} → ${(calibration.evidence.baselineInventory?.resolutionCapacity ?? 0) + transform.extraResolutionCapacity} people`}
+                        unchanged="Demand, handling times, routing"
+                      >
+                        <Segmented legend="Additional intake staff" name="extra-triage" value={transform.extraTriageCapacity} disabled={busy} options={[0, 1, 2, 3].map((value) => ({ value, label: `+${value}` }))} onChange={(value) => updateTransform({ extraTriageCapacity: value })} />
+                        <Segmented legend="Additional specialist staff" name="extra-resolution" value={transform.extraResolutionCapacity} disabled={busy} options={[0, 1, 2, 3].map((value) => ({ value, label: `+${value}` }))} onChange={(value) => updateTransform({ extraResolutionCapacity: value })} />
+                      </StrategyPanel>
+                      <StrategyPanel
+                        id="ai-assisted"
+                        title="AI-assisted processing"
+                        active={transform.includeAssisted}
+                        onToggle={(value) => updateTransform({ includeAssisted: value })}
+                        disabled={busy}
+                        affects={transform.stageId === "triage" ? "intake handling time" : "specialist handling time"}
+                        changes={`${fmtPercent(transform.coverage)} of requests are assisted and handled ${fmtPercent(transform.processingReduction)} faster, plus ${fmtNumber(transform.reviewOverheadMinutes, 2)} min review each (effective-mean model)`}
+                        unchanged="Staffing, demand, routing"
+                      >
+                        <Segmented legend="Stage" name="ai-stage" value={transform.stageId} disabled={busy} options={[{ value: "triage", label: "Intake" }, { value: "resolution", label: "Specialist" }]} onChange={(value) => updateTransform({ stageId: value })} />
+                        <Segmented legend="Coverage" name="ai-coverage" value={transform.coverage} disabled={busy} options={[0.25, 0.5, 0.75, 1].map((value) => ({ value, label: fmtPercent(value) }))} onChange={(value) => updateTransform({ coverage: value })} />
+                        <Segmented legend="Handling-time reduction on assisted requests" name="ai-reduction" value={transform.processingReduction} disabled={busy} options={[0.2, 0.4, 0.6].map((value) => ({ value, label: fmtPercent(value) }))} onChange={(value) => updateTransform({ processingReduction: value })} />
+                      </StrategyPanel>
+                      <StrategyPanel
+                        id="hybrid"
+                        title="Hybrid automation"
+                        active={transform.includeHybrid && hybridOk}
+                        onToggle={(value) => updateTransform({ includeHybrid: value })}
+                        disabled={busy || !hybridOk}
+                        affects="the existing intake → completion route"
+                        changes={hybridOk ? `Auto-completes ${fmtPercent(transform.autoCompleteFraction)} of the existing intake completion option` : "Not available for this model"}
+                        unchanged="Staffing, handling times; no new stages are added"
+                        note={
+                          hybridOk ? null : (
+                            <Callout tone="neutral" actions={<button className="secondary" type="button" onClick={() => { setSection("operation"); setOperationPane("baseline"); }}>Open model</button>}>
+                              <p>This model has no route from intake straight to completion, so automation has nothing to shift. OpsTwin does not invent one.</p>
+                            </Callout>
+                          )
+                        }
+                      >
+                        {hybridOk ? (
+                          <Segmented legend="Auto-complete fraction" name="hybrid-fraction" value={transform.autoCompleteFraction} disabled={busy} options={[0.1, 0.25, 0.4].map((value) => ({ value, label: fmtPercent(value) }))} onChange={(value) => updateTransform({ autoCompleteFraction: value })} />
+                        ) : null}
+                      </StrategyPanel>
+                    </div>
+
+                    <section className="section">
+                      <header>
+                        <h3>Before you run: what each alternative changes</h3>
+                        <p>Values come from your constructed model and the options above. Anything not listed stays as in the current operation.</p>
+                      </header>
+                      <div className="table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
+                        <table className="data">
+                          <thead>
+                            <tr>
+                              <th scope="col">Alternative</th>
+                              <th scope="col">Intake staff</th>
+                              <th scope="col">Specialist staff</th>
+                              <th scope="col">AI coverage</th>
+                              <th scope="col">Auto-complete</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {scenarioComparisonRows(calibration.evidence.baselineInventory, transform).map((row) => (
+                              <tr key={row.id}>
+                                <td className="label"><span className="row"><Swatch id={row.id} />{STRATEGY_LABELS[row.id] ?? row.label}</span></td>
+                                <td>{row.triageCapacity ?? "—"}</td>
+                                <td>{row.resolutionCapacity ?? "—"}</td>
+                                <td>{row.coverage == null ? "—" : fmtPercent(row.coverage)}</td>
+                                <td>{row.autoComplete == null ? "—" : fmtPercent(row.autoComplete)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </section>
+
+                    <div className="runbar">
+                      <div className="grow">
+                        <strong>
+                          {alternativesSelected.length} alternative{alternativesSelected.length === 1 ? "" : "s"} vs. your current operation
+                        </strong>
+                        <div className="hint">
+                          {workload} · shared demand and seed 20261127 · {transform.runCount < 8 ? "exploratory sample size" : "lab sample size"}. Session-only.
+                        </div>
+                      </div>
+                      {busy ? <Busy>Simulating on the remote — the interface is waiting, not frozen.</Busy> : <span className="hint" role="status">Status: {experimentStatusLabel(experiment)}{calibration.status === "outdated" ? " — model outdated" : ""}</span>}
+                      <button className="primary btn-lg" type="button" onClick={runExperiment} disabled={busy || alternativesSelected.length === 0}>
+                        {busy ? "Running…" : "Run experiment"}
+                      </button>
+                    </div>
+                    {experiment.status === "failed" || experiment.status === "timeout" || experiment.status === "invalid" ? (
+                      <Callout tone="danger" title="The experiment did not complete">{experiment.message}</Callout>
+                    ) : null}
+                    {experiment.status === "stale" ? <Callout tone="warning">{experiment.message}</Callout> : null}
+
+                    <Disclosure summary="Execution settings and sensitivity" meta={guided ? "Switch to Advanced to change" : "Advanced"}>
+                      <p className="hint">
+                        Default precision is 20 requests × 5 paired runs. A larger sample is not automatically more accurate in every context: it takes longer and can represent a heavier workload.
+                      </p>
+                      <div className="row advanced-only">
+                        <Segmented legend="Requests per run" name="items" value={transform.itemCount} disabled={busy} options={[20, 40, 80].map((value) => ({ value, label: String(value) }))} onChange={(value) => updateTransform({ itemCount: value })} />
+                        <Segmented legend="Paired runs" name="runs" value={transform.runCount} disabled={busy} options={[2, 5, 8].map((value) => ({ value, label: String(value) }))} onChange={(value) => updateTransform({ runCount: value })} />
+                        <button className="secondary" type="button" onClick={() => updateTransform(applyCongestedResearchVolume())} disabled={busy}>
+                          Use 80×8 research demonstration volume
+                        </button>
+                      </div>
+                      <div className="stack-sm advanced-only">
+                        <h4>Assumption sensitivity</h4>
+                        <p className="hint">One parameter, three catalog values, same comparison engine. Distinct from Monte Carlo variability.</p>
+                        <div className="row">
+                          <label className="field">
+                            <span className="field-label">Parameter</span>
+                            <select value={transform.sensitivityParameter} onChange={(event) => updateTransform({ sensitivityParameter: event.target.value })} disabled={busy}>
+                              <option value="coverage">AI coverage</option>
+                              <option value="processingReduction">AI processing-time reduction</option>
+                              <option value="autoCompleteFraction">Automated completion fraction</option>
+                              <option value="extraResolutionCapacity">Human resolution capacity</option>
+                            </select>
+                          </label>
+                          <button className="secondary" type="button" onClick={runSensitivity} disabled={busy || sensitivity.status === "running"}>
+                            {sensitivity.status === "running" ? "Running sensitivity…" : "Run sensitivity experiment"}
+                          </button>
+                        </div>
+                        {sensitivity.status === "failed" || sensitivity.status === "invalid" ? <Callout tone="danger">{sensitivity.message}</Callout> : null}
+                        {sensitivity.evidence && !guided ? <ResultsPanel evidence={sensitivity.evidence} transform={transform} objective={preferences.objective} guided={guided} compact /> : null}
+                      </div>
+                    </Disclosure>
+                  </>
+                )}
+                {guided ? null : (
+                  <Disclosure summary="Legacy connectivity comparison (CG-1)" meta="does not use your model">
+                    <p className="hint">Synthetic Support Operations Product Baseline. This path does not use the calibrated model.</p>
+                    <div className="row">
+                      <label className="field">
+                        <span className="field-label">Intervention</span>
+                        <select value={config.intervention} onChange={(event) => updateConfig({ intervention: event.target.value })} disabled={run.status === "running"}>
+                          {Object.values(INTERVENTIONS).map((item) => (
+                            <option key={item.id} value={item.id}>{item.label}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="field">
+                        <span className="field-label">{config.intervention === "add-capacity" ? "Additional Level 1 capacity" : "Triage duration reduction"}</span>
+                        <select
+                          value={parameterValue}
+                          onChange={(event) =>
+                            updateConfig(config.intervention === "add-capacity" ? { extraCapacity: Number(event.target.value) } : { triageReductionPercent: Number(event.target.value) })
+                          }
+                          disabled={run.status === "running"}
+                        >
+                          {intervention.options.map((option) => (
+                            <option key={option} value={option}>{config.intervention === "add-capacity" ? `+${option}` : `${option}%`}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <button className="secondary" type="button" onClick={runComparison} disabled={run.status === "running"}>
+                        {run.status === "running" ? "Running comparison…" : "Run connectivity comparison"}
+                      </button>
+                    </div>
+                    {run.status === "completed" && run.evidence ? (
+                      <dl className="facts">
+                        <dt>Baseline cycle time</dt>
+                        <dd>{metric(run.evidence.baselineCycleTime?.mean)}</dd>
+                        <dt>Intervention cycle time</dt>
+                        <dd>{metric(run.evidence.scenarioCycleTime?.mean)}</dd>
+                        <dt>Integrity</dt>
+                        <dd>{run.evidence.integrityStatus}</dd>
+                      </dl>
+                    ) : null}
+                  </Disclosure>
+                )}
+              </div>
+            ) : null}
+
+            {section === "intelligence" && phase === "ready" ? (
+              <div className="stack-lg">
+                <SpaceHead eyebrow="Operational Intelligence" title="What changed, and how sure is it?">
+                  Findings come first. Every number is a simulation output for your model; technical tables keep full precision below.
+                </SpaceHead>
+                {experiment.status === "stale" || calibration.status === "outdated" ? (
+                  <Callout tone="warning" title="Outdated results">These results belong to an earlier draft or model. They are not current evidence.</Callout>
+                ) : null}
+                <ResultsPanel
+                  evidence={experiment.evidence}
+                  transform={transform}
+                  objective={preferences.objective}
+                  guided={guided}
+                  onGoToLab={() => goTo("lab")}
+                  onGoToInvestment={() => goTo("investment")}
+                />
+              </div>
+            ) : null}
+
+            {section === "investment" && phase === "ready" ? (
+              <DecisionPanel
+                experiment={experiment}
+                economics={economics}
+                assumptions={assumptions}
+                constraints={constraints}
+                exploreParameter={exploreParameter}
+                guided={guided}
+                onAssumptions={updateAssumptions}
+                onConstraints={updateConstraints}
+                onEvaluate={() => runEconomics()}
+                onExplore={() => {
+                  const current = Number(assumptions[exploreParameter] ?? 0);
+                  const high = exploreParameter === "realizationRate" ? 1 : Math.max(current * 2, current + 1);
+                  runEconomics({ strategyId: exploreStrategy, parameter: exploreParameter, low: 0, high, pointCount: 7 });
+                }}
+                exploreRange={(() => {
+                  const current = Number(assumptions[exploreParameter] ?? 0);
+                  return { low: 0, high: exploreParameter === "realizationRate" ? 1 : Math.max(current * 2, current + 1) };
+                })()}
+                onExploreParameter={setExploreParameter}
+                exploreStrategy={exploreStrategy}
+                onExploreStrategy={setExploreStrategy}
+                objective={preferences.objective}
+                onGoToDecision={() => goTo("decision")}
+              />
+            ) : null}
+
+            {section === "decision" && phase === "ready" ? (
+              <DecisionWorkspace
+                preferences={preferences}
+                decision={decision}
+                calibration={calibration}
+                experiment={experiment}
+                economics={economics}
+                sourceMode={sourceMode}
+                assumptions={assumptions}
+                constraints={constraints}
+                transform={transform}
+                assumptionsApproved={assumptionsApproved}
+                guided={guided}
+                onDecision={(patch) => setDecision((current) => ({ ...current, ...patch }))}
+                onAcknowledge={(checked) =>
+                  setDecision((current) => ({
+                    ...current,
+                    acknowledgedLimitations: checked ? ["exploratory"] : [],
+                  }))
+                }
+              />
+            ) : null}
+
+            <footer className="shell-footer hint">
+              Minimized operational evidence may leave Forge for calibration and simulation; arbitrary models are rejected. A faster task is not automatically a better operation.
+              <span className="advanced-only"> Development integration — Codegeist 2026 · CE-1.</span>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </div>
   );
 }

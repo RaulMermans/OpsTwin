@@ -137,6 +137,30 @@ def _source_snapshot(request: BaselineConstructRequest) -> dict[str, Any]:
     return snapshot
 
 
+def _check_recorded_work_use(request: BaselineConstructRequest) -> None:
+    """ADR-031: recorded work may estimate processing time only for a confirmed CSV log."""
+    assert request.calibration is not None
+    if not request.calibration.estimation_configuration.treat_worklogs_as_processing:
+        return
+    if request.source_mode != "csv":
+        raise BaselineError(
+            "unsupported_estimation",
+            "Recorded-work estimation is not enabled for this source. Processing times remain approved assumptions.",  # noqa: E501
+        )
+    confirmed = any(
+        item.assumption_id == "worklog.completeness"
+        and item.approval_status == "approved"
+        and item.proposed_value == 1
+        and not isinstance(item.proposed_value, str)
+        for item in request.calibration.assumption_set
+    )
+    if not confirmed:
+        raise BaselineError(
+            "review_required",
+            "Confirm that recorded work is complete, active handling time before OpsTwin uses it.",
+        )
+
+
 def construct_baseline(
     request: BaselineConstructRequest,
 ) -> tuple[CalibrationArtifact | None, dict[str, Any]]:
@@ -201,6 +225,7 @@ def construct_baseline(
             }
         )
         return None, extra
+    _check_recorded_work_use(request)
     computed = snapshot.get("contentFingerprint")
     reviewed = request.calibration.snapshot_fingerprint
     if computed != reviewed:
