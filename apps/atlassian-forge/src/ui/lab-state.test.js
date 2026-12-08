@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { afterBaselineDraftChange, afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceChangeDecision, afterSourceModeChange, activeSnapshot, calibrationPayload, canExecuteAgainstBaseline, comparisonIsInconclusive, comparisonPayload, defaultConfig, defaultDecisionRecord, defaultPreferences, defaultTransform, decisionIsStale, economicsBoundToExperiment, economicsPayload, financialClassification, financiallyAttractiveAlternative, formatMetric, hybridSupported, originForSource, pairedImprovementCopy, portableAnalysis, processRepresentation, proposedArrivalMeanMinutes, reconstructionFailureStatus, selectedAlternatives, sourceLinkedCalibrationPayload, spaceReadiness, suggestedTransformPatch, transformPayload } from "../../static/transformation-lab/src/labState.js";
+import { afterBaselineDraftChange, afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceChangeDecision, afterSourceModeChange, activeSnapshot, calibrationPayload, canExecuteAgainstBaseline, comparisonIsInconclusive, comparisonPayload, defaultConfig, defaultDecisionRecord, defaultPreferences, defaultTransform, decisionIsStale, decisionEvidenceBinding, constructedModelApproval, economicsBoundToExperiment, economicsPayload, financialClassification, financiallyAttractiveAlternative, formatMetric, hybridSupported, originForSource, pairedImprovementCopy, portableAnalysis, processRepresentation, proposedArrivalMeanMinutes, reconstructionFailureStatus, selectedAlternatives, sourceLinkedCalibrationPayload, spaceReadiness, suggestedTransformPatch, transformPayload } from "../../static/transformation-lab/src/labState.js";
 
 test("configuration changes invalidate displayed evidence", () => {
   const stale = afterConfigChange({
@@ -428,4 +428,42 @@ test("hybrid is omitted when the baseline has no completion route", () => {
   assert.equal(hybridSupported(calibration), false);
   const alternatives = selectedAlternatives(defaultTransform(), calibration);
   assert.equal(alternatives.some((item) => item.alternativeId === "hybrid"), false);
+});
+
+test("CE-0: a newly recorded decision binds the identities freshness checks against", () => {
+  // cg5 evidence carries a request label (experimentId) and a hash (experimentIdentity).
+  const calibration = { status: "completed", evidence: { modelFingerprint: "fp", constructedModel: {} } };
+  const experiment = { status: "completed", evidence: { experimentId: "jira-lab:label", experimentIdentity: "hash-1" } };
+  const economics = { status: "completed", evidence: { economicEvaluationIdentity: "eco-1", operationalExperimentIdentity: "hash-1" } };
+  const record = { ...defaultDecisionRecord(), decisionState: "selected", selectedAlternativeId: "human-expansion", userRationale: "mine", ...decisionEvidenceBinding(calibration, experiment, economics) };
+  assert.equal(decisionIsStale(record, calibration, experiment, economics), false);
+  assert.equal(portableAnalysis({ calibration, experiment, economics, decision: record }).freshness.decision, "recorded");
+  // Material operational change: experiment becomes stale.
+  assert.equal(decisionIsStale(record, calibration, { ...experiment, status: "stale" }, economics), true);
+  // Financial change: recalculated economics get a new identity.
+  const recalculated = { status: "completed", evidence: { economicEvaluationIdentity: "eco-2", operationalExperimentIdentity: "hash-1" } };
+  assert.equal(decisionIsStale(record, calibration, experiment, recalculated), true);
+});
+
+test("CE-0: exported approval reflects the approval that bound the constructed model", () => {
+  const built = (boundDraft) => ({ status: "completed", evidence: { modelFingerprint: "fp", constructedModel: {} }, boundDraft });
+  assert.equal(constructedModelApproval(built({ mode: "synthetic", approveLabAssumptions: true })), true);
+  assert.equal(constructedModelApproval(built({ mode: "csv", assumptionsApproved: false })), false);
+  assert.equal(constructedModelApproval(built({ mode: "jira", assumptionsApproved: true })), true);
+  assert.equal(constructedModelApproval(built({ mode: "manual" })), null);
+  assert.equal(constructedModelApproval({ evidence: null, boundDraft: { mode: "csv", assumptionsApproved: true } }), null);
+  // The live Jira/CSV checkbox does not override a synthetic model's bound approval.
+  const exported = portableAnalysis({ calibration: built({ mode: "synthetic", approveLabAssumptions: true }), assumptionsApproved: false });
+  assert.equal(exported.baseline.assumptionsApprovedForConstructedModel, true);
+  assert.equal("approved" in exported.baseline, false);
+});
+
+test("CE-0: an unconstructed synthetic source does not show the Jira/CSV draft as its operation", () => {
+  const jiraStaffing = { triageCapacity: 2, resolutionCapacity: 3, triageMeanMinutes: 8, resolutionMeanMinutes: 20, routingProbability: 1 };
+  const synthetic = processRepresentation({ sourceMode: "synthetic", manualSpec: {}, jiraStaffing, calibration: { status: "none", evidence: null }, snapshot: null });
+  assert.equal(synthetic.stages[1].capacity, undefined);
+  assert.equal(synthetic.stages[2].meanMinutes, undefined);
+  assert.equal(synthetic.stages[2].routing, undefined);
+  const csv = processRepresentation({ sourceMode: "csv", manualSpec: {}, jiraStaffing, calibration: { status: "none", evidence: null }, snapshot: null });
+  assert.equal(csv.stages[1].capacity, 2);
 });

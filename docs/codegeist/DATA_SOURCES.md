@@ -12,3 +12,5 @@ Canonical product: **OpsTwin for Jira**. Standalone Scenario Lab is a Core demon
 CSV mapping targets: `case_id`, `activity`, `timestamp`, optional recorded-work times. Request type, priority, emails, comments, and unmapped columns are excluded. Timestamps must be valid UTC calendar values.
 
 Fixtures for reviewers: `docs/product-experience/fixtures/px21-fast-handling.csv`, `px21-slow-handling.csv`.
+
+Recorded-work times are transmitted when mapped but **do not set processing times** in the current release: the CSV construction request sets `treatWorklogsAsProcessing: false`, and worklog estimation needs at least 8 complete episodes per stage. Processing times, capacity and routing are the analyst assumptions you approve. From a CSV, the model takes the arrival rate (proposed from case count over the observed window) and the snapshot identity. CE-0 local evidence: the two fixtures construct distinct models (`0b777f36…` vs `f7ec58e9…`) that differ only in arrival mean (42.3 vs 720.0 minutes). See `docs/competitive-excellence/CE-0_REPORT.md`.

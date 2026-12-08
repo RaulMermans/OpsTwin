@@ -1,5 +1,13 @@
 # OpsTwin Scratchpad
 
+## CE-0 — 2026-12-08
+
+- Branch `fix/ce0-live-product-acceptance` from `6c4669a`; tag `checkpoint/ce0-start`. Report `docs/competitive-excellence/CE-0_REPORT.md`.
+- Fixed: decision bound `experimentId` label but freshness compared `experimentIdentity` hash → every decision stale (`decisionEvidenceBinding`). Export `baseline.approved` read the Jira/CSV checkbox for all sources → now `assumptionsApprovedForConstructedModel` from `boundDraft`. Synthetic My Operation showed the Jira draft (2/3, 8/20).
+- CSV local: fixtures differ only in arrival (42.3 vs 720 min); work minutes unused (`treatWorklogsAsProcessing:false`, min 8 episodes). Owner decision pending.
+- Privacy URL = personal homepage (not an OpsTwin policy) → `docs/codegeist/PRIVACY.md` drafted. Sharing: Jira unticked, no link as of 7 Dec screenshot.
+- No Forge/Atlassian session: hosted journeys, deploy, independent install NOT RUN. Owner session: `docs/competitive-excellence/LIVE_ACCEPTANCE.md`. CE-1 not started.
+
 ## PX-2.1 — 2026-12-07
 
 - Branch `feat/px2.1-real-data-experience` from `origin/master` `0c81cf6` (PR #21). Checkpoint `checkpoint/px2-complete`. No Forge deploy, no HMAC change.

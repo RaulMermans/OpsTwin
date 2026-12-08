@@ -1,9 +1,10 @@
 import {
   COLORS,
   decisionBriefText,
+  decisionEvidenceBinding,
   decisionIsStale,
   decisionLifecycleState,
-  economicIdentityOf,
+  experimentIdentityOf,
   economicsBoundToExperiment,
   financialClassification,
   financiallyAttractiveAlternative,
@@ -328,9 +329,7 @@ export function DecisionWorkspace({
     onDecision({
       ...patch,
       objective: preferences.objective,
-      baselineFingerprint: calibration.evidence?.modelFingerprint ?? null,
-      experimentId: experiment.evidence?.experimentId ?? experiment.evidence?.experimentIdentity ?? null,
-      economicEvaluationId: economicIdentityOf(economics),
+      ...decisionEvidenceBinding(calibration, experiment, economics),
     });
   }
 
@@ -405,7 +404,7 @@ export function DecisionWorkspace({
 
       <h3>What the evidence indicates</h3>
       <p>
-        Operational experiment {experiment.evidence?.experimentId ?? experiment.evidence?.experimentIdentity ?? "none"}.
+        Operational experiment {experimentIdentityOf(experiment) ?? "none"}.
         {experiment.status === "stale" ? " Operational results are outdated." : ""}
       </p>
 
