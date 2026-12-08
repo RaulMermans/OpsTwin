@@ -178,6 +178,6 @@
 - Started from merged `origin/master` `b9c5f51`; created `checkpoint/ce3-start` and `feat/ce3-storytelling-presentation`. No product or analytical code changes.
 - Confirmed GitHub CI 48117416714 success and Vercel READY production alias `dpl_BskaZdC8QrQC81qeyeWHwkksGhqe` at the same SHA. Forge CLI remains blocked by Secret Service; development/production versions and hosted CE-1 UI remain unverified.
 - Owner supplied the exact Jira Sharing URL in this conversation. Signature was not reconstructed or committed. Independent installation remains NOT RUN.
-- Added CE-3 positioning, Devpost draft, timed 4:35 narration/shot plan, reviewer update, claim review, source-derived vector graphics, editable review composition and scene-window draft captions. No hosted screenshots or final film claimed.
-- Source package rebuilt and verified after staging: 670 files, approximately 12.38 MB. The older 265-second MP4 is pre-CE-1 and not submission-ready.
+- Added CE-3 positioning, Devpost draft, timed 4:35 narration/shot plan, reviewer update, claim review, source-derived vector graphics, editable review composition and scene-window draft captions. Rendered silent, explicitly labeled 275.034-second review cut in ignored artifacts; no hosted screenshots or final film claimed.
+- Source package rebuilt and verified after staging: 671 files, approximately 12.39 MB. The older 265-second MP4 is pre-CE-1 and not submission-ready.
 - Remaining: owner-authenticated consolidated acceptance, verified independent install, H01–H11 hosted captures, final voice/caption alignment/render/full watch, public YouTube, Devpost. See `docs/competitive-excellence/CE-3_REPORT.md` and `CE-4_CHECKLIST.md`.

@@ -18,13 +18,14 @@ Date: 8 December 2026. Start: merged master `b9c5f51564d172a7c20aa9b49fae3482fb8
 | Narration recording and final captions | PARTIAL PASS | Script and 42 scene-window draft SRT cues exist; final voice take and word timing pending hosted capture/edit. |
 | Presentation graphics | PASS | CE-2's five SVGs plus CE-3 1920 × 1080 comparison, paired differences, finance, architecture, cover, thumbnail and closing vectors; editable generator reads canonical JSON. |
 | Five CE-1 product screenshots | BLOCKED | No hosted CE-1 session available. Existing old Jira/standalone captures are not relabeled. H01–H11 checklist supplied. |
-| Video composition | PARTIAL PASS | Editable 4:35 review source with visible hosted capture slots; current pre-CE-1 4:25 MP4 is not the CE-3 master. HyperFrames usage command stalled; check/preview/render not run. |
+| Video composition | PARTIAL PASS | Editable 4:35 review source with visible hosted capture slots; HyperFrames usage command stalled, so its check/preview/render were not run. |
 | Actual hosted footage | BLOCKED | Forge owner authentication and acceptance required. |
-| Final rendered video and duration | NOT RUN | No final render, public upload, synchronization or full-film review. Existing 265-second file is an older artifact. |
+| Review video | PARTIAL PASS | Silent, explicitly labeled storyboard cut `artifacts/ce3-review-draft.mp4`; ffprobe 275.034 s, 1920 × 1080, H.264/30 fps. Not hosted footage or a submission film. |
+| Final rendered video and duration | NOT RUN | No final narrated product render, public upload, synchronization or full-film review. Existing 265-second file is an older artifact. |
 | Devpost paste draft | PASS | All applicable narrative fields and competition-period disclosure in `docs/codegeist/SUBMISSION.md`; URL/video fields gated. No Devpost submission. |
 | Reviewer experience | PARTIAL PASS | CE-1 five-space quick path updated; exact Sharing URL needs verified placement after independent test. |
 | Claim validation | PASS | `docs/codegeist/CLAIM_REGISTER.md` classifies hero, CSV, finance, hosted, local and human claims. No customer savings, ROI or independent installation claim. |
-| Source package | PASS | Rebuilt after staging: 670 files, approximately 12.38 MB; `pnpm verify:source-package` passed. Rendered video remains excluded. |
+| Source package | PASS | Rebuilt after staging: 671 files, approximately 12.39 MB; `pnpm verify:source-package` passed. Rendered video remains excluded. |
 | CE-4 submission readiness | BLOCKED | Hosted acceptance, independent installation, final public video, final Devpost submission. |
 
 ## Narrative and proof
@@ -35,7 +36,7 @@ For finance, the recurring-period illustration declares €6,500 per FTE-month, 
 
 ## Asset and footage manifest
 
-CE-3 editable vectors and composition: `submission-video/ce3/`. Source research graphics: `research/codegeist/ce2/figures/`. Narration and shot plan: `docs/codegeist/DEMO_SCRIPT.md`. **No CE-1 hosted screenshots were captured in this run.** The product screenshot set and final film remain pending. The owner should capture H01 My Operation, H02 objective/source, H03 manual configuration, H04 assumptions/process, H05 lab alternatives, H06 run, H07 Intelligence, H08 CSV mapping/confirmation, H09 Investment, H10 Decision, and H11 fresh export after development then production acceptance. Store environment/version/time and source classification with each capture. Do not include an installation signature on screen.
+CE-3 editable vectors, composition and review renderer: `submission-video/ce3/`. Local review video: `artifacts/ce3-review-draft.mp4` (ignored from source package). Source research graphics: `research/codegeist/ce2/figures/`. Narration and shot plan: `docs/codegeist/DEMO_SCRIPT.md`. **No CE-1 hosted screenshots were captured in this run.** The product screenshot set and final film remain pending. The owner should capture H01 My Operation, H02 objective/source, H03 manual configuration, H04 assumptions/process, H05 lab alternatives, H06 run, H07 Intelligence, H08 CSV mapping/confirmation, H09 Investment, H10 Decision, and H11 fresh export after development then production acceptance. Store environment/version/time and source classification with each capture. Do not include an installation signature on screen.
 
 ## Source and release integrity
 
