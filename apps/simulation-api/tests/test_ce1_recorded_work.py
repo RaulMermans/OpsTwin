@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.calibration.contracts import CalibrationRequest
+from app.calibration.contracts import CalibrationArtifact, CalibrationRequest, ParameterEstimate
 from app.calibration.mapping import suggest_status_mapping
 from app.integrations.baselines import (
     BaselineConstructRequest,
@@ -65,7 +65,12 @@ def _calibration(snapshot: dict, *, use_work: bool, confirm: bool) -> Calibratio
                 "mappingVersion": "status-role.1",
                 "reviewed": True,
                 "statuses": [
-                    {"statusId": s["statusId"], "role": s["role"], "stageId": s["stageId"], "reviewed": True}  # noqa: E501
+                    {
+                        "statusId": s["statusId"],
+                        "role": s["role"],
+                        "stageId": s["stageId"],
+                        "reviewed": True,
+                    }  # noqa: E501
                     for s in suggested["statuses"]
                 ],
             },
@@ -78,7 +83,9 @@ def _calibration(snapshot: dict, *, use_work: bool, confirm: bool) -> Calibratio
     )
 
 
-def _build(name: str, *, use_work: bool = True, confirm: bool = True, mode: str = "csv"):
+def _build(
+    name: str, *, use_work: bool = True, confirm: bool = True, mode: str = "csv"
+) -> tuple[CalibrationArtifact, BaselineConstructRequest]:
     text = _csv(name)
     snapshot = parse_csv_event_log(text)
     request = BaselineConstructRequest(
@@ -93,7 +100,7 @@ def _build(name: str, *, use_work: bool = True, confirm: bool = True, mode: str 
     return artifact, request
 
 
-def _estimate(artifact, parameter_id: str):
+def _estimate(artifact: CalibrationArtifact, parameter_id: str) -> ParameterEstimate:
     return next(item for item in artifact.parameter_estimates if item.parameter_id == parameter_id)
 
 
@@ -111,9 +118,10 @@ def test_confirmed_recorded_work_estimates_processing_time() -> None:
     assert slow_triage == pytest.approx(fast_triage * 6)
     assert fast.model_fingerprint != slow.model_fingerprint
     # Arrivals are controlled: identical timestamps, identical approved arrival assumption.
-    assert _estimate(fast, "arrival.mean_interarrival_time").value == _estimate(
-        slow, "arrival.mean_interarrival_time"
-    ).value
+    assert (
+        _estimate(fast, "arrival.mean_interarrival_time").value
+        == _estimate(slow, "arrival.mean_interarrival_time").value
+    )
 
 
 def test_recorded_work_is_not_used_without_flag_or_confirmation() -> None:
@@ -131,7 +139,7 @@ def test_jira_cannot_enable_recorded_work_estimation() -> None:
     assert refused.value.code == "unsupported_estimation"
 
 
-def _token(artifact, request: BaselineConstructRequest) -> str:
+def _token(artifact: CalibrationArtifact, request: BaselineConstructRequest) -> str:
     from app.integrations.fit import REGISTERED_APP_ID
 
     return sign_claims(
@@ -160,7 +168,11 @@ def _run(client: TestClient, name: str) -> tuple[dict, dict]:
     alternatives = [
         {
             "alternativeId": "human-expansion",
-            "intervention": {"kind": "capacity", "extraTriageCapacity": 0, "extraResolutionCapacity": 1},  # noqa: E501
+            "intervention": {
+                "kind": "capacity",
+                "extraTriageCapacity": 0,
+                "extraResolutionCapacity": 1,
+            },  # noqa: E501
         },
         {
             "alternativeId": "ai-assisted",
@@ -225,12 +237,18 @@ def _run(client: TestClient, name: str) -> tuple[dict, dict]:
     return evidence, economics.json()
 
 
-def test_recorded_work_changes_simulation_and_binds_economics(monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: E501
+def test_recorded_work_changes_simulation_and_binds_economics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:  # noqa: E501
     from app.integrations import remote_economics, remote_transform
 
     verified = {"installationId": INSTALLATION, "payload": {}}
-    monkeypatch.setattr(remote_transform, "verify_forge_invocation_token", lambda *_a, **_k: verified)  # noqa: E501
-    monkeypatch.setattr(remote_economics, "verify_forge_invocation_token", lambda *_a, **_k: verified)  # noqa: E501
+    monkeypatch.setattr(
+        remote_transform, "verify_forge_invocation_token", lambda *_a, **_k: verified
+    )  # noqa: E501
+    monkeypatch.setattr(
+        remote_economics, "verify_forge_invocation_token", lambda *_a, **_k: verified
+    )  # noqa: E501
     client = TestClient(app)
     fast, fast_econ = _run(client, "ce1-fast-recorded-work.csv")
     slow, slow_econ = _run(client, "ce1-slow-recorded-work.csv")
