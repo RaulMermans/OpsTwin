@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" role="img" aria-labelledby="title desc">
+<title id="title">Your data changes the model</title><desc id="desc">Controlled CSV work records, estimated handling times and modeled cycle time.</desc>
+<rect width="920" height="340" fill="#f7f8fa"/>
+<text x="36" y="42" font-size="24" font-weight="700" fill="#172b4d">Your data changes the model</text>
+<text x="36" y="68" font-size="13" fill="#44546f">Same arrivals and approved capacity · recorded work differs sixfold</text>
+<text x="300" y="115" font-size="14" fill="#172b4d">Intake</text><text x="490" y="115" font-size="14" fill="#172b4d">Specialist</text><text x="690" y="115" font-size="14" fill="#172b4d">Cycle</text>
+<rect x="36" y="135" width="850" height="54" rx="8" fill="#e9f2ff"/>
+<text x="54" y="165" font-size="16" font-weight="700" fill="#172b4d">Fast CSV</text>
+<text x="300" y="165" font-size="17" fill="#172b4d">6.4 min</text>
+<text x="490" y="165" font-size="17" fill="#172b4d">15.5 min</text>
+<text x="690" y="165" font-size="17" fill="#172b4d">21.9 min</text>
+<rect x="36" y="205" width="850" height="54" rx="8" fill="#f1eafd"/>
+<text x="54" y="235" font-size="16" font-weight="700" fill="#172b4d">Slow CSV</text>
+<text x="300" y="235" font-size="17" fill="#172b4d">38.1 min</text>
+<text x="490" y="235" font-size="17" fill="#172b4d">93.0 min</text>
+<text x="690" y="235" font-size="17" fill="#172b4d">134.1 min</text>
+<text x="36" y="315" font-size="12" fill="#44546f">Controlled local fixtures · exploratory models · this pair does not establish a different investment ranking</text>
+</svg>

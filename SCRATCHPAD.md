@@ -165,3 +165,11 @@
 - Local 20×5 hybrid-capable experiment: cycle 17.610 / 17.610 / 16.707 / 14.139; extra staff no cycle change under zero wait; hybrid CI excludes 0. Exploratory constructed model.
 - `pnpm verify`: 329 pytest. `pnpm verify:forge`: 85 tests + UI build.
 - Live Jira click of CG-5 not completed (no Atlassian session in agent browser). Live operational calibration still not claimed.
+## CE-2 impact/proof-of-value checkpoint — 2026-12-08
+
+- Start: clean CE-1 checkout `79c1a0f`; refreshed `origin/master` to merged PR #25 `68bbdb43cf2c4bc667a142dc9d65ab8746fe24ea`, then created `codex/ce2-impact-proof-of-value` at that SHA. No deployment.
+- GitHub master CI run `48098244159` succeeded; Vercel production `dpl_5kDtDvsf36bVQCGzKDprQUcgGQua` READY and aliased to `ops-twin.vercel.app`, SHA `68bbdb4`. Endpoint probe blocked by sandbox DNS; Forge CLI blocked by Secret Service, so installed CE-1 UI and version remain unverified.
+- Research package `research/codegeist/ce2/`: reproduced spare-capacity synthetic 17.610 current = 17.610 staffing, AI 16.707 inconclusive, hybrid 14.139 supported within five-run interval; reused CG-8 congested 80×8 and bounded sensitivity/economics; direct local CSV evidence 6.357/15.5 versus 38.143/93 min, cycle 21.912 versus 134.144, distinct identities. Unconfirmed and seven-case negative controls retain approved 8/20-min assumptions.
+- Five generated SVGs (four result-driven, one conceptual); protocol and participant materials (actual user validation NOT RUN); limitations, CE-3 handoff, status board, canonical claim register updated. No modeled outcome described as realized customer savings.
+- Verification: CE-2 runners and figures completed; selected CE-1 Python tests 2 passed; Forge lab-state node test passed; Python compilation, `git diff --check`, `pnpm lint`, `pnpm typecheck`, and standalone web build passed. Full `pnpm verify` blocked at sandbox Node child probe; `pnpm test` stalled and was interrupted; Python isolated build could not resolve PyPI; source packaging hit `spawnSync git EPERM`. No production code changed.
+- Remaining: owner-authenticated Forge deploy/hosted session, exact 7 December Sharing URL, independent install, first-time participants and actual exports. See `research/codegeist/ce2/CE-2_REPORT.md`.
