@@ -1,6 +1,8 @@
-# Codegeist 2026 claim register — canonical CE-2 revision
+# Codegeist 2026 claim register — CE-3 public copy review
 
 Updated 8 December 2026. A claim's category describes its **evidence**, not marketing importance. “Local” never means hosted or independently validated. See [CE-2 package](../../research/codegeist/ce2/README.md), [CE-1 report](../competitive-excellence/CE-1_REPORT.md), and [live acceptance](../competitive-excellence/LIVE_ACCEPTANCE.md). Public copy must preserve the approved wording and limits below.
+
+CE-3 review: the narrative, Devpost draft, graphics and capture plan use the categories below. The CE-1 redesign is locally implemented but **actual hosted behavior is unverified**. The 8 December merged SHA, successful CI and READY Vercel deployment do not prove Forge compatibility. The owner supplied a Sharing link, but independent installation is untested. No participant observation or customer impact is claimed.
 
 | Claim | Evidence | Category / confidence | Limitation | Approved wording |
 |---|---|---|---|---|
@@ -20,6 +22,12 @@ Updated 8 December 2026. A claim's category describes its **evidence**, not mark
 | Accessibility | CE-1 automated checks and local mobile/desktop screenshots | Local automated / medium | No compliance certification or participant test | “Automated accessibility checks passed on tested views.” |
 | User validation | [participant protocol](../../research/codegeist/ce2/protocol.md) | NOT RUN / none | No human participants | “First-time user validation is planned; no participant result is claimed.” |
 | Customer impact | No customer outcome artifacts | NOT RUN / none | No measured avoided spend or decision change | “Controlled cases suggest how teams could evaluate investments; actual impact remains unvalidated.” |
+| Congested hero numbers | CG-8 80 × 8 JSON and CE-2 handoff | User-defined exploratory model / high for computation | Eight-run intervals below reliable threshold; not field evidence | “In this exploratory model, current mean cycle time was 733.9 min; +1 staff at each stage 138.4; triage AI 640.9 and inconclusive; hybrid 302.3.” |
+| Spare-capacity result | CE-2 20 × 5 JSON | Controlled experiment / high for computation | Separate model and identity; no universal hiring inference | “In a separate spare-capacity model, adding staff left cycle time at 17.6 min.” |
+| CSV handling contrast | CE-2 controlled CSV JSON | Controlled local experiment / high for computation | Explicit confirmation and 14 valid episodes per stage; no ranking reversal | “Confirmed work records changed estimated handling and modeled cycle time in two controlled fixtures with identical arrivals.” |
+| Recurring-period costs | CG-8 economic artifact | Financial illustration / high for declared inputs | Not observed spending; realizable cash and net benefit withheld | “Illustrative incremental annual costs are €156,000 for +1/+1 staff and €21,600 for the AI package; cash and net benefit are withheld by the busy-hours guard.” |
+| CE-1 video product captures | Owner acceptance and capture manifest, pending | Actual hosted behavior / NOT RUN | Source or local preview cannot substitute | “Hosted footage” only after capture from accepted Forge install. |
+| Decision journey shown in film | CE-1 source and CE-0 regression | Local implementation / medium | Hosted fresh export pending | “The user can choose, explain and export a decision in the implemented interface; hosted journey pending.” |
 
 The standalone Core simulation engine predates Codegeist. Competition-period work includes the isolated Forge app, remote integration, operational snapshots, calibration, source modes, intervention adapters, signed operational evidence, economics and CE-1 design. Do not describe the entire Core engine as built during the competition.
 

@@ -1,42 +1,30 @@
-# Demo video — production inputs
+# CE-3 demonstration film — review script and shot plan
 
-Official limit: **under 5 minutes**. Judges need not watch beyond 5:00. Public YouTube. No third-party music.
+**Target:** 4:35 at 1920 × 1080, 30 fps. **Status:** production script; hosted footage and final narration/render pending. Existing 4:25 video predates CE-1 and is not the CE-3 submission master. Official video limit is under five minutes. Footage must show the working Forge app, not a local preview presented as hosted.
 
-Produced file: `submission-video/opstwin-codegeist-demo.mp4` (4:25, Kokoro `af_heart`, English captions, no music). YouTube upload and Devpost paste remain owner-gated. See `submission-video/YOUTUBE.md`.
+## Storyboard, narration and exact evidence
 
-## Shot list and narration
+| Time | Picture and capture | Narration (record verbatim) | Claim and visible label |
+|---|---|---|---|
+| 0:00–0:25 | Editorial opening: a single crowded service queue graphic resolves into the question. No invented customer UI. | “What if AI isn't the answer? A service team is under pressure to automate. But speeding one task will not necessarily shorten the wait for a customer. Before spending, the team needs to understand the whole operation.” | Conceptual animation; no customer result. |
+| 0:25–0:45 | **Hosted capture H01:** Jira/JSM project opens OpsTwin; wide My Operation view, then objective options. | “OpsTwin is an operational transformation laboratory inside Jira. It lets teams compare staffing, AI assistance and hybrid automation before investing. It does not change live work.” | Actual hosted behavior only after CE-1 acceptance. |
+| 0:45–1:20 | **H02–H04:** objective, source selection, manual inputs, assumption confirmation, process representation. Show “exploratory.” | “The user chooses the question and the evidence source: Jira, a mapped CSV, a manual operation, or a demonstration. For this example, we define a support flow with triage and resolution. We review capacity, handling time, routing and the assumptions we approve. This is an exploratory model, not a forecast of a real team.” | User-defined exploratory model. Status residence is not active work. |
+| 1:20–2:20 | **H05–H06:** configure current, +1/+1 staff, triage AI, compatible hybrid; run 80 items × 8 if hosted. Overlay CE-2 source-derived comparison graphic with its own label. | “Here is the decision: for a declared 800 requests in 30 days, should this team add staff, assist triage with AI, or automate a compatible portion of the route? The current model has one triage and one resolution server. We run eighty items across eight paired replications. Current mean cycle time is 734 minutes. Adding one person at each stage brings it to 138. Hybrid reaches 302. AI-assisted triage has a 641-minute point estimate. The numbers are model outputs under declared assumptions.” | CE-2 congested 80 × 8, seed 20261127; minutes, not customer data. |
+| 2:20–3:00 | **H07:** Intelligence stage wait, utilization, paired interval; show presentation paired-difference graphic. Insert spare-capacity graphic for 6 seconds. | “The main pressure is at resolution: roughly 733 minutes of waiting per resolution visit, with 99 percent modeled utilization. Faster triage feeds that queue. AI-assisted triage's paired interval crosses no change, so this comparison is inconclusive. Added staff and hybrid reduce modeled mean cycle time here. But hiring is not always the answer either: in a separate spare-capacity model, adding staff left cycle time at 17.6 minutes.” | Exploratory 8-run interval below reliable n=30 threshold; separate 20 × 5 spare-capacity experiment. |
+| 3:00–3:30 | **H08 if hosted CSV accepted; otherwise controlled research figure only:** two controlled CSV evidence cards. | “Different evidence can change the model. In two controlled CSV fixtures with identical arrivals, fourteen valid work episodes per stage give triage estimates of 6.4 and 38.1 minutes, and resolution estimates of 15.5 and 93.0. Modeled cycle time changes from 21.9 to 134.1 minutes. The analyst must explicitly confirm that these records represent complete active work before OpsTwin uses them to estimate handling.” | Controlled local fixtures; exploratory; no investment-ranking claim. |
+| 3:30–4:05 | **H09:** Investment workspace if accepted; paired economic graphic from CE-2 and cost card. | “A better operational result is a different question from an attractive investment. In a recurring-period illustration, an extra person at both stages costs 156,000 euros a year. The AI package adds 21,600 euros. These are declared example costs, not observed spending. Here the busy-hours guard withholds realizable cash and net benefit. For a fixed workload without a valid period basis, ROI and payback are withheld. Released capacity is not automatically cash.” | Financial illustration; keep recurring-period and fixed-workload bases visually separate. |
+| 4:05–4:35 | **H10–H11:** Decision option, rationale, current evidence identity and fresh JSON export, then restrained end card. | “The user reviews the trade-offs, chooses whether to keep the current operation or investigate a change, records why, and exports the analysis. OpsTwin does not choose or implement the transformation. Your operation. Your evidence. Your decision. OpsTwin. Simulate before you automate.” | Human-owned choice; actual hosted export only after acceptance. |
 
-| Time | Shot | Narration |
-|---|---|---|
-| 0:00–0:20 | Title card: OpsTwin for Jira. Tagline. | “A support team is about to spend money on AI. They do not know whether AI hits the actual constraint. OpsTwin lets them simulate before they automate.” |
-| 0:20–0:45 | Problem, three options on a title card | “Hire, assist every ticket with AI, or automate a fraction of requests. Each option looks plausible in a spreadsheet. None of those spreadsheets is the queue.” |
-| 0:45–1:05 | Jira project OPS, queue page, OpsTwin native app | “OpsTwin for Jira sits on the service project. It is a decision laboratory, not a bot that changes live work.” |
-| 1:05–1:40 | Operational Data: import, 5 cases, unclassified types, exploratory banner | “Authorized, read-only ingest from this project. This laboratory has five synthetic requests. That is enough to prove the path, not enough to claim history.” |
-| 1:40–2:10 | Assumptions approved, mapping reviewed, construct | “Capacity and processing times are explicit analyst assumptions. Status residence is not service time. Holdout can fail — and the product says so.” |
-| 2:10–2:50 | Transformation Lab: four strategies, run. Cut to **manual 800 / 80×8** results if Jira hybrid is unavailable | “On a congested operation — one triage, one resolver, 800 requests in 30 days — hiring at the bottleneck drops mean cycle from 734 minutes to 138. AI on triage only reaches 641. Hybrid lands at 302. The queue, not the task, decided.” |
-| 2:50–3:20 | Stage wait / utilization | “Resolution wait dominates. Speeding triage feeds a full resolver. That is why task-level ROI is the wrong instrument.” |
-| 3:20–4:00 | Investment Decision: illustrative costs, ROI withheld, break-even none | “Released hours are not payroll. Under these illustrative costs, ROI stays withheld on a fixed workload, and subscription break-even is not in range. Operationally strongest is not automatically fundable.” |
-| 4:00–4:25 | Limitations + close | “This is decision support, not a guarantee. Simulate before you automate.” |
-| 4:25–4:40 | Closing frame: product URL, repo, tagline | Silence or tagline repeat. End before 5:00. |
+**Pronunciation:** “OpsTwin” = “Ops Twin”; “Jira” = “JEE-rah”; “triage” = “tree-AHZH”; “ROI” = letters R-O-I. No music is required; do not use third-party music without rights.
 
-## Screen-recording checklist
+## Product shot checklist and sequence
 
-- Signed in on `opstwin-dev.atlassian.net`, project OPS.
-- Prefer the **production** install on OPS (Forge 2.0.0). Development 3.16.0 remains a fallback.
-- Browser zoom so tables remain readable; hide bookmarks.
-- Do not show secrets, HMAC, FIT headers, or personal customer fields (ingest is already minimized).
-- If the Jira lab omits hybrid, say so on camera and switch to the verified manual 800/80×8 run.
-- Capture PNG stills: Overview, import quality, comparison table, economics withheld ROI, decision brief.
+Record one clean, high-resolution 16:9 session in the installed CE-1 Custom UI. Hide bookmarks and notifications; retain enough Jira context to establish the product is inside Jira. Do not expose tokens, account details, private records or installation signatures. Keep readable values in-frame. Record H01 My Operation; H02 objective and four source choices; H03 manual 800/30-day inputs; H04 reviewed assumptions/process; H05 Transformation Lab configuration; H06 actual run; H07 Intelligence stage queue and paired uncertainty; H08 CSV mapping and confirmation for both fixtures; H09 Investment with withheld fields; H10 Decision rationale; H11 a new export bound to that decision. Capture each as a 10–20 second hold with cursor outside key text. Log environment, Forge version, project, time and file names in the capture manifest. Never splice a local preview into this sequence without an on-screen “local preview” label.
 
-## Title / captions / thumbnail
+## Capture dependencies
 
-- Title: `OpsTwin for Jira — Simulate before you automate`
-- Captions: full narration above (English).
-- Thumbnail: comparison bars baseline vs hire vs AI vs hybrid; not generic AI art.
-- Closing frame text: `ops-twin.vercel.app` · `github.com/RaulMermans/OpsTwin` · `Simulate before you automate`
+Use the consolidated owner acceptance in docs/competitive-excellence/LIVE_ACCEPTANCE.md first. Record the development and production Forge versions and the Vercel deployment ID. The 80 × 8 research graphic can illustrate a result even if the hosted run cannot reproduce it, but the edit must label that graphic “controlled exploratory model” and never imply it is a hosted result. If H08, H09 or H11 fails, use a labeled local evidence graphic or remove the claim. Five/eight-run intervals are exploratory; no real-world effect is proven.
 
-## Remaining owner actions
+## Editorial and sound specification
 
-1. Watch `submission-video/opstwin-codegeist-demo.mp4` end to end.
-2. Upload public YouTube (title/description/thumbnail in `submission-video/YOUTUBE.md`).
-3. Paste URL into Devpost (not done here).
+Mineral paper, deep graphite, teal for current operation, blue for human expansion, violet for AI assistance, amber for hybrid. Use large editorial type, restrained cuts and 12-frame eases. Charts must display units and a zero/no-change reference. On-screen model/evidence classification stays visible throughout each research graphic. Narration should peak near −16 LUFS integrated with no clipping; captions are reviewed against the final voice take. Keep title and caption text within the central 80 percent frame. Review every composited frame and the complete exported film before release.

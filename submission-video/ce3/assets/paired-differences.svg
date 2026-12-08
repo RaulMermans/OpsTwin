@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Paired differences with uncertainty">
+<rect width="1920" height="1080" fill="#f4f3ee"/>
+<rect x="100" y="106" width="1720" height="2" fill="#cbd2ca"/>
+<text x="100" y="84" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" fill="#52655e" font-weight="700">OPSTWIN  /  CODEGEIST 2026</text>
+<text x="1470" y="84" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" fill="#52655e" font-weight="700">CONTROLLED EXPLORATORY MODEL</text>
+<text x="100" y="190" font-family="DejaVu Sans,Arial,sans-serif" font-size="64" fill="#192923" font-weight="700">The AI comparison is inconclusive</text>
+<text x="100" y="995" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" fill="#52655e" font-weight="400">Paired cycle-time difference vs current  •  minutes  •  eight-run normal intervals below reliable n=30</text>
+<line x1="1470" y1="290" x2="1470" y2="825" stroke="#192923" stroke-width="3"/>
+<text x="1410" y="270" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="700">NO CHANGE</text>
+<text x="100" y="310" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" fill="#192923" font-weight="400">Add staff (+1 / +1)</text>
+<line x1="322.9" y1="380" x2="702.1" y2="380" stroke="#2869a4" stroke-width="14" stroke-linecap="round"/>
+<circle cx="512.5" cy="380" r="16" fill="#2869a4" stroke="#f4f3ee" stroke-width="4"/>
+<text x="100" y="445" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" fill="#52655e" font-weight="400">-595.6  [-743.2, -447.9] min</text>
+<text x="100" y="495" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" fill="#192923" font-weight="400">AI-assisted triage</text>
+<line x1="923.1" y1="565" x2="1392.8" y2="565" stroke="#7658a2" stroke-width="14" stroke-linecap="round"/>
+<circle cx="1157.9" cy="565" r="16" fill="#7658a2" stroke="#f4f3ee" stroke-width="4"/>
+<text x="100" y="630" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" fill="#52655e" font-weight="400">-93.0  [-275.9, +89.9] min</text>
+<text x="100" y="680" font-family="DejaVu Sans,Arial,sans-serif" font-size="30" fill="#192923" font-weight="400">Hybrid automation</text>
+<line x1="480.4" y1="750" x2="965.8" y2="750" stroke="#c36a32" stroke-width="14" stroke-linecap="round"/>
+<circle cx="723.1" cy="750" r="16" fill="#c36a32" stroke="#f4f3ee" stroke-width="4"/>
+<text x="100" y="815" font-family="DejaVu Sans,Arial,sans-serif" font-size="25" fill="#52655e" font-weight="400">-431.6  [-620.6, -242.6] min</text>
+<text x="100" y="925" font-family="DejaVu Sans,Arial,sans-serif" font-size="28" fill="#192923" font-weight="700">Only the AI-assisted interval crosses no change.</text>
+</svg>

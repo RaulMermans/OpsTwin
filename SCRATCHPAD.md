@@ -173,3 +173,11 @@
 - Five generated SVGs (four result-driven, one conceptual); protocol and participant materials (actual user validation NOT RUN); limitations, CE-3 handoff, status board, canonical claim register updated. No modeled outcome described as realized customer savings.
 - Verification: CE-2 runners and figures completed; selected CE-1 Python tests 2 passed; Forge lab-state node test passed; Python compilation, `git diff --check`, `pnpm lint`, `pnpm typecheck`, and standalone web build passed. Full `pnpm verify` blocked at sandbox Node child probe; `pnpm test` stalled and was interrupted; Python isolated build could not resolve PyPI; source packaging hit `spawnSync git EPERM`. No production code changed.
 - Remaining: owner-authenticated Forge deploy/hosted session, exact 7 December Sharing URL, independent install, first-time participants and actual exports. See `research/codegeist/ce2/CE-2_REPORT.md`.
+## CE-3 storytelling checkpoint — 2026-12-08
+
+- Started from merged `origin/master` `b9c5f51`; created `checkpoint/ce3-start` and `feat/ce3-storytelling-presentation`. No product or analytical code changes.
+- Confirmed GitHub CI 48117416714 success and Vercel READY production alias `dpl_BskaZdC8QrQC81qeyeWHwkksGhqe` at the same SHA. Forge CLI remains blocked by Secret Service; development/production versions and hosted CE-1 UI remain unverified.
+- Owner supplied the exact Jira Sharing URL in this conversation. Signature was not reconstructed or committed. Independent installation remains NOT RUN.
+- Added CE-3 positioning, Devpost draft, timed 4:35 narration/shot plan, reviewer update, claim review, source-derived vector graphics, editable review composition and scene-window draft captions. No hosted screenshots or final film claimed.
+- Source package rebuilt and verified after staging: 670 files, approximately 12.38 MB. The older 265-second MP4 is pre-CE-1 and not submission-ready.
+- Remaining: owner-authenticated consolidated acceptance, verified independent install, H01–H11 hosted captures, final voice/caption alignment/render/full watch, public YouTube, Devpost. See `docs/competitive-excellence/CE-3_REPORT.md` and `CE-4_CHECKLIST.md`.

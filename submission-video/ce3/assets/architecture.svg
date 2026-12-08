@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="Forge and remote product architecture">
+<rect width="1920" height="1080" fill="#f4f3ee"/>
+<rect x="100" y="106" width="1720" height="2" fill="#cbd2ca"/>
+<text x="100" y="84" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" fill="#52655e" font-weight="700">OPSTWIN  /  CODEGEIST 2026</text>
+<text x="1470" y="84" font-family="DejaVu Sans,Arial,sans-serif" font-size="22" fill="#52655e" font-weight="700">PRODUCT ARCHITECTURE</text>
+<text x="100" y="190" font-family="DejaVu Sans,Arial,sans-serif" font-size="64" fill="#192923" font-weight="700">Evidence stays bound to the decision</text>
+<text x="100" y="995" font-family="DejaVu Sans,Arial,sans-serif" font-size="24" fill="#52655e" font-weight="400">Editable architecture diagram  •  Forge app and external simulation remote are separate</text>
+<rect x="100" y="300" width="480" height="160" rx="16" fill="#ffffff" stroke="#cbd2ca" stroke-width="3"/>
+<text x="132" y="362" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" fill="#192923" font-weight="700">Jira / JSM</text>
+<text x="132" y="412" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">authorized read-only access</text>
+<rect x="100" y="535" width="480" height="160" rx="16" fill="#ffffff" stroke="#cbd2ca" stroke-width="3"/>
+<text x="132" y="597" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" fill="#192923" font-weight="700">CSV / manual / demo</text>
+<text x="132" y="647" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">user-selected source</text>
+<rect x="710" y="300" width="500" height="395" rx="16" fill="#ffffff" stroke="#cbd2ca" stroke-width="3"/>
+<text x="742" y="362" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" fill="#192923" font-weight="700">Forge app</text>
+<text x="742" y="412" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">source normalization</text>
+<text x="742" y="460" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">evidence review</text>
+<text x="742" y="508" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">assumption confirmation</text>
+<text x="742" y="556" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">human decision / export</text>
+<rect x="1340" y="300" width="480" height="395" rx="16" fill="#ffffff" stroke="#cbd2ca" stroke-width="3"/>
+<text x="1372" y="362" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" fill="#192923" font-weight="700">External remote</text>
+<text x="1372" y="412" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">FIT-validated ingress</text>
+<text x="1372" y="460" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">model construction</text>
+<text x="1372" y="508" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">discrete-event simulation</text>
+<text x="1372" y="556" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">paired comparison</text>
+<text x="1372" y="604" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">signed evidence</text>
+<text x="1372" y="652" font-family="DejaVu Sans,Arial,sans-serif" font-size="23" fill="#52655e" font-weight="400">economics</text>
+<text x="620" y="500" font-family="DejaVu Sans,Arial,sans-serif" font-size="65" fill="#192923" font-weight="400">→</text>
+<text x="1250" y="500" font-family="DejaVu Sans,Arial,sans-serif" font-size="65" fill="#192923" font-weight="400">⇄</text>
+<text x="101" y="800" font-family="DejaVu Sans,Arial,sans-serif" font-size="26" fill="#52655e" font-weight="400">Forge Invocation Token validates remote calls; signed operational evidence is validated before finance.</text>
+</svg>
