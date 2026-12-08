@@ -579,7 +579,9 @@ export function expectedDemandForWindow(meanMinutes, snapshot) {
   return (end - start) / 60000 / meanMinutes;
 }
 
-export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewed, statusMapping, snapshot, assumptionsApproved) {
+export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewed, statusMapping, snapshot, assumptionsApproved, useRecordedWork = false) {
+  // ADR-031: recorded work is only used for an explicitly confirmed CSV event log; Jira never sends this.
+  const recordedWork = useRecordedWork === true && preview?.sourceMode === "csv" && hasRecordedWork(snapshot ?? preview?.snapshot);
   const mapping = {
     mappingVersion: "status-role.1",
     statuses:
@@ -606,6 +608,9 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
   if (Number.isFinite(routingValue)) {
     rows.push(["routing.triage_to_resolution", routingValue, "probability"]);
   }
+  if (recordedWork) {
+    rows.push(["worklog.completeness", 1, "boolean"]);
+  }
   return {
     snapshotReference: fingerprint ?? "unreviewed",
     snapshotFingerprint: fingerprint,
@@ -625,9 +630,11 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
       affectedParameter: id,
       proposedValue: value,
       unit,
-      rationale: id === "arrival.mean_interarrival_time" && arrivalValue === proposedArrival
-        ? "Proposed from snapshot case count and observation duration. Not an empirical Poisson MLE."
-        : "Explicit analyst assumption. Status residence is not used as processing time.",
+      rationale: id === "worklog.completeness"
+        ? "Analyst confirmed that recorded work in this file is complete, active handling time, attributed to the stage it was logged in."
+        : id === "arrival.mean_interarrival_time" && arrivalValue === proposedArrival
+          ? "Proposed from snapshot case count and observation duration. Not an empirical Poisson MLE."
+          : "Explicit analyst assumption. Status residence is not used as processing time.",
       source: "analyst",
       approvalStatus: approval,
       revision: 1,
@@ -636,11 +643,45 @@ export function sourceLinkedCalibrationPayload(preview, staffing, mappingReviewe
       operationalConsequence: "Binds the executed exploratory model.",
     })),
     estimationConfiguration: {
-      treatWorklogsAsProcessing: false,
+      treatWorklogsAsProcessing: recordedWork,
       allowAssumptionBasedModel: true,
     },
     randomSeed: 20260327,
   };
+}
+
+export function hasRecordedWork(snapshot) {
+  return (snapshot?.intervals ?? []).some((item) => item.intervalType === "recorded_work");
+}
+
+const MIN_RECORDED_WORK_EPISODES = 8;
+
+// Explains, per stage, why recorded work did or did not set the processing time. Reads server evidence only.
+export function recordedWorkExplanation(evidence, requested) {
+  const estimates = evidence?.parameterEstimates ?? [];
+  const diag = evidence?.diagnostics ?? {};
+  return ["triage", "resolution"].map((stageId) => {
+    const item = estimates.find((row) => row.parameterId === `${stageId}.processing_time.mean`);
+    const label = stageId === "triage" ? "Intake" : "Specialist resolution";
+    if (item?.estimationMethod === "worklog_episode_mean_exponential") {
+      return { stageId, used: true, text: `${label}: estimated from ${item.sampleSize} recorded-work episodes in the calibration window.` };
+    }
+    if (!requested) {
+      return { stageId, used: false, text: `${label}: approved assumption. Recorded work was not confirmed as active handling time.` };
+    }
+    const reasons = [];
+    if (diag.worklogOverlapCount) reasons.push(`${diag.worklogOverlapCount} overlapping intervals`);
+    if (diag.worklogInvalidCount) reasons.push(`${diag.worklogInvalidCount} invalid intervals`);
+    if (Number.isFinite(item?.sampleSize) && item.sampleSize < MIN_RECORDED_WORK_EPISODES) {
+      reasons.push(`${item.sampleSize} complete episodes in the calibration window (minimum ${MIN_RECORDED_WORK_EPISODES})`);
+    }
+    if (diag.worklogUnattributedCount) reasons.push(`${diag.worklogUnattributedCount} intervals not attributed to a mapped stage`);
+    return {
+      stageId,
+      used: false,
+      text: `${label}: approved assumption used instead${reasons.length ? ` — ${reasons.join("; ")}` : ""}.`,
+    };
+  });
 }
 
 export function defaultPreferences() {

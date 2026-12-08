@@ -36,6 +36,13 @@ const FORBIDDEN_PATTERNS = [
   /(^|\/)pytest-of-[^/]+\//,
   /(^|\/)build-env-[^/]+\//,
 ];
+// Rendered presentation outputs only (exact paths). Their composition sources, voice tracks,
+// scripts and captions stay in the archive so the videos can be re-rendered. The rendered files
+// remain distributed through the Git repository and a release asset, not the source archive.
+const PRESENTATION_MEDIA = {
+  "submission-video/opstwin-codegeist-demo.mp4": "rendered Codegeist demo video (reproducible from submission-video/composition)",
+  "brag-output/brag.mp4": "rendered launch video (reproducible from brag-output/composition)",
+};
 const SKIP_PATTERNS = [
   /(^|\/)\.cursor\/skills\//,
   /(^|\/)\.claude\/skills\/forge-/,
@@ -64,7 +71,16 @@ function main() {
   const entries = [];
   let uncompressedBytes = 0;
 
+  const excludedPresentationMedia = [];
   for (const relativePath of candidates) {
+    if (PRESENTATION_MEDIA[relativePath]) {
+      excludedPresentationMedia.push({
+        path: relativePath,
+        bytes: readFileSync(resolve(root, relativePath)).length,
+        reason: PRESENTATION_MEDIA[relativePath],
+      });
+      continue;
+    }
     if (SKIP_PATTERNS.some((pattern) => pattern.test(relativePath))) {
       const category = "forge-vendor-skills";
       excludedByCategory[category] = (excludedByCategory[category] ?? 0) + 1;
@@ -103,6 +119,7 @@ function main() {
     zipBytes: zipBuffer.length,
     sha256,
     excludedCategoryCounts: excludedByCategory,
+    excludedPresentationMedia,
   };
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 

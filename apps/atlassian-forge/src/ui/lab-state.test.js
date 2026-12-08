@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { afterBaselineDraftChange, afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceChangeDecision, afterSourceModeChange, activeSnapshot, calibrationPayload, canExecuteAgainstBaseline, comparisonIsInconclusive, comparisonPayload, defaultConfig, defaultDecisionRecord, defaultPreferences, defaultTransform, decisionIsStale, decisionEvidenceBinding, constructedModelApproval, economicsBoundToExperiment, economicsPayload, financialClassification, financiallyAttractiveAlternative, formatMetric, hybridSupported, originForSource, pairedImprovementCopy, portableAnalysis, processRepresentation, proposedArrivalMeanMinutes, reconstructionFailureStatus, selectedAlternatives, sourceLinkedCalibrationPayload, spaceReadiness, suggestedTransformPatch, transformPayload } from "../../static/transformation-lab/src/labState.js";
+import { afterBaselineDraftChange, afterCalibrationChange, afterConfigChange, afterFailedImport, afterFinancialChange, afterSourceChangeDecision, afterSourceModeChange, activeSnapshot, calibrationPayload, canExecuteAgainstBaseline, comparisonIsInconclusive, comparisonPayload, defaultConfig, defaultDecisionRecord, defaultPreferences, defaultTransform, decisionIsStale, decisionEvidenceBinding, constructedModelApproval, economicsBoundToExperiment, economicsPayload, financialClassification, financiallyAttractiveAlternative, formatMetric, hybridSupported, originForSource, pairedImprovementCopy, portableAnalysis, processRepresentation, proposedArrivalMeanMinutes, reconstructionFailureStatus, recordedWorkExplanation, selectedAlternatives, sourceLinkedCalibrationPayload, spaceReadiness, suggestedTransformPatch, transformPayload } from "../../static/transformation-lab/src/labState.js";
 
 test("configuration changes invalidate displayed evidence", () => {
   const stale = afterConfigChange({
@@ -466,4 +466,21 @@ test("CE-0: an unconstructed synthetic source does not show the Jira/CSV draft a
   assert.equal(synthetic.stages[2].routing, undefined);
   const csv = processRepresentation({ sourceMode: "csv", manualSpec: {}, jiraStaffing, calibration: { status: "none", evidence: null }, snapshot: null });
   assert.equal(csv.stages[1].capacity, 2);
+});
+
+test("ADR-031: recorded work is requested only for a confirmed CSV log", () => {
+  const staffing = { triageCapacity: 1, resolutionCapacity: 1, triageMeanMinutes: 8, resolutionMeanMinutes: 20, routingProbability: 1 };
+  const snapshot = { contentFingerprint: "f", intervals: [{ intervalType: "recorded_work" }] };
+  const csv = { sourceMode: "csv", snapshot };
+  const confirmed = sourceLinkedCalibrationPayload(csv, staffing, true, [], snapshot, true, true);
+  assert.equal(confirmed.estimationConfiguration.treatWorklogsAsProcessing, true);
+  assert.ok(confirmed.assumptionSet.some((row) => row.assumptionId === "worklog.completeness" && row.proposedValue === 1));
+  for (const [preview, use] of [[csv, false], [{ sourceMode: "jira", snapshot }, true], [{ sourceMode: "csv", snapshot: { intervals: [] } }, true]]) {
+    const payload = sourceLinkedCalibrationPayload(preview, staffing, true, [], preview.snapshot, true, use);
+    assert.equal(payload.estimationConfiguration.treatWorklogsAsProcessing, false);
+    assert.ok(!payload.assumptionSet.some((row) => row.assumptionId === "worklog.completeness"));
+  }
+  const used = recordedWorkExplanation({ parameterEstimates: [{ parameterId: "triage.processing_time.mean", estimationMethod: "worklog_episode_mean_exponential", sampleSize: 14 }, { parameterId: "resolution.processing_time.mean", estimationMethod: "approved_assumption", sampleSize: 3 }] }, true);
+  assert.equal(used[0].used, true);
+  assert.match(used[1].text, /3 complete episodes .*minimum 8/);
 });
