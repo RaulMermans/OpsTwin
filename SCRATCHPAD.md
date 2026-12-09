@@ -7,6 +7,7 @@
 - Hosted OPS: synthetic 17.6/17.6/16.7/14.1, fresh export `stale=false`; congested 80×8 12.2 h / 138.4 / 10.7 h inconclusive / 302.3. CSV fast 6.4/15.5 → 21.5 min. CSV slow reconstruct and Jira construct incomplete.
 - Sharing URL retrieved from console, not reconstructed, **not** committed. Independent install NOT RUN. Distribution privacy/support still the personal homepage.
 - Local narrated film `artifacts/ce4-submission.mp4` 282.733 s (espeak-ng + hosted stills). YouTube/Devpost NOT RUN. No CE-5.
+- Ultimate cut `artifacts/OPSTWIN_ULTIMATE_CODEGEIST.mp4` ffprobe 269.8 s, 1920×1080, 30 fps, Kokoro two-voice, original score, −15.4 LUFS / −1.8 dBTP. Hero is exploratory 80×8 only. Decision screen is the separate synthetic demonstration and is labeled as such. New continuous hosted recording was not captured: headless profile was logged out.
 
 ## CE-1 — 2026-12-08
 
