@@ -18,6 +18,9 @@ __pycache__/
 coverage/
 dist/
 artifacts/
+evidence/ce4/hosted/
+evidence/ce4/product/
+evidence/ce4/exports/
 .DS_Store
 .forge/
 .vercel
