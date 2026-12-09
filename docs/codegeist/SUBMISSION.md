@@ -1,6 +1,6 @@
 # Codegeist 2026 — Devpost paste draft
 
-**Status:** copy ready; submission blocked by hosted acceptance, independent installation, exact Sharing URL and public YouTube video. **Category:** Apps for Business Teams. **Bonus prizes:** none claimed. **Deadline:** 22 December 2026, 12:00 pm PST. [Official rules](https://codegeist2026.devpost.com/rules).
+**Status:** copy ready; submission blocked by independent installation of the Sharing URL, Distribution privacy/support URLs, public YouTube upload, and owner Devpost submit. Hosted synthetic and congested-manual journeys passed on Forge development 3.17.0; production 2.1.0 is deployed. **Category:** Apps for Business Teams. **Bonus prizes:** none claimed. **Deadline:** 22 December 2026, 12:00 pm PST. [Official rules](https://codegeist2026.devpost.com/rules). Official video limit: under five minutes.
 
 ## Form fields
 
@@ -40,7 +40,7 @@ The effect of a proposed intervention depends on demand, routing, queues and cap
 
 ## What's next
 
-Complete hosted CE-1 acceptance, independent installation and consented first-time user research. Future work could validate calibration against genuine holdout history and test decisions with real operators. These are plans, not implemented or validated outcomes.
+Independent installation, consented first-time user research, and holdout validation of calibration remain open. Future work could test decisions with real operators. These are plans, not implemented or validated outcomes.
 
 ## Competition-period disclosure
 
@@ -48,8 +48,8 @@ The standalone OpsTwin Core engine predates Codegeist. During the competition we
 
 ## Forge requirement and limits
 
-The Forge manifest declares Jira Service Management queue and Jira project pages. The app runs in Forge; simulation and economics run on an external remote authenticated through Forge Invocation Tokens. It is not a Runs on Atlassian submission. No Rovo, MCP, Teamwork Graph or Marketplace bonus eligibility is claimed. The exact Sharing link, production version and independent installation must be verified before submission. See CLAIM_REGISTER.md and PRIVACY.md.
+The Forge manifest declares Jira Service Management queue and Jira project pages. The app runs in Forge; simulation and economics run on an external remote authenticated through Forge Invocation Tokens. It is not a Runs on Atlassian submission. No Rovo, MCP, Teamwork Graph or Marketplace bonus eligibility is claimed. The exact Sharing link remains withheld until independent installation on a second authorized site succeeds. See CLAIM_REGISTER.md and PRIVACY.md.
 
-## Release identity at draft time
+## Release identity at CE-4
 
-On 8 December, merged master was b9c5f51564d172a7c20aa9b49fae3482fb85764a; GitHub CI run 48117416714 succeeded, and Vercel production alias pointed to READY deployment dpl_BskaZdC8QrQC81qeyeWHwkksGhqe for that SHA. This establishes remote Git provenance only. Forge development and production versions, CE-1 UI hosting, and end-to-end compatibility are unverified.
+On 9 December, merged master was 3aab810375ce507ec8411327ed2b74bbc781855e; GitHub CI run 48121275323 succeeded; Vercel production alias pointed to READY deployment dpl_76ABu5poPc73qBvRzxPEhWHarVv8 for that SHA. Forge development 3.17.0 and production 2.1.0 were deployed on the existing app. Hosted synthetic and congested-manual journeys passed on development. Independent installation, YouTube publication and Devpost submit are not done.

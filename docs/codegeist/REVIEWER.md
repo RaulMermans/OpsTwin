@@ -2,13 +2,13 @@
 
 OpsTwin helps you compare operating changes before committing resources. Start with the synthetic demonstration; it needs no historical Jira data. The three-minute first-result target has not been measured.
 
-**Release note (8 December):** The owner supplied a Sharing URL, but independent installation has not been tested. The last documented Forge production 2.0.0 predates the CE-1 interface. Use these instructions after the owner confirms the CE-1 deployments and hosted acceptance.
+**Release note (9 December):** Forge production **2.1.0** and development **3.17.0** were deployed from master `3aab810`. Hosted synthetic and congested-manual journeys passed on the development install. Independent installation of the Sharing URL has not been tested, so this document does not contain the install link. After that test succeeds, paste the exact console URL here without editing its signature.
 
 You do **not** need the Forge CLI, this repository, a local environment, API keys, or access to the owner's site.
 
 ## 1. Install (about 1 minute)
 
-**Installation link:** _owner-supplied; final Devpost field must contain the exact URL after independent installation succeeds. Do not reconstruct its signature._
+**Installation link:** _withheld until independent installation on a second authorized site succeeds. Do not reconstruct its signature._
 
 You need:
 
@@ -36,8 +36,8 @@ What this shows: a modeled improvement in operations and a financially attractiv
 
 ## 3. Optional: your own data
 
-- **Upload operational data:** a CSV event log with case, activity and timestamp columns. Try `docs/product-experience/fixtures/px21-slow-handling.csv`; its Spanish column names map automatically. Emails and comments are excluded before anything leaves your browser.
-  - The model takes the **arrival rate** from the CSV. Staffing comes from values you enter and approve. Handling times come from your approved values unless you confirm that the file's recorded work is complete, active handling time; then stages with at least 8 valid episodes are estimated from it (try `docs/product-experience/fixtures/ce1-slow-recorded-work.csv`).
+- **Upload operational data:** a CSV event log with case, activity and timestamp columns. Accessible copies of the controlled recorded-work fixtures are in `docs/codegeist/reviewer-fixtures/` (`ce1-fast-recorded-work.csv`, `ce1-slow-recorded-work.csv`). They are laboratory files, not customer data. Emails and comments are excluded before anything leaves your browser.
+  - The model takes the **arrival rate** from the CSV. Staffing comes from values you enter and approve. Handling times come from your approved values unless you confirm that the file's recorded work is complete, active handling time; then stages with at least 8 valid episodes are estimated from it.
 - **Build your operation manually:** for a congested example, enter 800 requests in 30 days, 1 + 1 staff, 12 / 40 minutes and 90% routing.
 - **Connect your Jira project:** reads up to 40 issues. Status time is not treated as work time, and assignee counts are not treated as staffing.
 
@@ -64,8 +64,8 @@ Results are exploratory. Synthetic, CSV and manual models are not historically v
 |---|---|
 | App | `ari:cloud:ecosystem::app/73670daa-a329-4491-8a96-89bf239b203b` |
 | Remote | <https://ops-twin.vercel.app> |
-| Merged Core/remote source | `b9c5f51564d172a7c20aa9b49fae3482fb85764a` (8 Dec) |
-| Vercel production | `dpl_BskaZdC8QrQC81qeyeWHwkksGhqe`, READY at that SHA |
-| Forge development | Last recorded 3.16.0; current version unverified |
-| Forge production | Last recorded 2.0.0 (7 Dec); current version and CE-1 compatibility unverified |
+| Merged Core/remote source | `3aab810375ce507ec8411327ed2b74bbc781855e` (9 Dec) |
+| Vercel production | `dpl_76ABu5poPc73qBvRzxPEhWHarVv8`, READY at that SHA |
+| Forge development | 3.17.0 (9 Dec), install `b1bb872d-ce8d-4b4a-ba6b-d61fcd61b815` |
+| Forge production | 2.1.0 (9 Dec), install `edb5513d-7bcd-4130-a790-c2356b2f0b4c` |
 | Scopes | `read:jira-work`, `read:servicedesk-request` |

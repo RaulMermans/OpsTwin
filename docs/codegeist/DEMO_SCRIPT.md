@@ -1,6 +1,6 @@
 # CE-3 demonstration film — review script and shot plan
 
-**Target:** 4:35 at 1920 × 1080, 30 fps. **Status:** production script; hosted footage and final narration/render pending. Existing 4:25 video predates CE-1 and is not the CE-3 submission master. Official video limit is under five minutes. Footage must show the working Forge app, not a local preview presented as hosted.
+**Target:** 4:35 at 1920 × 1080, 30 fps. **Status:** CE-4 local master `artifacts/ce4-submission.mp4`, ffprobe 282.733 s, hosted stills + espeak-ng. Official video limit is under five minutes. Do not submit the silent CE-3 review cut or the pre-CE-1 4:25 file. YouTube upload is owner-gated.
 
 ## Storyboard, narration and exact evidence
 

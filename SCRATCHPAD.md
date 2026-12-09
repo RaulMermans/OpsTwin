@@ -1,5 +1,13 @@
 # OpsTwin Scratchpad
 
+## CE-4 — 2026-12-09
+
+- Branch `release/ce4-codegeist-final` from verified master `3aab810`; tag `checkpoint/ce4-start`. Report `docs/competitive-excellence/CE-4_REPORT.md`.
+- Forge CLI authenticated. Development **3.17.0**, production **2.1.0** on existing app `73670daa-…`. Vercel `dpl_76ABu5poPc73qBvRzxPEhWHarVv8`. HMAC/scopes/remote unchanged.
+- Hosted OPS: synthetic 17.6/17.6/16.7/14.1, fresh export `stale=false`; congested 80×8 12.2 h / 138.4 / 10.7 h inconclusive / 302.3. CSV fast 6.4/15.5 → 21.5 min. CSV slow reconstruct and Jira construct incomplete.
+- Sharing URL retrieved from console, not reconstructed, **not** committed. Independent install NOT RUN. Distribution privacy/support still the personal homepage.
+- Local narrated film `artifacts/ce4-submission.mp4` 282.733 s (espeak-ng + hosted stills). YouTube/Devpost NOT RUN. No CE-5.
+
 ## CE-1 — 2026-12-08
 
 - Branch `feat/ce1-product-design-excellence` from master `55ec15d`; tag `ce1-start-checkpoint`. Report `docs/competitive-excellence/CE-1_REPORT.md`; owner session at top of `LIVE_ACCEPTANCE.md`.

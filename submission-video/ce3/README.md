@@ -1,5 +1,9 @@
 # CE-3 review composition
 
+CE-4 local master: `python3 submission-video/ce3/render_final.py` writes gitignored `artifacts/ce4-submission.mp4` (ffprobe 282.733 s on 9 Dec) from hosted stills and libespeak-ng. Captions: `final-captions.srt`. YouTube remains owner-gated.
+
+Live UX dialogue cut: `python3 submission-video/ce3/render_live_dialogue.py` → `artifacts/ce4-live-dialogue.mp4` (ffprobe 145.077 s). Hosted Jira stills, two-voice Maya/Alex walkthrough, congested 80×8 numbers. Not a continuous screen recording.
+
 The eight-scene source is a **review draft**, not a submission-ready video. It runs 4:35 and has explicit slots for unverified hosted captures. Open `composition/index.html` through the existing HyperFrames project workflow, or serve this directory locally to inspect the timeline. Rebuild vector assets with `python3 submission-video/ce3/generate_assets.py`; the generator reads the canonical 80 × 8 JSON. CE-2's spare-capacity, CSV, finance and ownership SVGs remain source-derived in `research/codegeist/ce2/figures/`.
 
 The silent storyboard cut at `artifacts/ce3-review-draft.mp4` is reproducible with `python3 submission-video/ce3/render_review.py` using the existing Pillow and ffmpeg tools. It is visibly labeled “REVIEW DRAFT • NOT HOSTED” throughout. ffprobe measured 275.034 seconds, 1920 × 1080, H.264, 30 fps. This is a timing/content review, not a narrated product demonstration.
